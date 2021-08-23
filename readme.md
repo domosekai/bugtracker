@@ -4,6 +4,12 @@ Mantis Bug Tracker (MantisBT)
 [![Build Status](https://github.com/mantisbt/mantisbt/actions/workflows/mantisbt.yml/badge.svg?branch=master)](https://github.com/mantisbt/mantisbt/actions/workflows/mantisbt.yml)
 [![Gitter](https://img.shields.io/gitter/room/mantisbt/mantisbt.svg?logo=gitter)](https://gitter.im/mantisbt/mantisbt)
 
+Notes
+-----------
+
+This repository contains the actual source code used by Domosekai Bug Tracker. It's not intended for general use.
+Security and feature enhancements are welcome.
+
 Screenshots
 -----------
 
