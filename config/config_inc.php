@@ -35,9 +35,11 @@ $g_preview_text_extensions = array(
 	'txt', 'diff', 'patch', 'log'
 );
 
-# type of attachments
+# attachments
 $g_allowed_files = '';
 $g_disallowed_files = 'exe,com,dll,vbs,apk,bat,cmd,msi';
+$g_file_upload_max_num = 20;
+$g_max_file_size = 10 * 1024 * 1024;
 
 # system logging
 $g_show_version = ON;
@@ -56,3 +58,5 @@ $g_bugnote_user_change_view_state_threshold = REPORTER;
 
 # hide handler name in issue view
 $g_show_assigned_names = OFF;
+# anti-spam settings
+$g_antispam_max_event_count = 100;
