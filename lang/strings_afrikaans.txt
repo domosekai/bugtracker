@@ -2,7 +2,7 @@
 /** MantisBT - a php based bugtracking system
  *
  * Copyright (C) 2000 - 2002  Kenzaburo Ito - kenito@300baud.org
- * Copyright (C) 2002 - 2016  MantisBT Team - mantisbt-dev@lists.sourceforge.net
+ * Copyright (C) 2002 - 2026  MantisBT Team - mantisbt-dev@lists.sourceforge.net
  *
  * MantisBT is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -112,7 +112,6 @@ $s_category_group_bugs_button = 'Wysig kategorie';
 $s_view_status_group_bugs_button = 'Wysig sigbaarheid';
 $s_update_severity_title = 'Opdateer impak';
 $s_update_severity_button = 'Opdateer Impak';
-$s_printing_options_link = 'Drukopsies';
 $s_bugnote_date = 'Datum van opmerking';
 $s_bugnote_description = 'Beskrywing';
 $s_logged_in_as = 'Aangeteken as';
@@ -317,9 +316,6 @@ $s_account_deleted_msg = 'Die gebruiker is verwyder.';
 $s_edit_user_title = 'Wysig gebruiker';
 $s_reset_password_button = 'Herstel wagwoord';
 $s_delete_user_button = 'Skrap gebruiker';
-$s_show_all_users = 'Alle';
-$s_users_unused = 'Ongebruikte';
-$s_users_new = 'Nuut';
 $s_main_link = 'Welkom';
 $s_changelog_link = 'Logboek';
 $s_roadmap_link = 'Beplanning';
@@ -441,9 +437,6 @@ $s_wiki = 'Wiki';
 $s_tags = 'Etikette';
 $s_tag_id = 'Etiket-ID';
 $s_tag_name = 'Naam';
-$s_tag_created = 'Geskep op';
-$s_tag_updated = 'Bygewerk op';
-$s_show_all_tags = 'Alle';
 $s_time_tracking_billing_link = 'Tydsbesteding';
 $s_time_tracking_cost_per_hour = 'Tarief  / uur';
 $s_time_tracking_cost = 'Koste';
@@ -531,3 +524,7 @@ $s_move = 'Skuif';
 $s_close = 'Sluit';
 $s_add = 'Voeg by';
 $s_login = 'Aanmelding';
+$s_filter_all = 'Alle';
+$s_filter_new = 'Nuut';
+$s_filter_unused_tags = 'Ongebruikte';
+$s_filter_unused = 'Ongebruikte';

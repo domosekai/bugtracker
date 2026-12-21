@@ -108,10 +108,10 @@ print_manage_menu( 'manage_proj_edit_page.php' );
 <div class="widget-body">
 <div class="widget-main no-padding">
 	<div class="table-responsive">
-		<table class="table table-bordered table-condensed table-striped">
 		<fieldset>
 			<?php echo form_security_field( 'manage_proj_update' ) ?>
 			<input type="hidden" name="project_id" value="<?php echo $f_project_id ?>" />
+			<table class="table table-bordered table-condensed table-striped">
 			<tr>
 				<td class="category">
 					<label for="project-name">
@@ -212,10 +212,9 @@ print_manage_menu( 'manage_proj_edit_page.php' );
 </textarea>
 				</td>
 			</tr>
-
 			<?php event_signal( 'EVENT_MANAGE_PROJECT_UPDATE_FORM', array( $f_project_id ) ); ?>
+			</table>
 		</fieldset>
-		</table>
 		</div>
 		</div>
 		</div>
@@ -331,12 +330,12 @@ print_manage_menu( 'manage_proj_edit_page.php' );
 								<thead>
 								<tr>
 									<th><?php echo lang_get( 'name' ) ?></th>
-									<th><?php echo lang_get( 'status' ) ?></th>
-									<th><?php echo lang_get( 'enabled' ) ?></th>
-									<th><?php echo lang_get( 'inherit' ) ?></th>
-									<th><?php echo lang_get( 'view_status' ) ?></th>
+									<th class="center"><?php echo lang_get( 'status' ) ?></th>
+									<th class="center"><?php echo lang_get( 'enabled' ) ?></th>
+									<th class="center"><?php echo lang_get( 'inherit' ) ?></th>
+									<th class="center"><?php echo lang_get( 'view_status' ) ?></th>
 									<th><?php echo lang_get( 'description' ) ?></th>
-									<th colspan="2"><?php echo lang_get( 'actions' ) ?></th>
+									<th class="center"><?php echo lang_get( 'actions' ) ?></th>
 								</tr>
 								</thead>
 
@@ -349,11 +348,11 @@ print_manage_menu( 'manage_proj_edit_page.php' );
 									<tr>
 										<td>
 											<a href="manage_proj_edit_page.php?project_id=<?php echo $t_subproject['id'] ?>">
-												<?php echo string_display_line( $t_subproject['name'] ) ?>
+												<?php echo string_attribute( $t_subproject['name'] ) ?>
 											</a>
 										</td>
 										<td class="center">
-											<?php echo get_enum_element( 'project_status', $t_subproject['status'] ) ?>
+											<?php echo string_attribute( get_enum_element( 'project_status', $t_subproject['status'] ) ) ?>
 										</td>
 										<td class="center">
 											<?php echo trans_bool( $t_subproject['enabled'] ) ?>
@@ -366,7 +365,7 @@ print_manage_menu( 'manage_proj_edit_page.php' );
 											</label>
 										</td>
 										<td class="center">
-											<?php echo get_enum_element( 'project_view_state', $t_subproject['view_state'] ) ?>
+											<?php echo string_attribute( get_enum_element( 'project_view_state', $t_subproject['view_state'] ) ) ?>
 										</td>
 										<td>
 											<?php echo string_display_links( $t_subproject['description'] ) ?>
@@ -454,7 +453,11 @@ print_manage_menu( 'manage_proj_edit_page.php' );
 		<div class="widget-body">
 			<div class="widget-main no-padding">
 <?php
-	$t_categories = category_get_all_rows( $f_project_id );
+	$t_data = [ 'query' => [ 'project_id' => $f_project_id ] ];
+	$t_command = new CategoryGetCommand( $t_data );
+	$t_result = $t_command->execute();
+	$t_categories = $t_result['categories'];
+
 	if( count( $t_categories ) > 0 ) {
 ?>
 	<div class="table-responsive">
@@ -462,8 +465,9 @@ print_manage_menu( 'manage_proj_edit_page.php' );
 		<thead>
 			<tr>
 				<th><?php echo lang_get( 'category' ) ?></th>
+				<th class="center"><?php echo lang_get( 'enabled' ) ?></th>
 				<th><?php echo lang_get( 'assign_to' ) ?></th>
-				<th colspan="2" class="center"><?php echo lang_get( 'actions' ) ?></th>
+				<th class="center"><?php echo lang_get( 'actions' ) ?></th>
 			</tr>
 		</thead>
 		<tbody>
@@ -471,11 +475,15 @@ print_manage_menu( 'manage_proj_edit_page.php' );
 		$t_security_token = form_security_token( 'manage_proj_cat_delete' );
 		foreach ( $t_categories as $t_category ) {
 			$t_id = $t_category['id'];
-			$t_inherited = ( $t_category['project_id'] != $f_project_id );
+			$t_inherited = ( $t_category['project']['id'] != $f_project_id );
+			$t_handler_id = isset( $t_category['handler'] )
+				? $t_category['handler']['id']
+				: NO_USER;
 ?>
 			<tr>
-				<td><?php echo string_display_line( category_full_name( $t_id, $t_inherited, $f_project_id ) )  ?></td>
-				<td><?php echo prepare_user_name( $t_category['user_id'] ) ?></td>
+				<td><?php echo string_attribute( category_full_name( $t_id, $t_inherited, $f_project_id ) )  ?></td>
+				<td class="center"><?php echo trans_bool( $t_category['enabled'] ) ?></td>
+				<td><?php echo prepare_user_name( $t_handler_id ) ?></td>
 				<td class="center">
 					<div class="inline">
 <?php
@@ -578,10 +586,10 @@ print_manage_menu( 'manage_proj_edit_page.php' );
 		<thead>
 			<tr>
 				<th><?php echo lang_get( 'version' ) ?></th>
-				<th><?php echo lang_get( 'released' ) ?></th>
-				<th><?php echo lang_get( 'obsolete' ) ?></th>
-				<th><?php echo lang_get( 'timestamp' ) ?></th>
-				<th><?php echo lang_get( 'actions' ) ?></th>
+				<th class="center"><?php echo lang_get( 'released' ) ?></th>
+				<th class="center"><?php echo lang_get( 'obsolete' ) ?></th>
+				<th class="center"><?php echo lang_get( 'timestamp' ) ?></th>
+				<th class="center"><?php echo lang_get( 'actions' ) ?></th>
 			</tr>
 		</thead>
 		<tbody>
@@ -600,7 +608,7 @@ print_manage_menu( 'manage_proj_edit_page.php' );
 			} ?>
 
 			<tr>
-				<td><?php echo string_display_line( $t_name ) ?></td>
+				<td><?php echo string_attribute( $t_name ) ?></td>
 				<td class="center"><?php echo trans_bool( $t_released ) ?></td>
 				<td class="center"><?php echo trans_bool( $t_obsolete ) ?></td>
 				<td class="center"><?php echo $t_date_formatted ?></td>
@@ -843,7 +851,7 @@ event_signal( 'EVENT_MANAGE_PROJECT_PAGE', array( $f_project_id ) );
 								</option>
 								<?php print_project_option_list( null, false, $f_project_id ); ?>
 							</select>
-							<span class=form-inline">
+							<span class="form-inline">
 								<button name="copy_from" class="btn btn-sm btn-primary btn-white btn-round" value="1">
 									<?php echo lang_get( 'copy_users_from' ) ?>
 								</button>
@@ -966,7 +974,7 @@ event_signal( 'EVENT_MANAGE_PROJECT_PAGE', array( $f_project_id ) );
 				<?php print_email_link( $t_email, $t_email ); ?>
 			</td>
 			<?php
-			$t_current_level_string = get_enum_element( 'access_levels', $t_user['access_level'] );
+			$t_current_level_string = string_attribute( get_enum_element( 'access_levels', $t_user['access_level'] ) );
 			?>
 			<td class="key-access" data-sortvalue="<?php echo $t_current_level_string ?>">
 				<?php

@@ -23,7 +23,7 @@
  * @link http://www.mantisbt.org
  */
 
-require_once( dirname( __FILE__ ) . '/mc_core.php' );
+require_once( __DIR__ . '/mc_core.php' );
 
 use Mantis\Exceptions\ClientException;
 
@@ -386,14 +386,17 @@ function mci_issue_get_due_date( BugData $p_bug ) {
 /**
  * Sets the supplied array of custom field values to the specified issue id.
  *
- * @param integer $p_issue_id       Issue id to apply custom field values to.
- * @param array   &$p_custom_fields The array of custom field values as described in the webservice complex types.
- * @param boolean $p_log_insert     Create history logs for new values.
- * @return boolean|SoapFault|RestFault true for success, otherwise fault.
+ * @param int         $p_issue_id      Issue id to apply custom field values to.
+ * @param array|null &$p_custom_fields The array of custom field values as described
+ *                                     in the webservice complex types.
+ * @param bool        $p_log_insert    Create history logs for new values.
+ *
+ * @return bool|SoapFault|RestFault true for success, otherwise fault.
+ * @throws ClientException
  */
-function mci_issue_set_custom_fields( $p_issue_id, array &$p_custom_fields = null, $p_log_insert = true ) {
+function mci_issue_set_custom_fields( $p_issue_id, ?array &$p_custom_fields, $p_log_insert = true ) {
 	# set custom field values on the submitted issue
-	if( isset( $p_custom_fields ) && is_array( $p_custom_fields ) ) {
+	if( isset( $p_custom_fields ) ) {
 		foreach( $p_custom_fields as $t_custom_field ) {
 			$t_custom_field = ApiObjectFactory::objectToArray( $t_custom_field );
 
@@ -728,21 +731,19 @@ function mci_issue_set_monitors( $p_issue_id, $p_requesting_user_id, array $p_mo
 
 	# 3. for each of the new monitor ids, add it if it does not already exist
 	foreach( $t_new_monitor_ids as $t_user_id ) {
-		if( $p_requesting_user_id == $t_user_id ) {
-			if( ! access_has_bug_level( config_get( 'monitor_bug_threshold' ), $p_issue_id ) ) {
-				continue;
-			}
-		} else {
-			if( !access_has_bug_level( config_get( 'monitor_add_others_bug_threshold' ), $p_issue_id ) ) {
-				continue;
-			}
-		}
-
 		if( in_array( $t_user_id, $t_existing_monitor_ids ) ) {
 			continue;
 		}
 
-		bug_monitor( $p_issue_id, $t_user_id );
+		$t_data = array(
+			'query' => array( 'issue_id' => $p_issue_id ),
+			'payload' => array(
+				'users' => array( array( 'id' => $t_user_id ) )
+			)
+		);
+
+		$t_command = new MonitorAddCommand( $t_data );
+		$t_command->execute();
 	}
 
 	# 4. for each of the existing monitor ids, remove it if it is not found in the new monitor ids
@@ -898,7 +899,8 @@ function mc_issue_get_id_from_summary( $p_username, $p_password, $p_summary ) {
  * @param integer $p_project_id     The id of the project the issue is associated with.
  * @param integer $p_old_handler_id The old handler id.
  * @param integer $p_new_handler_id The new handler id.  0 for not assigned.
- * @return true: access ok, otherwise: soap fault.
+ *
+ * @return RestFault|SoapFault|true
  */
 function mci_issue_handler_access_check( $p_user_id, $p_project_id, $p_old_handler_id, $p_new_handler_id ) {
 	if( $p_new_handler_id != 0 ) {
@@ -953,14 +955,16 @@ function mc_issue_add( $p_username, $p_password, $p_issue ) {
 }
 
 /**
- * Update Issue in database
+ * Update Issue in database.
  *
- * Created By KGB
  * @param string   $p_username The name of the user trying to update the issue.
  * @param string   $p_password The password of the user.
  * @param integer  $p_issue_id The issue id of the existing issue being updated.
- * @param stdClass $p_issue    A IssueData structure containing information about the new issue.
- * @return integer|RestFault|SoapFault The id of the created issue.
+ * @param stdClass $p_issue    A IssueData structure containing information
+ *                             about the new issue.
+ *
+ * @return true|RestFault|SoapFault
+ * @throws ClientException
  */
 function mc_issue_update( $p_username, $p_password, $p_issue_id, stdClass $p_issue ) {
 	global $g_project_override;
@@ -978,7 +982,8 @@ function mc_issue_update( $p_username, $p_password, $p_issue_id, stdClass $p_iss
 		return ApiObjectFactory::faultForbidden( 'Issue \'' . $p_issue_id . '\' is readonly' );
 	}
 
-	$t_project_id = bug_get_field( $p_issue_id, 'project_id' );
+	$t_bug_data = bug_get( $p_issue_id, true );
+	$t_project_id = $t_bug_data->project_id;
 
 	if( !mci_has_readwrite_access( $t_user_id, $t_project_id ) ) {
 		return mci_fault_access_denied( $t_user_id );
@@ -998,21 +1003,42 @@ function mc_issue_update( $p_username, $p_password, $p_issue_id, stdClass $p_iss
 			return ApiObjectFactory::faultNotFound( 'Project \'' . $t_project_id . '\' does not exist.' );
 		}
 	}
-	$t_reporter_id = isset( $p_issue['reporter'] ) ? mci_get_user_id( $p_issue['reporter'] )  : $t_user_id ;
-	$t_handler_id = isset( $p_issue['handler'] ) ? mci_get_user_id( $p_issue['handler'] ) : 0;
-	$t_summary = isset( $p_issue['summary'] ) ? $p_issue['summary'] : '';
-	$t_description = isset( $p_issue['description'] ) ? $p_issue['description'] : '';
+
+	# If unspecified in the payload, default to the Issue's current data
+	$t_reporter_id = isset( $p_issue['reporter'] ) ? mci_get_user_id( $p_issue['reporter'] )  : $t_bug_data->reporter_id;
+	$t_handler_id = isset( $p_issue['handler'] ) ? mci_get_user_id( $p_issue['handler'] ) : $t_bug_data->handler_id;
+	$t_summary = $p_issue['summary'] ?? $t_bug_data->summary;
+	$t_description = $p_issue['description'] ?? $t_bug_data->description;
 
 	if( !access_has_bug_level( config_get( 'update_bug_threshold' ), $p_issue_id, $t_user_id ) ) {
 		return mci_fault_access_denied( $t_user_id, 'Not enough rights to update issues' );
 	}
 
-	$t_category = isset( $p_issue['category'] ) ? $p_issue['category'] : null;
+	$t_category = $p_issue['category'] ?? null;
 	$t_category_id = mci_get_category_id( $t_category, $t_project_id );
 
-	$t_version_id = isset( $p_issue['version'] ) ? mci_get_version_id( $p_issue['version'], $t_project_id, 'version' ) : 0;
-	$t_fixed_in_version_id = isset( $p_issue['fixed_in_version'] ) ? mci_get_version_id( $p_issue['fixed_in_version'], $t_project_id, 'fixed_in_version' ) : 0;
-	$t_target_version_id = isset( $p_issue['target_version'] ) ? mci_get_version_id( $p_issue['target_version'], $t_project_id, 'target_version' ) : 0;
+	/**
+	 * Retrieve Id of Version to set.
+	 *
+	 * If the Version is not defined in the issue data, the function will return 0
+	 * which will cause the version field to be cleared when the Issue is updated.
+	 *
+	 * @param string $p_field      Version field to update.
+	 * @param array  $p_issue      Issue data.
+	 * @param int    $p_project_id
+	 *
+	 * @return int Version Id or 0 to unset the version
+	 * @throws ClientException
+	 */
+	$fn_get_version_id = function( string $p_field, array $p_issue, int $p_project_id ): int {
+		if( !isset( $p_issue[$p_field] ) ) {
+			return 0;
+		}
+		return mci_get_version_id( $p_issue[$p_field], $p_project_id, $p_field );
+	};
+	$t_version_id = $fn_get_version_id( 'version', $p_issue, $t_project_id );
+	$t_fixed_in_version_id = $fn_get_version_id( 'fixed_in_version', $p_issue, $t_project_id );
+	$t_target_version_id = $fn_get_version_id( 'target_version', $p_issue, $t_project_id );
 
 	if( is_blank( $t_summary ) ) {
 		return ApiObjectFactory::faultBadRequest( 'Mandatory field \'summary\' is missing.' );
@@ -1023,7 +1049,6 @@ function mc_issue_update( $p_username, $p_password, $p_issue_id, stdClass $p_iss
 	}
 
 	# fields which we expect to always be set
-	$t_bug_data = bug_get( $p_issue_id, true );
 	$t_bug_data->project_id = $t_project_id;
 	$t_bug_data->reporter_id = $t_reporter_id;
 
@@ -1059,17 +1084,35 @@ function mc_issue_update( $p_username, $p_password, $p_issue_id, stdClass $p_iss
 		$t_old_status = $t_bug_data->status;
 		$t_new_status = mci_get_status_id( $p_issue['status'] );
 
-		# Check if we are resolving (or closing) the issue
-		$t_resolved_status = config_get( 'bug_resolved_status_threshold' );
-		$t_resolving = $t_old_status < $t_resolved_status && $t_new_status >= $t_resolved_status;
+		if( $t_old_status != $t_new_status ) {
+			# Make sure user is authorized to change status
+			$t_update_status_threshold = config_get( 'update_bug_status_threshold', $t_bug_data->project_id, $t_user_id );
+			if( !access_has_project_level( $t_update_status_threshold, $t_bug_data->project_id, $t_user_id ) ){
+				return mci_fault_access_denied( $t_user_id , "Not allowed to change Issue status" );
+			}
 
-		if( $t_resolving &&
-			!relationship_can_resolve_bug( $p_issue_id ) &&
-			OFF == config_get( 'allow_parent_of_unresolved_to_close' )
-		) {
-			return ApiObjectFactory::faultBadRequest( 'Unresolved child issues.' );
+			# Check if we are resolving (or closing) the issue
+			$t_resolved_status = config_get( 'bug_resolved_status_threshold' );
+			$t_resolving = $t_old_status < $t_resolved_status && $t_new_status >= $t_resolved_status;
+
+			if( $t_resolving &&
+				!relationship_can_resolve_bug( $p_issue_id ) &&
+				OFF == config_get( 'allow_parent_of_unresolved_to_close' )
+			) {
+				return ApiObjectFactory::faultBadRequest( 'Unresolved child issues.' );
+			}
+
+			if( !bug_check_workflow( $t_old_status, $t_new_status ) ) {
+				$t_old_status_name = get_enum_element( 'status', $t_old_status );
+				$t_new_status_name = get_enum_element( 'status', $t_new_status );
+				return ApiObjectFactory::faultBadRequest(
+					"Status transition from '$t_old_status_name' ($t_old_status) to " .
+					"'$t_new_status_name' ($t_new_status) is not allowed."
+				);
+			}
+
+			$t_bug_data->status = $t_new_status;
 		}
-		$t_bug_data->status = $t_new_status;
 	}
 	if( isset( $p_issue['reproducibility'] ) ) {
 		$t_bug_data->reproducibility = mci_get_reproducibility_id( $p_issue['reproducibility'] );
@@ -1107,15 +1150,39 @@ function mc_issue_update( $p_username, $p_password, $p_issue_id, stdClass $p_iss
 	if( isset( $p_issue['platform'] ) ) {
 		$t_bug_data->platform = $p_issue['platform'];
 	}
-	if( $t_version_id != 0 ) {
-		$t_bug_data->version = version_get_field( $t_version_id, 'version' );
+
+	/**
+	 * Returns the value to assign to Version field.
+	 *
+	 * @param int $p_version_id If 0, will return '' causing version to be unset.
+	 *
+	 * @return string Version
+	 * @throws ClientException
+	 */
+	$fn_set_version_field = function( int $p_version_id ): string {
+		/** @noinspection PhpUnhandledExceptionInspection */
+		return $p_version_id == 0 ? '' : version_get_field( $p_version_id, 'version' );
+	};
+
+	# Make sure user is allowed
+	$t_product_version = $fn_set_version_field( $t_version_id );
+	if( $t_version_id != 0
+		&& $t_bug_data->version != $t_product_version
+		&& !version_is_released( $t_version_id )
+		&& !access_has_project_level( config_get( 'report_issues_for_unreleased_versions_threshold' ) )
+	) {
+		throw new ClientException(
+			'User not allowed to assign unreleased versions',
+			ERROR_INVALID_FIELD_VALUE,
+			['version']
+		);
 	}
-	if( $t_fixed_in_version_id != 0 ) {
-		$t_bug_data->fixed_in_version = version_get_field( $t_fixed_in_version_id, 'version' );
+	$t_bug_data->version = $t_product_version;
+	$t_bug_data->fixed_in_version = $fn_set_version_field( $t_fixed_in_version_id );
+	if( access_has_project_level( config_get( 'roadmap_update_threshold' ), $t_bug_data->project_id, $t_user_id ) ) {
+		$t_bug_data->target_version = $fn_set_version_field( $t_target_version_id );
 	}
-	if( $t_target_version_id != 0 && access_has_project_level( config_get( 'roadmap_update_threshold' ), $t_bug_data->project_id, $t_user_id ) ) {
-		$t_bug_data->target_version = version_get_field( $t_target_version_id, 'version' );
-	}
+
 	if( isset( $p_issue['sticky'] ) && access_has_bug_level( config_get( 'set_bug_sticky_threshold' ), $t_bug_data->id ) ) {
 		$t_bug_data->sticky = $p_issue['sticky'];
 	}
@@ -1123,11 +1190,9 @@ function mc_issue_update( $p_username, $p_password, $p_issue_id, stdClass $p_iss
 	if( isset( $p_issue['due_date'] ) &&
 		access_has_project_level( config_get( 'due_date_update_threshold' ), $t_bug_data->project_id ) ) {
 		$t_bug_data->due_date = strtotime( $p_issue['due_date'] );
-	} else {
-		$t_bug_data->due_date = date_get_null();
 	}
 
-	mci_issue_set_custom_fields( $p_issue_id, $p_issue['custom_fields'], true );
+	mci_issue_set_custom_fields( $p_issue_id, $p_issue['custom_fields'] );
 
 	if( isset( $p_issue['monitors'] ) ) {
 		mci_issue_set_monitors( $p_issue_id, $t_user_id, $p_issue['monitors'] );
@@ -1140,32 +1205,42 @@ function mc_issue_update( $p_username, $p_password, $p_issue_id, stdClass $p_iss
 			$t_bugnotes_by_id[$t_bugnote->id] = $t_bugnote;
 		}
 
+		$t_update_any_bugnote_threshold = config_get( 'update_bugnote_threshold', null, $t_user_id, $t_project_id );
+		$t_update_own_bugnote_threshold = config_get( 'bugnote_user_edit_threshold', null, $t_user_id, $t_project_id );
+
 		foreach( $p_issue['notes'] as $t_note ) {
 			$t_note = ApiObjectFactory::objectToArray( $t_note );
 
-			if( isset( $t_note['view_state'] ) ) {
-				$t_view_state = $t_note['view_state'];
-			} else {
-				$t_view_state = config_get( 'default_bugnote_view_status' );
-			}
-
 			if( isset( $t_note['id'] ) && ( (int)$t_note['id'] > 0 ) ) {
-				$t_bugnote_id = (integer)$t_note['id'];
-
-				$t_view_state_id = mci_get_enum_id_from_objectref( 'view_state', $t_view_state );
+				$t_bugnote_id = (int)$t_note['id'];
 
 				if( array_key_exists( $t_bugnote_id, $t_bugnotes_by_id ) ) {
-					$t_bugnote_changed = false;
 					$t_bugnote = $t_bugnotes_by_id[$t_bugnote_id];
+
+					# Make sure user is allowed to edit the individual note
+					$t_user_owns_note = $t_bugnote->reporter_id == $t_user_id;
+					$t_user_can_update_own_bugnote = $t_user_owns_note
+						&& access_has_bugnote_level( $t_update_own_bugnote_threshold, $t_bugnote_id, $t_user_id );
+					if( !$t_user_can_update_own_bugnote
+						&& !access_has_bugnote_level( $t_update_any_bugnote_threshold, $t_bugnote_id, $t_user_id )
+					) {
+						return mci_fault_access_denied( $t_user_id , "Not allowed to update note $t_bugnote_id" );
+					}
+
+					$t_bugnote_changed = false;
 
 					if( isset( $t_note['text']) && $t_bugnote->note !== $t_note['text'] ) {
 						bugnote_set_text( $t_bugnote_id, $t_note['text'] );
 						$t_bugnote_changed = true;
 					}
 
-					if( $t_bugnote->view_state != $t_view_state_id ) {
-						bugnote_set_view_state( $t_bugnote_id, $t_view_state_id == VS_PRIVATE );
-						$t_bugnote_changed = true;
+					# Only change the view state if specified, otherwise keep it
+					if( isset( $t_note['view_state'] ) ) {
+						$t_view_state_id = mci_get_enum_id_from_objectref( 'view_state', $t_note['view_state'] );
+						if( $t_bugnote->view_state != $t_view_state_id ) {
+							bugnote_set_view_state( $t_bugnote_id, $t_view_state_id == VS_PRIVATE );
+							$t_bugnote_changed = true;
+						}
 					}
 
 					if( isset( $t_note['time_tracking']) && $t_note['time_tracking'] != $t_bugnote->time_tracking ) {
@@ -1179,12 +1254,20 @@ function mc_issue_update( $p_username, $p_password, $p_issue_id, stdClass $p_iss
 
 				}
 			} else {
-				$t_view_state_id = mci_get_enum_id_from_objectref( 'view_state', $t_view_state );
-
-				$t_note_type = isset( $t_note['note_type'] ) ? (int)$t_note['note_type'] : BUGNOTE;
-				$t_note_attr = isset( $t_note['note_type'] ) ? $t_note['note_attr'] : '';
-
-				bugnote_add( $p_issue_id, $t_note['text'], mci_get_time_tracking_from_note( $p_issue_id, $t_note ), $t_view_state_id == VS_PRIVATE, $t_note_type, $t_note_attr, $t_user_id, false );
+				$t_payload = [
+					'text' => $t_note['text'],
+					'reporter' => [ 'id' => $t_user_id ],
+					'view_state' => $t_note['view_state'] ?? null,
+					'time_tracking' => isset( $t_note['time_tracking'] )
+						? [ 'duration' => $t_note['time_tracking'] ]
+						: null,
+				];
+				$t_command = new IssueNoteAddCommand( [
+					'query' => [ 'issue_id' => $p_issue_id ],
+					'payload' => $t_payload,
+					'options' => [ 'mute' => true ],
+				] );
+				$t_command->execute();
 			}
 		}
 
@@ -1200,7 +1283,6 @@ function mc_issue_update( $p_username, $p_password, $p_issue_id, stdClass $p_iss
 	# submit the issue
 	log_event( LOG_WEBSERVICE, 'updating issue \'' . $p_issue_id . '\'' );
 	return $t_bug_data->update( /* update extended */ true, /* bypass email */ false );
-
 }
 
 /**
@@ -1328,7 +1410,7 @@ function mc_issue_note_add( $p_username, $p_password, $p_issue_id, stdClass $p_n
 	}
 
 	# TODO: Keep the code path below for adding REMINDERs.
-	if( (integer)$p_issue_id < 1 ) {
+	if( (int)$p_issue_id < 1 ) {
 		return ApiObjectFactory::faultBadRequest( 'Invalid issue id \'' . $p_issue_id . '\'' );
 	}
 
@@ -1404,7 +1486,7 @@ function mc_issue_note_delete( $p_username, $p_password, $p_issue_note_id ) {
 		return mci_fault_login_failed();
 	}
 
-	if( (integer)$p_issue_note_id < 1 ) {
+	if( (int)$p_issue_note_id < 1 ) {
 		return ApiObjectFactory::faultBadRequest( 'Invalid issue note id \'' . $p_issue_note_id . '\'.' );
 	}
 
@@ -1464,18 +1546,17 @@ function mc_issue_note_update( $p_username, $p_password, stdClass $p_note ) {
 		return mci_fault_access_denied( $t_user_id );
 	}
 
-	# Check if the user owns the bugnote and is allowed to update their own bugnotes
-	# regardless of the update_bugnote_threshold level.
-	$t_user_owns_the_bugnote = bugnote_is_user_reporter( $t_issue_note_id, $t_user_id );
-	$t_user_can_update_own_bugnote = config_get( 'bugnote_user_edit_threshold', null, $t_user_id, $t_project_id );
-	if( $t_user_owns_the_bugnote && !$t_user_can_update_own_bugnote ) {
-		return mci_fault_access_denied( $t_user_id );
-	}
+	$t_update_any_bugnote_threshold = config_get( 'update_bugnote_threshold', null, $t_user_id, $t_project_id );
+	$t_update_own_bugnote_threshold = config_get( 'bugnote_user_edit_threshold', null, $t_user_id, $t_project_id );
 
-	# Check if the user has an access level beyond update_bugnote_threshold for the
-	# project containing the bugnote to update.
-	$t_update_bugnote_threshold = config_get( 'update_bugnote_threshold', null, $t_user_id, $t_project_id );
-	if( !$t_user_owns_the_bugnote && !access_has_bugnote_level( $t_update_bugnote_threshold, $t_issue_note_id, $t_user_id ) ) {
+	# Check if the user owns the bugnote and is allowed to update their own bugnotes,
+	# or if their access level allows updating any bugnote in the project.
+	$t_user_owns_note = bugnote_is_user_reporter( $t_issue_note_id, $t_user_id );
+	$t_user_can_update_own_bugnote = $t_user_owns_note
+		&& access_has_bugnote_level( $t_update_own_bugnote_threshold, $t_issue_note_id, $t_user_id );
+	if( !$t_user_can_update_own_bugnote
+		&& !access_has_bugnote_level( $t_update_any_bugnote_threshold, $t_issue_note_id, $t_user_id )
+	) {
 		return mci_fault_access_denied( $t_user_id );
 	}
 

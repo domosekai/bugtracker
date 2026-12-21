@@ -16,8 +16,10 @@
 
 require_api( 'project_api.php' );
 
-require_once( dirname( __FILE__ ) . '/../../api/soap/mc_api.php' );
-require_once( dirname( __FILE__ ) . '/../../api/soap/mc_enum_api.php' );
+global $g_absolute_path;
+$t_soap_dir = $g_absolute_path . 'api/soap/';
+require_once( $t_soap_dir . 'mc_api.php' );
+require_once( $t_soap_dir . 'mc_enum_api.php' );
 
 use Mantis\Exceptions\ClientException;
 
@@ -83,10 +85,10 @@ class ProjectUpdateCommand extends Command {
 	 * Constructor
 	 *
 	 * $p_data['query'] is expected to contain:
-	 * - id (integer)
+	 * - id (int)
 	 *
 	 * $p_data['payload'] is expected to a subset of the following fields:
-	 * - id (integer)
+	 * - id (int)
 	 * - name (string)
 	 * - description (string)
 	 * - view_state (int)
@@ -153,11 +155,11 @@ class ProjectUpdateCommand extends Command {
 		$this->enabled = (int)$this->payload( 'enabled', project_get_field( $this->id, 'enabled' ) );
 		$this->file_path = $this->payload( 'file_path', project_get_field( $this->id, 'file_path' ) );
 
-		$this->view_state = $this->payload( 'view_state', array( 'id' => project_get_field( $this->id, 'view_state' ) ) );
-		$this->view_state = mci_get_project_view_state_id( $this->view_state );
+		$t_view_state_ref = $this->payload( 'view_state', array( 'id' => project_get_field( $this->id, 'view_state' ) ) );
+		$this->view_state = mci_get_project_view_state_id( $t_view_state_ref );
 
-		$this->status = $this->payload( 'status', array( 'id' => project_get_field( $this->id, 'status' ) ) );
-		$this->status = mci_get_project_status_id( $this->status );
+		$t_status_ref = $this->payload( 'status', array( 'id' => project_get_field( $this->id, 'status' ) ) );
+		$this->status = mci_get_project_status_id( $t_status_ref );
 
 		# check to make sure a modified project doesn't already exist
 		if( $this->name != project_get_name( $this->id ) ) {
@@ -186,8 +188,6 @@ class ProjectUpdateCommand extends Command {
 			$this->enabled,
 			$this->inherit_global
 		);
-
-		project_clear_cache( $this->id );
 
 		event_signal( 'EVENT_MANAGE_PROJECT_UPDATE', array( $this->id ) );
 

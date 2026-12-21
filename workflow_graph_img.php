@@ -26,6 +26,7 @@
  * @uses authentication_api.php
  * @uses compress_api.php
  * @uses config_api.php
+ * @uses graphviz_api.php
  * @uses relationship_graph_api.php
  * @uses workflow_api.php
  */
@@ -45,20 +46,21 @@ if( !config_get( 'relationship_graph_enable' ) ) {
 
 compress_enable();
 
-$t_status_arr  = MantisEnum::getAssocArrayIndexedByValues( config_get( 'status_enum_string' ) );
+$t_status_enum   = config_get( 'status_enum_string' );
+$t_status_ids    = MantisEnum::getValues( $t_status_enum );
+$t_status_labels = lang_get( 'status_enum_string' );
 
 $t_graph_fontname = config_get( 'relationship_graph_fontname' );
 $t_graph_fontsize = config_get( 'relationship_graph_fontsize' );
 $t_graph_fontpath = get_font_path();
-$t_dot_tool = config_get_global( 'dot_tool' );
 
-$t_graph_attributes = array();
+$t_graph_attributes = array( 'bgcolor' => 'transparent' );
 
 if( !empty( $t_graph_fontpath ) ) {
 	$t_graph_attributes['fontpath'] = $t_graph_fontpath;
 }
 
-$t_graph = new Graph( 'workflow', $t_graph_attributes, $t_dot_tool );
+$t_graph = new Graph( 'workflow', $t_graph_attributes, Graph::TOOL_CIRCO );
 
 $t_graph->set_default_node_attr( array ( 'fontname' => $t_graph_fontname,
 										 'fontsize' => $t_graph_fontsize,
@@ -71,15 +73,23 @@ $t_graph->set_default_edge_attr( array ( 'style' => 'solid',
 										 'color' => '#0000C0',
 										 'dir'   => 'forward' ) );
 
-foreach ( $t_status_arr as $t_from_status => $t_from_label ) {
-	$t_enum_status = MantisEnum::getAssocArrayIndexedByValues( config_get( 'status_enum_string' ) );
-	foreach ( $t_enum_status as $t_to_status_id => $t_to_status_label ) {
-		if( workflow_transition_edge_exists( $t_from_status, $t_to_status_id ) ) {
-			$t_graph->add_edge( string_no_break( MantisEnum::getLabel( lang_get( 'status_enum_string' ), $t_from_status ) ),
-			                    string_no_break( MantisEnum::getLabel( lang_get( 'status_enum_string' ), $t_to_status_id ) ),
-			                    array() );
+foreach ( $t_status_ids as $t_from_id ) {
+	$t_graph->add_node(
+		$t_from_id,
+		[ 'label' => MantisEnum::getLocalizedLabel( $t_status_enum, $t_status_labels, $t_from_id ),
+		  'fillcolor' => get_status_color( $t_from_id ), ]
+	);
+
+	foreach ( $t_status_ids as $t_to_id ) {
+		if( workflow_transition_edge_exists( $t_from_id, $t_to_id )
+			&& !$t_graph->is_edge_present( $t_to_id, $t_from_id ) ) {
+			if( workflow_transition_edge_exists( $t_to_id, $t_from_id ) ) {
+				$t_graph->add_edge( $t_from_id, $t_to_id, [ 'dir' => 'both' ] );
+			} else {
+				$t_graph->add_edge( $t_from_id, $t_to_id );
+			}
 		}
 	}
 }
 
-$t_graph->output( 'png', true );
+$t_graph->output( config_get_global( 'graph_format' ), true );

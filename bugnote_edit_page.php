@@ -48,7 +48,12 @@
  * @uses lang_api.php
  * @uses print_api.php
  * @uses string_api.php
+ *
+ * Unhandled exceptions will be caught by the default error handler
+ * @noinspection PhpUnhandledExceptionInspection
  */
+
+use Mantis\Exceptions\ClientException;
 
 require_once( 'core.php' );
 require_api( 'access_api.php' );
@@ -90,8 +95,10 @@ if( $t_user_id == $t_reporter_id ) {
 
 # Check if the bug is readonly
 if( bug_is_readonly( $t_bug_id ) ) {
-	error_parameters( $t_bug_id );
-	trigger_error( ERROR_BUG_READ_ONLY_ACTION_DENIED, ERROR );
+	throw new ClientException( "Issue is read-only",
+		ERROR_BUG_READ_ONLY_ACTION_DENIED,
+		[ $t_bug_id ]
+	);
 }
 
 $t_bugnote_text = string_textarea( bugnote_get_text( $f_bugnote_id ) );
@@ -130,8 +137,10 @@ $t_bugnote_class = bugnote_get_field( $f_bugnote_id, 'view_state' ) == VS_PUBLIC
 <table class="table table-bordered table-condensed table-striped">
 <tr>
 	<td colspan="2">
-		<textarea class="form-control <?php echo $t_bugnote_class; ?>" cols="80" rows="10" name="bugnote_text"
-		id="bugnote_text"><?php echo $t_bugnote_text ?></textarea>
+		<textarea id="bugnote_text" name="bugnote_text" class="form-control <?php echo $t_bugnote_class; ?>"
+				  cols="80" rows="10"
+				  maxlength="<?php echo config_get_global( 'max_textarea_length' ) ?>"
+		><?php echo $t_bugnote_text ?></textarea>
 	</td>
 </tr>
 <?php if( config_get( 'time_tracking_enabled' ) ) { ?>

@@ -23,7 +23,7 @@
  * @link http://www.mantisbt.org
  */
 
-require_once( dirname( __FILE__, 2 ) . '/core.php' );
+require_once( dirname( __DIR__ ) . '/core.php' );
 
 access_ensure_global_level( config_get_global( 'admin_site_threshold' ) );
 
@@ -147,6 +147,10 @@ if( isset( $t_projects[ALL_PROJECTS] ) ) {
 			$t_disk_count = $t_disk_stats[$t_id];
 		}
 
+		if( $t_db_count == 0 && $t_disk_count == 0 ) {
+			continue;
+		}
+
 		$t_upload_method = config_get( 'file_upload_method', null, ALL_USERS, $t_id );
 		if( $t_upload_method == DISK ) {
 			$t_method = 'Disk';
@@ -163,7 +167,7 @@ if( isset( $t_projects[ALL_PROJECTS] ) ) {
 		}
 
 		echo '<tr>';
-		echo '<td>' . $t_project['name'] . '</td>';
+		echo '<td>' . string_html_specialchars( $t_project['name'] ) . '</td>';
 		echo '<td class="left">' . $t_file_path . '</td>';
 		echo '<td class="center">' . $t_disk_count . '</td>';
 		echo '<td class="center">' . $t_db_count . '</td>';

@@ -1,0 +1,232 @@
+meta {
+  name: Delete an attachment from an issue
+  type: http
+  seq: 4
+  tags: [
+    Issue_Attachments
+  ]
+}
+
+delete {
+  url: {{baseUrl}}/api/rest/issues/:id/files/:file_id
+  body: none
+  auth: inherit
+}
+
+params:path {
+  @description('The issue ID')
+  id: 123
+  @description('ID of the attachment to delete.')
+  file_id: 567
+}
+
+headers {
+  @description('Username to impersonate for this request. Requires an authorized API token.')
+  ~X-Mantis-Username: 
+}
+
+docs {
+  Deletes an attachment when the authenticated user has permission to do so.
+}
+
+example {
+  name: 200 Response
+  description: Success
+  
+  request: {
+    url: {{baseUrl}}/api/rest/issues/:id/files/:file_id
+    method: DELETE
+    mode: none
+    params:path: {
+      id: 123
+      file_id: 567
+    }
+  
+    headers: {
+      ~X-Mantis-Username: 
+    }
+  }
+  
+  response: {
+    headers: {
+      Content-Type: application/json
+    }
+  
+    status: {
+      code: 200
+      text: OK
+    }
+  
+    body: {
+      type: json
+      content: '''
+  
+      '''
+    }
+  }
+}
+
+example {
+  name: 400 Response
+  description: Bad Request
+  
+  request: {
+    url: {{baseUrl}}/api/rest/issues/:id/files/:file_id
+    method: DELETE
+    mode: none
+    params:path: {
+      id: 123
+      file_id: 567
+    }
+  
+    headers: {
+      ~X-Mantis-Username: 
+    }
+  }
+  
+  response: {
+    status: {
+      code: 400
+      text: Bad Request
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}
+
+example {
+  name: 401 Response
+  description: Authentication is required or the supplied API token is invalid.
+  
+  request: {
+    url: {{baseUrl}}/api/rest/issues/:id/files/:file_id
+    method: DELETE
+    mode: none
+    params:path: {
+      id: 123
+      file_id: 567
+    }
+  
+    headers: {
+      ~X-Mantis-Username: 
+    }
+  }
+  
+  response: {
+    status: {
+      code: 401
+      text: Unauthorized
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}
+
+example {
+  name: 403 Response
+  description: The authenticated user is not authorized for this operation, impersonation, or API access level.
+  
+  request: {
+    url: {{baseUrl}}/api/rest/issues/:id/files/:file_id
+    method: DELETE
+    mode: none
+    params:path: {
+      id: 123
+      file_id: 567
+    }
+  
+    headers: {
+      ~X-Mantis-Username: 
+    }
+  }
+  
+  response: {
+    status: {
+      code: 403
+      text: Forbidden
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}
+
+example {
+  name: 404 Response
+  description: Entity not found
+  
+  request: {
+    url: {{baseUrl}}/api/rest/issues/:id/files/:file_id
+    method: DELETE
+    mode: none
+    params:path: {
+      id: 123
+      file_id: 567
+    }
+  
+    headers: {
+      ~X-Mantis-Username: 
+    }
+  }
+  
+  response: {
+    status: {
+      code: 404
+      text: Not Found
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}
+
+example {
+  name: 503 Response
+  description: MantisBT is in offline mode and cannot process API requests.
+  
+  request: {
+    url: {{baseUrl}}/api/rest/issues/:id/files/:file_id
+    method: DELETE
+    mode: none
+    params:path: {
+      id: 123
+      file_id: 567
+    }
+  
+    headers: {
+      ~X-Mantis-Username: 
+    }
+  }
+  
+  response: {
+    status: {
+      code: 503
+      text: Service Unavailable
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}

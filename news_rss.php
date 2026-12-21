@@ -49,34 +49,14 @@ require_api( 'rss_api.php' );
 require_api( 'string_api.php' );
 require_api( 'user_api.php' );
 require_api( 'utility_api.php' );
-require_lib( 'rssbuilder' . DIRECTORY_SEPARATOR . 'class.RSSBuilder.inc.php' );
+require_lib( 'rssbuilder/class.RSSBuilder.inc.php' );
 
 $f_username = gpc_get_string( 'username', null );
 $f_key = gpc_get_string( 'key', null );
 $f_project_id = gpc_get_int( 'project_id', ALL_PROJECTS );
 
 news_ensure_enabled();
-
-# make sure RSS syndication is enabled.
-if( OFF == config_get( 'rss_enabled' ) ) {
-	access_denied();
-}
-
-# authenticate the user
-if( $f_username !== null ) {
-	if( !rss_login( $f_username, $f_key ) ) {
-		access_denied();
-	}
-} else {
-	if( !auth_anonymous_enabled() ) {
-		access_denied();
-	}
-}
-
-# Make sure that the current user has access to the selected project (if not ALL PROJECTS).
-if( $f_project_id != ALL_PROJECTS ) {
-	access_ensure_project_level( config_get( 'view_bug_threshold', null, null, $f_project_id ), $f_project_id );
-}
+rss_initialize( $f_username, $f_key, $f_project_id );
 
 # construct rss file
 

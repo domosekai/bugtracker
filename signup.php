@@ -16,6 +16,7 @@
 
 /**
  * Sign Up
+ *
  * @package MantisBT
  * @copyright Copyright 2000 - 2002  Kenzaburo Ito - kenito@300baud.org
  * @copyright Copyright 2002  MantisBT Team - mantisbt-dev@lists.sourceforge.net
@@ -34,7 +35,12 @@
  * @uses print_api.php
  * @uses user_api.php
  * @uses utility_api.php
+ *
+ * Unhandled exceptions will be caught by the default error handler
+ * @noinspection PhpUnhandledExceptionInspection
  */
+
+use Mantis\Exceptions\ClientException;
 
 require_once( 'core.php' );
 require_api( 'authentication_api.php' );
@@ -60,6 +66,8 @@ $f_username = trim( $f_username );
 $f_email = trim( $f_email );
 $f_captcha = mb_strtolower( trim( $f_captcha ) );
 
+$t_form_title = lang_get( 'signup_title' );
+
 # force logout on the current user if already authenticated
 if( auth_is_user_authenticated() ) {
 	auth_logout();
@@ -68,15 +76,16 @@ if( auth_is_user_authenticated() ) {
 # Check to see if signup is allowed
 if( !auth_signup_enabled() ) {
 	print_header_redirect( auth_login_page() );
-	exit;
 }
 
-if( ON == config_get( 'signup_use_captcha' ) && get_gd_version() > 0 &&
-	helper_call_custom_function( 'auth_can_change_password', array() ) ) {
+if( ON == config_get( 'signup_use_captcha' )
+	&& get_gd_version()
+	&& helper_call_custom_function( 'auth_can_change_password', array() )
+) {
 	# captcha image requires GD library and related option to ON
 	$t_securimage = new Securimage();
-	if( $t_securimage->check( $f_captcha ) == false ) {
-		trigger_error( ERROR_SIGNUP_NOT_MATCHING_CAPTCHA, ERROR );
+	if( !$t_securimage->check( $f_captcha ) ) {
+		throw new ClientException( "Captcha validation failure", ERROR_SIGNUP_NOT_MATCHING_CAPTCHA );
 	}
 }
 
@@ -87,7 +96,7 @@ if( user_signup( $f_username, $f_email ) ) {
 
 form_security_purge( 'signup' );
 
-layout_login_page_begin();
+layout_login_page_begin( $t_form_title );
 ?>
 
 	<div class="col-md-offset-3 col-md-6 col-sm-10 col-sm-offset-1">
@@ -103,7 +112,7 @@ layout_login_page_begin();
 						<div class="widget-main">
 							<h4 class="header lighter bigger">
 								<?php print_icon( 'fa-pencil', 'ace-icon' ); ?>
-								<?php echo lang_get( 'signup_title' ) ?>
+								<?php echo $t_form_title ?>
 							</h4>
 							<div class="space-10"></div>
 

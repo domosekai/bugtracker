@@ -46,6 +46,8 @@
  * @uses profile_api.php
  * @uses project_api.php
  * @uses string_api.php
+ *
+ * @noinspection PhpUnhandledExceptionInspection
  */
 
 require_once( 'core.php' );
@@ -99,8 +101,6 @@ if( $f_type_page != 'html' ) {
 # This is where we used to do the entire actual filter ourselves
 $t_page_number = gpc_get_int( 'page_number', 1 );
 $t_per_page = -1;
-$t_bug_count = null;
-$t_page_count = null;
 
 $t_result = filter_get_bug_rows( $t_page_number, $t_per_page, $t_page_count, $t_bug_count );
 $t_row_count = count( $t_result );
@@ -109,7 +109,8 @@ $t_row_count = count( $t_result );
 if( $f_type_page == 'html' ) {
 	layout_page_header();
 } else {
-	echo '<html xmlns:o="urn:schemas-microsoft-com:office:office"
+	echo /** @lang text */
+		'<html xmlns:o="urn:schemas-microsoft-com:office:office"
 		xmlns:w="urn:schemas-microsoft-com:office:word"
 		xmlns="http://www.w3.org/TR/REC-html40">
 		<head><meta charset="utf-8"></head>';
@@ -174,12 +175,17 @@ for( $j=0; $j < $t_row_count; $j++ ) {
 	# display the available and selected bugs
 	if( in_array( $t_id, $f_bug_arr ) || !$f_show_flag ) {
 		if( $t_count_exported > 0 ) {
-			echo '<br style="mso-special-character: line-break; page-break-before: always" />';
+			if( $f_type_page == 'html' ) {
+				echo '<div class="clearfix" style="page-break-before: always">&nbsp;</div>';
+			} else {
+				echo /** @lang text */
+					'<br clear=all style="mso-special-character: line-break; page-break-before: always">&nbsp;';
+			}
 		}
 
 		$t_count_exported++;
 
-		$t_last_updated = date( $g_short_date_format, $t_bug->last_updated );
+		$t_last_updated = date( config_get( 'short_date_format' ), $t_bug->last_updated );
 
 		# grab the project name
 		$t_project_name = project_get_field( $t_bug->project_id, 'name' );
@@ -191,26 +197,24 @@ for( $j=0; $j < $t_row_count; $j++ ) {
 		<?php echo $t_lang_bug_view_title ?>
 	</td>
 </tr>
-<tr class="spacer" >
-	<td colspan="6"></td>
-</tr>
+<?php print_table_spacer( 6 ) ?>
 <tr class="bold">
-	<td width="16%">
+	<td>
 		<?php echo sprintf( lang_get( 'label' ), $t_lang_id ) ?>
 	</td>
-	<td width="16%">
+	<td>
 		<?php echo sprintf( lang_get( 'label' ), $t_lang_category ) ?>
 	</td>
-	<td width="16%">
+	<td>
 		<?php echo sprintf( lang_get( 'label' ), $t_lang_severity ) ?>
 	</td>
-	<td width="16%">
+	<td>
 		<?php echo sprintf( lang_get( 'label' ), $t_lang_reproducibility ) ?>
 	</td>
-	<td width="16%">
+	<td>
 		<?php echo sprintf( lang_get( 'label' ), $t_lang_date_submitted ) ?>
 	</td>
-	<td width="16%">
+	<td>
 		<?php echo sprintf( lang_get( 'label' ), $t_lang_last_update ) ?>
 	</td>
 </tr>
@@ -219,7 +223,7 @@ for( $j=0; $j < $t_row_count; $j++ ) {
 		<?php echo $t_id ?>
 	</td>
 	<td>
-		<?php echo '[' . string_display_line( $t_project_name ) . '] ' . string_display_line( $t_category_name ) ?>
+		<?php echo '[' . string_attribute( $t_project_name ) . '] ' . string_attribute( $t_category_name ) ?>
 	</td>
 	<td>
 		<?php echo get_enum_element( 'severity', $t_bug->severity, auth_get_current_user_id(), $t_bug->project_id ) ?>
@@ -234,9 +238,7 @@ for( $j=0; $j < $t_row_count; $j++ ) {
 		<?php echo date( $t_date_format, $t_bug->last_updated ) ?>
 	</td>
 </tr>
-<tr class="spacer" >
-	<td colspan="6"></td>
-</tr>
+<?php print_table_spacer( 6 ) ?>
 <tr>
 	<td class="bold">
 		<?php echo sprintf( lang_get( 'label' ), $t_lang_reporter ) ?>
@@ -248,7 +250,7 @@ for( $j=0; $j < $t_row_count; $j++ ) {
 		<?php echo sprintf( lang_get( 'label' ), $t_lang_platform ) ?>
 	</td>
 	<td>
-		<?php echo string_display_line( $t_bug->platform ) ?>
+		<?php echo string_attribute( $t_bug->platform ) ?>
 	</td>
 <?php if( access_has_bug_level( config_get( 'due_date_view_threshold' ), $t_id ) ) { ?>
 	<td class="bold">
@@ -286,7 +288,7 @@ for( $j=0; $j < $t_row_count; $j++ ) {
 		<?php echo sprintf( lang_get( 'label' ), $t_lang_os ) ?>
 	</td>
 	<td>
-		<?php echo string_display_line( $t_bug->os ) ?>
+		<?php echo string_attribute( $t_bug->os ) ?>
 	</td>
 	<td colspan="2">&#160;</td>
 </tr>
@@ -301,7 +303,7 @@ for( $j=0; $j < $t_row_count; $j++ ) {
 		<?php echo sprintf( lang_get( 'label' ), $t_lang_os_build ) ?>
 	</td>
 	<td>
-		<?php echo string_display_line( $t_bug->os_build ) ?>
+		<?php echo string_attribute( $t_bug->os_build ) ?>
 	</td>
 	<td colspan="2">&#160;</td>
 </tr>
@@ -316,7 +318,7 @@ for( $j=0; $j < $t_row_count; $j++ ) {
 		<?php echo sprintf( lang_get( 'label' ), $t_lang_product_version ) ?>
 	</td>
 	<td>
-		<?php echo string_display_line( $t_bug->version ) ?>
+		<?php echo string_attribute( $t_bug->version ) ?>
 	</td>
 	<td colspan="2">&#160;</td>
 </tr>
@@ -325,7 +327,7 @@ for( $j=0; $j < $t_row_count; $j++ ) {
 		<?php echo sprintf( lang_get( 'label' ), $t_lang_product_build ) ?>
 	</td>
 	<td>
-		<?php echo string_display_line( $t_bug->build ) ?>
+		<?php echo string_attribute( $t_bug->build ) ?>
 	</td>
 	<td class="bold">
 		<?php echo sprintf( lang_get( 'label' ), $t_lang_resolution ) ?>
@@ -361,7 +363,7 @@ for( $j=0; $j < $t_row_count; $j++ ) {
 		<?php echo sprintf( lang_get( 'label' ), $t_lang_fixed_in_version ) ?>
 	</td>
 	<td>
-		<?php echo string_display_line( $t_bug->fixed_in_version ) ?>
+		<?php echo string_attribute( $t_bug->fixed_in_version ) ?>
 	</td>
 	<td colspan="2">&#160;</td>
 
@@ -377,7 +379,7 @@ for( $j=0; $j < $t_row_count; $j++ ) {
 		<?php echo sprintf( lang_get( 'label' ), $t_lang_target_version ) ?>
 	</td>
 	<td>
-		<?php echo string_display_line( $t_bug->target_version ) ?>
+		<?php echo string_attribute( $t_bug->target_version ) ?>
 	</td>
 	<td colspan="2">&#160;</td>
 </tr>
@@ -393,7 +395,7 @@ foreach( $t_related_custom_field_ids as $t_custom_field_id ) {
 ?>
 <tr>
 	<td class="bold">
-		<?php echo string_display_line( sprintf( lang_get( 'label' ), lang_get_defaulted( $t_def['name'] ) ) ) ?>
+		<?php echo string_attribute( sprintf( lang_get( 'label' ), lang_get_defaulted( $t_def['name'] ) ) ) ?>
 	</td>
 	<td colspan="5">
 		<?php print_custom_field_value( $t_def, $t_custom_field_id, $t_id ); ?>
@@ -402,9 +404,7 @@ foreach( $t_related_custom_field_ids as $t_custom_field_id ) {
 <?php
 }       # foreach
 ?>
-<tr class="spacer" >
-	<td colspan="6"></td>
-</tr>
+<?php print_table_spacer( 6 ) ?>
 <tr>
 	<td class="bold">
 		<?php echo sprintf( lang_get( 'label' ), $t_lang_summary ) ?>
@@ -450,8 +450,8 @@ foreach( $t_related_custom_field_ids as $t_custom_field_id ) {
 <?php
 	# account profile description
 	if( $t_bug->profile_id > 0 ) {
-		$t_profile_row = profile_get_row( $t_bug->profile_id );
-		$t_profile_description = string_display( $t_profile_row['description'] );
+		$t_profile = new ProfileData( $t_bug->profile_id );
+		$t_profile_description = string_display( $t_profile->description );
 
 ?>
 <tr>
@@ -473,32 +473,36 @@ foreach( $t_related_custom_field_ids as $t_custom_field_id ) {
 		<?php
 			$t_attachments = file_get_visible_attachments( $t_id );
 			$t_first_attachment = true;
-			$t_path = config_get_global( 'path' );
+			$t_path = string_html_specialchars( config_get_global( 'path' ) );
 
 			foreach ( $t_attachments as $t_attachment  ) {
 				if( $t_first_attachment ) {
 					$t_first_attachment = false;
 				} else {
-					echo '<br />';
+					echo '<br>';
 				}
 
-				$c_filename = string_display_line( $t_attachment['display_name'] );
-				$c_download_url = htmlspecialchars( $t_attachment['download_url'] );
-				$c_filesize = number_format( $t_attachment['size'] );
-				$c_date_added = date( $t_date_format, $t_attachment['date_added'] );
-				echo $c_filename . ' (' . $c_filesize . ' ' . lang_get( 'bytes' )
-					. ') <span class="italic-small">' . $c_date_added . '</span><br />'
-					. string_display_line_links( $t_path . $c_download_url );
+				$c_download_url = string_html_specialchars( $t_attachment['download_url'] );
+
+				printf( '%s (%s) <span class="italic-small">%s</span><br>%s',
+					string_html_specialchars( $t_attachment['display_name'] ),
+					number_format( $t_attachment['size'] ) . ' ' . lang_get( 'bytes' ),
+					date( $t_date_format, $t_attachment['date_added'] ),
+					$t_path . $c_download_url
+				);
 
 				if( $t_attachment['preview'] && $t_attachment['type'] == 'image' && $f_type_page == 'html' ) {
-					echo '<br /><img src="', $c_download_url, '" alt="', $t_attachment['alt'], '" /><br />';
+					/** @noinspection HtmlUnknownTarget */
+					printf( '<br><img src="%s" alt="%s" /><br>',
+						$c_download_url,
+						string_html_specialchars( $t_attachment['alt'] )
+					);
 				}
 			}
 		?>
 	</td>
 </tr>
-
-<tr class="spacer"><td colspan="6"></td></tr>
+<?php print_table_spacer( 6 ) ?>
 </table>
 
 <?php
@@ -513,7 +517,7 @@ $t_bugnotes = bugnote_get_all_visible_bugnotes( $t_id, $t_user_bugnote_order, $t
 	if( 0 == count( $t_bugnotes ) ) {
 	?>
 <tr>
-	<td class="bold" colspan="2">
+	<td class="bold">
 		<?php echo $t_lang_no_bugnotes_msg ?>
 	</td>
 </tr>
@@ -526,15 +530,13 @@ $t_bugnotes = bugnote_get_all_visible_bugnotes( $t_id, $t_user_bugnote_order, $t
 </tr>
 	<?php
 		foreach ( $t_bugnotes as $t_bugnote ) {
-			# prefix all bugnote data with v3_
 			$t_date_submitted = date( $t_date_format, $t_bugnote->date_submitted );
 			$t_last_modified = date( $t_date_format, $t_bugnote->last_modified );
 
-			# grab the bugnote text and id and prefix with v3_
 			$t_note = string_display_links( $t_bugnote->note );
 	?>
 <tr>
-	<td width="12%">
+	<td>
 				(<?php echo bugnote_format_id( $t_bugnote->id ) ?>)
 			<br />
 				<?php print_user( $t_bugnote->reporter_id, false ) ?>&#160;&#160;&#160;
@@ -546,38 +548,32 @@ $t_bugnotes = bugnote_get_all_visible_bugnotes( $t_id, $t_user_bugnote_order, $t
 			</td>
 	<td>
 <?php
-					switch ( $t_bugnote->note_type ) {
-						case REMINDER:
-							echo lang_get( 'reminder_sent_to' ) . ': ';
-							$t_note_attr = mb_substr( $t_bugnote->note_attr, 1, mb_strlen( $t_bugnote->note_attr ) - 2 );
-							$t_to = array();
-							foreach ( explode( '|', $t_note_attr ) as $t_recipient ) {
-								$t_to[] = prepare_user_name( $t_recipient );
-							}
-							echo implode( ', ', $t_to ) . '<br />';
-						default:
-							echo string_display_links( $t_bugnote->note );
-					}
-				?>
+			if( $t_bugnote->note_type == REMINDER ) {
+				echo lang_get( 'reminder_sent_to' ) . ': ';
+				$t_note_attr = mb_substr( $t_bugnote->note_attr, 1, mb_strlen( $t_bugnote->note_attr ) - 2 );
+				$t_to = array();
+				foreach ( explode( '|', $t_note_attr ) as $t_recipient ) {
+					$t_to[] = prepare_user_name( $t_recipient );
+				}
+				echo implode( ', ', $t_to ) . '<br />';
+			}
+
+			echo $t_note;
+?>
 			</td>
 		</tr>
-		<tr class="spacer"><td colspan="2"></td></tr>
 <?php
+			print_table_spacer( 2 );
 		} # end for
 	} # end else
 ?>
 </table>
-
-<?php # Bugnotes END ?>
-
-
 <?php
-		if( $f_type_page != 'html' ) {
-			echo '<hr>';
-		}
 	} # end in_array
 }  # end main loop
 
-layout_body_javascript();
+if( $f_type_page == 'html' ) {
+	layout_body_javascript();
+}
 html_body_end();
 html_end();

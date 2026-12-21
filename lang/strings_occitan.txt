@@ -2,7 +2,7 @@
 /** MantisBT - a php based bugtracking system
  *
  * Copyright (C) 2000 - 2002  Kenzaburo Ito - kenito@300baud.org
- * Copyright (C) 2002 - 2016  MantisBT Team - mantisbt-dev@lists.sourceforge.net
+ * Copyright (C) 2002 - 2026  MantisBT Team - mantisbt-dev@lists.sourceforge.net
  *
  * MantisBT is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -39,6 +39,7 @@
  * @file
  *
  * @author Cedric31
+ * @author Lhanars
  * @author Nicolas Eynaud
  */
 
@@ -104,7 +105,8 @@ $s_bug_relationships = 'Relacions';
 $s_empty_password_sure_msg = 'L\'utilizaire a un senhal void.  Es plan çò que volètz ?';
 $s_empty_password_button = 'Utilizar un senhal void';
 $s_reauthenticate_title = 'Identificacion';
-$s_reauthenticate_message = 'Visitatz un site securizat, e vòstra session securizada a expirat.  Identificatz-vos tornamai per perseguir.';
+$s_reauthenticate_session_expired = 'Visitatz un site securizat, e vòstra session securizada a expirat.';
+$s_reauthenticate_message = ' Identificatz-vos tornamai per perseguir.';
 $s_no_category = '(Pas cap de categoria)';
 $s_global_categories = 'Categorias globalas';
 $s_inherit = 'Eiretar las categorias';
@@ -169,8 +171,6 @@ $s_update_severity_title = 'Metre a jorn la severitat';
 $s_update_severity_msg = 'Causissètz la severitat del bug';
 $s_update_severity_button = 'Metre a jorn la severitat';
 $s_hide_button = 'Afichar solament los bògues seleccionats';
-$s_printing_preferences_title = 'Causir los camps d\'imprimir';
-$s_printing_options_link = 'Opcions d\'impression';
 $s_bugnote_title = 'Autor de la nòta';
 $s_bugnote_date = 'Data de la nòta';
 $s_bugnote_description = 'Descripcion de la nòta';
@@ -182,7 +182,6 @@ $s_prefix_for_deleted_users = 'utilizaire';
 $s_administrator = 'administrator';
 $s_myself = 'Ieu';
 $s_default_access_level = 'Nivèl d\'accès per defaut';
-$s_issue_status_percentage = 'Percentatge d\'estatut de bug';
 $s_access_levels_enum_string = '10:convidat,25:raportaire,40:testaire,55:desvolopaire,70:gestionari,90:administrator';
 $s_project_status_enum_string = '10:desvolopament,30:liurat,50:estable,70:obsolèt';
 $s_project_view_state_enum_string = '10:public,50:privat';
@@ -265,7 +264,7 @@ $s_delete_account_button = 'Suprimir lo compte';
 $s_manage_profiles_link = 'Perfils';
 $s_change_preferences_link = 'Preferéncias';
 $s_edit_account_title = 'Modificar un compte';
-$s_username = 'Utilizaire';
+$s_username = 'Utilizator';
 $s_username_label = 'Nom d\'utilizaire';
 $s_realname = 'Nom vertadièr';
 $s_realname_label = 'Nom vertadièr';
@@ -451,7 +450,6 @@ $s_log_page_time = 'Temps d\'execucion';
 $s_log_page_caller = 'Apelant';
 $s_log_page_event = 'Eveniment';
 $s_please_report = 'Raportatz aquò a l\'%1$, sens vos comandar.';
-$s_warning_plain_password_authentication = '<strong>ATENCION :</strong> l\'autentificacion per senhal en clar es utilizada, aquò expausarà vòstre senhal als administrators.';
 $s_warning_default_administrator_account_present = '<strong>ATENCION :</strong> Vos caldriá desactivar lo compte per defaut « administrator » o cambiar son senhal.';
 $s_warning_admin_directory_present = '<strong>ATENCION :</strong> lo repertòri Admin deuriá èsser suprimit.';
 $s_error_database_no_schema_version = '<strong>Error :</strong> L\'estructura de la basa de donadas sembla obsoleta (config(databaseversion) es a 0) o corrompuda. Verificatz que vòstra basa de donadas es en cors d\'execucion - podèm pas trobar la version de l\'esquèma de la basa de donadas. La taula « Config » a pas renviat una version valida de l\'esquèma - demandatz d\'ajuda sus la lista de difusion mantis-help se besonh.';
@@ -677,9 +675,6 @@ $s_delete_user_button = 'Suprimir l\'utilizaire';
 $s_impersonate_user_button = 'Se far passar per l’utilizaire';
 $s_reset_password_msg = 'La reïnicializacion del senhal envia un iperligam de confirmacion per corrièr electronic.';
 $s_reset_password_msg2 = 'Reïnicializar lo senhal o daissa void.';
-$s_show_all_users = 'TOTES';
-$s_users_unused = 'INUTILIZAT';
-$s_users_new = 'NOVÈL';
 $s_account_reset_msg = 'Lo messatge de confirmacion es estat mandat a vòstra adreça de corrièr electronic...';
 $s_account_reset_msg2 = 'Lo senhal del compte es estat mes a void...';
 $s_account_unlock_msg = 'Lo compte es estat desverrolhat.';
@@ -1048,10 +1043,6 @@ $s_tags = 'Balisas';
 $s_tag_details = 'Detalhs de la balisa : %1$s';
 $s_tag_id = 'ID de balisa';
 $s_tag_name = 'Nom';
-$s_tag_creator = 'Creator';
-$s_tag_created = 'Data de creacion';
-$s_tag_updated = 'Data de darrièra modificacion';
-$s_tag_description = 'Descripcion de balisa';
 $s_tag_statistics = 'Estatisticas d\'utilizacion';
 $s_tag_update = 'Metre a jorn la balisa : %1$s';
 $s_tag_update_return = 'Retorn a la balisa';
@@ -1073,9 +1064,8 @@ $s_tag_history_detached = 'Balisa dissociada';
 $s_tag_history_renamed = 'Balisa renomenada';
 $s_tag_related = 'Balisas associadas';
 $s_tag_related_issues = 'Bògues partejats (%1$s)';
-$s_tag_stats_attached = 'Bògues associats : %1$s';
+$s_tag_stats_attached = 'Bògues associats';
 $s_tag_create = 'Crear la balisa';
-$s_show_all_tags = 'Totes';
 $s_time_tracking_billing_link = 'Seguiment del temps';
 $s_time_tracking = 'Seguit del temps';
 $s_time_tracking_time_spent = 'Temps passat :';
@@ -1191,7 +1181,7 @@ $MANTIS_ERROR[ERROR_CATEGORY_DUPLICATE] = 'Categoria duplicada.';
 $MANTIS_ERROR[ERROR_NO_COPY_ACTION] = 'Cap de còpia pas especificada.';
 $MANTIS_ERROR[ERROR_CATEGORY_NOT_FOUND] = 'Categoria introbabla.';
 $MANTIS_ERROR[ERROR_CATEGORY_NOT_FOUND_FOR_PROJECT] = 'Categoria « %1$s » introbabla pel projècte « %2$s ».';
-$MANTIS_ERROR[ERROR_CATEGORY_CANNOT_DELETE_DEFAULT] = 'Aquesta categoria pòt pas èsser suprimida, perque es definida coma "Categoria per defaut pels desplaçaments".';
+$MANTIS_ERROR[ERROR_CATEGORY_CANNOT_UPDATE_DEFAULT] = 'Aquesta categoria pòt pas èsser suprimida, perque es definida coma "Categoria per defaut pels desplaçaments".';
 $MANTIS_ERROR[ERROR_VERSION_DUPLICATE] = 'Version duplicada.';
 $MANTIS_ERROR[ERROR_VERSION_NOT_FOUND] = 'Version "%1$s" introbabla.';
 $MANTIS_ERROR[ERROR_USER_NAME_INVALID] = 'Nom d\'utilizaire invalid. Lo nom d\'utilizaire pòt pas conténer que las letras latinas, nombres, espacis, junhents, punts, signes mai e traits de soslinhament.';
@@ -1225,7 +1215,7 @@ $MANTIS_ERROR[ERROR_TOKEN_NOT_FOUND] = 'Geton introbable.';
 $MANTIS_ERROR[ERROR_EVENT_UNDECLARED] = 'L\'eveniment « %1$s » es indefinit.';
 $MANTIS_ERROR[ERROR_PLUGIN_NOT_REGISTERED] = 'Lo modul « %1$s » es pas enregistrat.';
 $MANTIS_ERROR[ERROR_PLUGIN_ALREADY_INSTALLED] = 'Lo modul « %1$s » es ja installat.';
-$MANTIS_ERROR[ERROR_PLUGIN_PAGE_NOT_FOUND] = 'La pagina « %2$s » existís pas dins lo modul « %1$s ».';
+$MANTIS_ERROR[ERROR_PLUGIN_PAGE_NOT_FOUND] = 'La pagina «%2$s» non existís dins lo modul «%1$s».';
 $MANTIS_ERROR[ERROR_PLUGIN_INSTALL_FAILED] = 'Fracàs de l\'installacion del plugin: %1$s.';
 $MANTIS_ERROR[ERROR_PLUGIN_UPGRADE_FAILED] = 'La mesa a jorn del l\'esquèma pel ligicial antispam a fracassat en blôt #%1$s.';
 $MANTIS_ERROR[ERROR_PLUGIN_UPGRADE_NEEDED] = 'Lo modul « %1$s » deu èsser mes a jorn abans de poder accedir a aquesta pagina.';
@@ -1254,3 +1244,7 @@ $s_move = 'Desplaçar';
 $s_close = 'Tampar';
 $s_add = 'Apondre';
 $s_login = 'Dobrir la session';
+$s_filter_all = 'TOTES';
+$s_filter_new = 'NOVÈL';
+$s_filter_unused_tags = 'INUTILIZAT';
+$s_filter_unused = 'INUTILIZAT';

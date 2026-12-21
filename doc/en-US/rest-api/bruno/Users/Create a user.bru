@@ -1,0 +1,233 @@
+meta {
+  name: Create a user
+  type: http
+  seq: 3
+  tags: [
+    Users
+  ]
+}
+
+post {
+  url: {{baseUrl}}/api/rest/users
+  body: json
+  auth: inherit
+}
+
+headers {
+  @description('Username to impersonate for this request. Requires an authorized API token.')
+  ~X-Mantis-Username: 
+}
+
+body:json {
+  {
+    "password": ""
+  }
+}
+
+example {
+  name: 201 Response
+  description: Resource created successfully
+  
+  request: {
+    url: {{baseUrl}}/api/rest/users
+    method: POST
+    mode: json
+    headers: {
+      ~X-Mantis-Username: 
+    }
+  
+    body:json: {
+      {
+        "password": ""
+      }
+    }
+  }
+  
+  response: {
+    headers: {
+      Content-Type: application/json
+    }
+  
+    status: {
+      code: 201
+      text: Created
+    }
+  
+    body: {
+      type: json
+      content: '''
+  
+      '''
+    }
+  }
+}
+
+example {
+  name: 400 Response
+  description: Bad Request
+  
+  request: {
+    url: {{baseUrl}}/api/rest/users
+    method: POST
+    mode: json
+    headers: {
+      ~X-Mantis-Username: 
+    }
+  
+    body:json: {
+      {
+        "password": ""
+      }
+    }
+  }
+  
+  response: {
+    status: {
+      code: 400
+      text: Bad Request
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}
+
+example {
+  name: 401 Response
+  description: Authentication is required or the supplied API token is invalid.
+  
+  request: {
+    url: {{baseUrl}}/api/rest/users
+    method: POST
+    mode: json
+    headers: {
+      ~X-Mantis-Username: 
+    }
+  
+    body:json: {
+      {
+        "password": ""
+      }
+    }
+  }
+  
+  response: {
+    status: {
+      code: 401
+      text: Unauthorized
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}
+
+example {
+  name: 403 Response
+  description: The authenticated user is not authorized for this operation, impersonation, or API access level.
+  
+  request: {
+    url: {{baseUrl}}/api/rest/users
+    method: POST
+    mode: json
+    headers: {
+      ~X-Mantis-Username: 
+    }
+  
+    body:json: {
+      {
+        "password": ""
+      }
+    }
+  }
+  
+  response: {
+    status: {
+      code: 403
+      text: Forbidden
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}
+
+example {
+  name: 404 Response
+  description: Entity not found
+  
+  request: {
+    url: {{baseUrl}}/api/rest/users
+    method: POST
+    mode: json
+    headers: {
+      ~X-Mantis-Username: 
+    }
+  
+    body:json: {
+      {
+        "password": ""
+      }
+    }
+  }
+  
+  response: {
+    status: {
+      code: 404
+      text: Not Found
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}
+
+example {
+  name: 503 Response
+  description: MantisBT is in offline mode and cannot process API requests.
+  
+  request: {
+    url: {{baseUrl}}/api/rest/users
+    method: POST
+    mode: json
+    headers: {
+      ~X-Mantis-Username: 
+    }
+  
+    body:json: {
+      {
+        "password": ""
+      }
+    }
+  }
+  
+  response: {
+    status: {
+      code: 503
+      text: Service Unavailable
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}

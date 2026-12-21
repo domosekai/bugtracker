@@ -30,10 +30,43 @@ require_api( 'user_api.php' );
  */
 class AuthMiddleware {
 	public function __invoke( \Slim\Http\Request $request, \Slim\Http\Response $response, callable $next ) {
-		$t_authorization_header = $request->getHeaderLine( HEADER_AUTHORIZATION );
 
-		if( empty( $t_authorization_header ) ) {
-			# Since authorization header is empty, check if user is authenticated by checking the cookie
+		# Check if user is authenticated by API token
+		$t_authorization_header = $request->getHeaderLine( HEADER_AUTHORIZATION );
+		if( !empty( $t_authorization_header ) ) {
+			# TODO: add an index on the token hash for the method below
+
+			# Split comma separated credentials (ex: Basic + Bearer);
+			# api_token_parse_credentials() trims each entry.
+			$t_authorization_headers = explode( ',', $t_authorization_header );
+
+			# Search for the token among the different authorization headers.
+			foreach( $t_authorization_headers as $t_credentials ) {
+				# The RFC 6750 'Bearer <token>' form is the expected one; the bare
+				# token is still accepted for backwards compatibility.  Credentials
+				# using any other scheme are left as-is and simply won't match a token.
+				$t_api_token = api_token_parse_credentials( $t_credentials );
+				$t_user_id = api_token_get_user( $t_api_token );
+				if( $t_user_id !== false ) {
+					# Valid token found
+					$t_username = user_get_username( $t_user_id );
+					$t_password = $t_api_token;
+					$t_login_method = LOGIN_METHOD_API_TOKEN;
+
+					# Send Deprecated header if token was passed without bearer scheme
+					if( $t_api_token === $t_credentials ) {
+						$t_doc_link = 'https://mantisbt.org/docs/master/en-US/Developers_Guide/html-desktop/#restapi.auth';
+						$response = $response
+							->withHeader( HEADER_DEPRECATION, '@1788480117')
+							->withAddedHeader( HEADER_LINK, '<' . $t_doc_link. '>; rel="deprecation"');
+					}
+					break;
+				}
+			}
+		}
+
+		if( !isset( $t_login_method ) ) {
+			# Check if user is authenticated by cookie
 			# This mode is used when Web UI javascript calls into the API.
 			if( auth_is_user_authenticated() ) {
 				$t_username = user_get_username( auth_get_current_user_id() );
@@ -41,40 +74,15 @@ class AuthMiddleware {
 				$t_login_method = LOGIN_METHOD_COOKIE;
 			} else {
 				$t_username = auth_anonymous_account();
-
-				if( !auth_anonymous_enabled() || empty( $t_username ) ) {
-					return $response->withStatus( HTTP_STATUS_UNAUTHORIZED, 'API token required' );
-				}
-
-				$t_login_method = LOGIN_METHOD_ANONYMOUS;
 				$t_password = '';
-			}
-		} else {
-			# TODO: add an index on the token hash for the method below
-
-			# Manage multiple authorization header (ex: Basic + token)
-			$t_authorization_headers = explode(', ', $t_authorization_header);
-			$t_user_id = false;
-			$t_api_token  = '';
-
-			# Search for the token among the different authorization headers. 
-			foreach( $t_authorization_headers as $value ) {
-				$t_user_id = api_token_get_user( $value );
-				if( $t_user_id !== false ) {
-					# Valid token found
-					$t_api_token = $value;
-					break;
+				$t_login_method = LOGIN_METHOD_ANONYMOUS;
+				if( !auth_anonymous_enabled() || empty( $t_username ) ) {
+					# RFC 7235 requires a 401 to advertise the auth scheme.
+					return $response
+						->withHeader( HEADER_WWW_AUTHENTICATE, 'Bearer' )
+						->withStatus( HTTP_STATUS_UNAUTHORIZED, 'Valid API token required' );
 				}
 			}
-
-			if( $t_user_id === false ) {
-				return $response->withStatus( HTTP_STATUS_FORBIDDEN, 'API token not found' );
-			}
-
-			# use api token
-			$t_login_method = LOGIN_METHOD_API_TOKEN;
-			$t_password = $t_api_token;
-			$t_username = user_get_username( $t_user_id );
 		}
 
 		if( mci_check_login( $t_username, $t_password ) === false ) {

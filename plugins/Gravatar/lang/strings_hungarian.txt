@@ -2,7 +2,7 @@
 /** MantisBT - a php based bugtracking system
  *
  * Copyright (C) 2000 - 2002  Kenzaburo Ito - kenito@300baud.org
- * Copyright (C) 2002 - 2016  MantisBT Team - mantisbt-dev@lists.sourceforge.net
+ * Copyright (C) 2002 - 2026  MantisBT Team - mantisbt-dev@lists.sourceforge.net
  *
  * MantisBT is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -41,5 +41,5 @@
  * @author MeskoBalazs
  */
 
-$s_plugin_Gravatar_title = 'Avatárok a Gravatarral';
-$s_plugin_Gravatar_description = 'Bővítmény, amely megjeleníti a felhasználók avatárját az e-mail címük alapján.';
+$s_plugin_Gravatar_title = 'Profilképek a Gravatartól';
+$s_plugin_Gravatar_description = 'Egy bővítmény, amely megjeleníti a felhasználók profilképét az e-mail-címük alapján.';

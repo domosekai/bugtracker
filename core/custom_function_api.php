@@ -95,7 +95,7 @@ function custom_function_default_changelog_print_issue( $p_issue_id, $p_issue_le
 		$t_category_name = '';
 	}
 
-	$t_category = is_blank( $t_category_name ) ? '' : '<strong>[' . string_display_line( $t_category_name ) . ']</strong> ';
+	$t_category = is_blank( $t_category_name ) ? '' : '<strong>[' . string_attribute( $t_category_name ) . ']</strong> ';
 
 	if( !isset( $s_status[$t_bug->status] ) ) {
 		$s_status[$t_bug->status] = get_enum_element( 'status', $t_bug->status, $t_current_user, $t_bug->project_id );
@@ -153,7 +153,7 @@ function custom_function_default_roadmap_print_issue( $p_issue_id, $p_issue_leve
 		$t_category_name = '';
 	}
 
-	$t_category = is_blank( $t_category_name ) ? '' : '<strong>[' . string_display_line( $t_category_name ) . ']</strong> ';
+	$t_category = is_blank( $t_category_name ) ? '' : '<strong>[' . string_attribute( $t_category_name ) . ']</strong> ';
 
 	if( !isset( $s_status[$t_bug->status] ) ) {
 		$s_status[$t_bug->status] = get_enum_element( 'status', $t_bug->status, $t_current_user, $t_bug->project_id );
@@ -323,13 +323,14 @@ function custom_function_default_get_columns_to_view( $p_columns_target = COLUMN
  * @param string  $p_column         Custom_xxx for custom field xxx, or otherwise field name as in bug table.
  * @param integer $p_columns_target See COLUMNS_TARGET_* in constant_inc.php.
  * @param array $p_sort_properties  Array of filter sortin gproeprties, in the format returned from filter_get_visible_sort_properties_array()
+ *
  * @return void
  */
-function custom_function_default_print_column_title( $p_column, $p_columns_target = COLUMNS_TARGET_VIEW_PAGE, array $p_sort_properties = null ) {
+function custom_function_default_print_column_title( $p_column, $p_columns_target = COLUMNS_TARGET_VIEW_PAGE, array $p_sort_properties = [] ) {
 	global $t_sort, $t_dir;
 
 	# if no sort properties are provided, resort to deprecated golbal vars, to keep compatibility
-	if( null === $p_sort_properties ) {
+	if( empty( $p_sort_properties ) ) {
 		$t_main_sort_column = $t_sort;
 		$t_main_sort_dir = $t_dir;
 	} else {

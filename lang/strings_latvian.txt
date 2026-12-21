@@ -2,7 +2,7 @@
 /** MantisBT - a php based bugtracking system
  *
  * Copyright (C) 2000 - 2002  Kenzaburo Ito - kenito@300baud.org
- * Copyright (C) 2002 - 2016  MantisBT Team - mantisbt-dev@lists.sourceforge.net
+ * Copyright (C) 2002 - 2026  MantisBT Team - mantisbt-dev@lists.sourceforge.net
  *
  * MantisBT is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -99,7 +99,8 @@ $s_bug_relationships = 'Attiecības (saistības)';
 $s_empty_password_sure_msg = 'Lietotājam nav paroles.  Vai esi pārliecināts, ka tas ir tas ko tu gribi?';
 $s_empty_password_button = 'Lietot tukšu paroli';
 $s_reauthenticate_title = 'Autentificēt';
-$s_reauthenticate_message = 'Jums apmeklējat drošu lapu un jūsu sesija ir beidzies. Lūdzu, autentificēt sevi lai turpinātu.';
+$s_reauthenticate_session_expired = 'Jums apmeklējat drošu lapu un jūsu sesija ir beidzies.';
+$s_reauthenticate_message = 'Lūdzu, autentificēt sevi lai turpinātu.';
 $s_no_category = '(Bez Kategorijas)';
 $s_global_categories = 'Globālās kategorijas';
 $s_inherit = 'Mantot kategorijas';
@@ -160,8 +161,6 @@ $s_update_severity_title = 'Labot kritiskumu';
 $s_update_severity_msg = 'Izvēlēties buga kritiskumu';
 $s_update_severity_button = 'Labot kritiskumu';
 $s_hide_button = 'Attēlot tikai izvēlētos';
-$s_printing_preferences_title = 'Izvēlaties laukus izdrukai';
-$s_printing_options_link = 'Izdrukas opcijas';
 $s_bugnote_title = 'Bugnote handler';
 $s_bugnote_date = 'Date of bugnote';
 $s_bugnote_description = 'Bugnote description';
@@ -487,7 +486,6 @@ $s_reset_password_button = 'Atiestatīt paroli';
 $s_delete_user_button = 'Dzēst lietotāju';
 $s_reset_password_msg = 'Paroles atiestatīšana nosūta apstiprinājuma saiti, izmantojot e-pastu.';
 $s_reset_password_msg2 = 'šobrīd lietotājam nav paroles (tukša).';
-$s_show_all_users = 'Visi';
 $s_account_reset_msg = 'Confirmation message has been sent to your email address...';
 $s_account_reset_msg2 = 'Parole tagad ir tukša...';
 $s_manage_user_updated_msg = 'Izmaiņas lietotāja kontā ir saglabātas ...';
@@ -711,10 +709,6 @@ $s_to_date = 'Kam';
 $s_tags = 'Iezīmes';
 $s_tag_details = 'Iezīmes detaļas: %1$s';
 $s_tag_name = 'Nosaukums';
-$s_tag_creator = 'Izveidotājs';
-$s_tag_created = 'Izveides datums';
-$s_tag_updated = 'Pēdējais labojums';
-$s_tag_description = 'Iezīmes apraksts';
 $s_tag_update = 'Atjaunināt birku: %1$s';
 $s_tag_update_button = 'Atjaunināt birku';
 $s_tag_delete_message = 'Vai tiešām vēlaties dzēst birku?';
@@ -789,3 +783,4 @@ $s_move = 'Pārvietot';
 $s_close = 'Aizvērt';
 $s_add = 'Pievienot';
 $s_login = 'Pieslēgties';
+$s_filter_all = 'Visi';

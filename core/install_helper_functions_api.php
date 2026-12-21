@@ -24,11 +24,13 @@
  * @link http://www.mantisbt.org
  *
  * @uses database_api.php
+ * @uses string_api.php
  *
  * @noinspection PhpUnused
  */
 
 require_api( 'database_api.php' );
+require_api( 'string_api.php' );
 
 /**
  * Legacy pre-1.2 date function used for upgrading from datetime to integer
@@ -492,7 +494,7 @@ function install_stored_filter_migrate() {
 				case 'v7':
 				case 'v8':
 					try {
-						$t_filter_arr = safe_unserialize( $t_setting_arr[1] );
+						$t_filter_arr = safe_unserialize( $t_setting_arr[1], [ 'allowed_classes' => false ] );
 					}
 					catch( ErrorException $e ) {
 						$t_error = $e->getMessage();
@@ -702,7 +704,7 @@ function install_check_config_serialization() {
 		}
 
 		try {
-			$t_config = safe_unserialize( $t_value );
+			$t_config = safe_unserialize( $t_value, [ 'allowed_classes' => false ] );
 		}
 		catch( ErrorException $e ) {
 			$t_row['error'] = $e->getMessage();
@@ -747,7 +749,7 @@ function install_check_token_serialization() {
 		}
 
 		try {
-			$t_token = safe_unserialize( $t_value );
+			$t_token = safe_unserialize( $t_value, [ 'allowed_classes' => false ] );
 		}
 		catch( ErrorException $e ) {
 			$t_row['error'] = $e->getMessage();
@@ -823,7 +825,7 @@ function install_print_unserialize_errors_csv( $p_table, $p_data ) {
 
 	# Generate CSV data
 	foreach( $p_data as $t_error ) {
-		fputcsv( $f, $t_error );
+		fputcsv( $f, $t_error, ',', '"', '' );
 	}
 	$t_csv .= stream_get_contents( $f, -1,0 );
 	fclose( $f );
@@ -838,11 +840,49 @@ function install_print_unserialize_errors_csv( $p_table, $p_data ) {
 
 	# CSV download (as data URL)
 ?>
-	<a href="data:text/csv;charset=UTF-8,<?php echo rawurlencode( $t_csv ) ?>"
+	<a href="data:text/csv;charset=UTF-8,<?php echo string_url( $t_csv ) ?>"
 	   download="errors_<?php echo $p_table; ?>.csv"
 	   class="btn btn-primary btn-white btn-round"
 	>
 		Download errors list as CSV
 	</a>
 <?php
+}
+
+/**
+ * Set existing categories' status to new default 1.
+ *
+ * Prior to 2.27.0, categories.status column was defaulted to 0. With the
+ * implementation of #31017, status == 0 means disabled, so we need to update
+ * all existing categories to prevent regressions.
+ *
+ * @return integer
+ */
+function install_category_status_default() {
+	$t_update_query = new DbQuery(
+		'UPDATE {category} SET status = 1 WHERE status = 0'
+	);
+
+	return $t_update_query->execute() ? 2 : 1;
+}
+
+/**
+ * Delete orphaned private filters owned by users that no longer exist.
+ *
+ * Prior to the fix for #37004, deleting a user did not clean up their filters.
+ * This migration removes private filters whose owner no longer exists in the
+ * user table.
+ *
+ * Shared (public) filters are preserved since they may be used by other users.
+ *
+ * @return int 2 on success, 1 on failure.
+ */
+function install_delete_orphaned_private_filters() {
+	$t_query = new DbQuery();
+	$t_query->sql( 'DELETE FROM {filters}'
+		. ' WHERE is_public = ' . $t_query->param( false )
+		. ' AND user_id NOT IN (SELECT id FROM {user})'
+	);
+
+	return $t_query->execute() ? 2 : 1;
 }

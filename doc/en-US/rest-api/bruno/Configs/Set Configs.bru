@@ -1,0 +1,243 @@
+meta {
+  name: Set Configs
+  type: http
+  seq: 2
+  tags: [
+    Configs
+  ]
+}
+
+patch {
+  url: {{baseUrl}}/api/rest/config
+  body: json
+  auth: inherit
+}
+
+headers {
+  @description('Username to impersonate for this request. Requires an authorized API token.')
+  ~X-Mantis-Username: 
+}
+
+body:json {
+  {
+    "project": {
+      "name": ""
+    },
+    "configs": [
+      {
+        "option": "",
+        "value": ""
+      }
+    ]
+  }
+}
+
+example {
+  name: 200 Response
+  description: Operation completed successfully with no response body
+  
+  request: {
+    url: {{baseUrl}}/api/rest/config
+    method: PATCH
+    mode: json
+    headers: {
+      ~X-Mantis-Username: 
+    }
+  
+    body:json: {
+      {
+        "project": {
+          "name": ""
+        },
+        "configs": [
+          {
+            "option": "",
+            "value": ""
+          }
+        ]
+      }
+    }
+  }
+  
+  response: {
+    status: {
+      code: 200
+      text: OK
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}
+
+example {
+  name: 400 Response
+  description: Bad Request
+  
+  request: {
+    url: {{baseUrl}}/api/rest/config
+    method: PATCH
+    mode: json
+    headers: {
+      ~X-Mantis-Username: 
+    }
+  
+    body:json: {
+      {
+        "project": {
+          "name": ""
+        },
+        "configs": [
+          {
+            "option": "",
+            "value": ""
+          }
+        ]
+      }
+    }
+  }
+  
+  response: {
+    status: {
+      code: 400
+      text: Bad Request
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}
+
+example {
+  name: 401 Response
+  description: Authentication is required or the supplied API token is invalid.
+  
+  request: {
+    url: {{baseUrl}}/api/rest/config
+    method: PATCH
+    mode: json
+    headers: {
+      ~X-Mantis-Username: 
+    }
+  
+    body:json: {
+      {
+        "project": {
+          "name": ""
+        },
+        "configs": [
+          {
+            "option": "",
+            "value": ""
+          }
+        ]
+      }
+    }
+  }
+  
+  response: {
+    status: {
+      code: 401
+      text: Unauthorized
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}
+
+example {
+  name: 403 Response
+  description: The authenticated user is not authorized for this operation, impersonation, or API access level.
+  
+  request: {
+    url: {{baseUrl}}/api/rest/config
+    method: PATCH
+    mode: json
+    headers: {
+      ~X-Mantis-Username: 
+    }
+  
+    body:json: {
+      {
+        "project": {
+          "name": ""
+        },
+        "configs": [
+          {
+            "option": "",
+            "value": ""
+          }
+        ]
+      }
+    }
+  }
+  
+  response: {
+    status: {
+      code: 403
+      text: Forbidden
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}
+
+example {
+  name: 503 Response
+  description: MantisBT is in offline mode and cannot process API requests.
+  
+  request: {
+    url: {{baseUrl}}/api/rest/config
+    method: PATCH
+    mode: json
+    headers: {
+      ~X-Mantis-Username: 
+    }
+  
+    body:json: {
+      {
+        "project": {
+          "name": ""
+        },
+        "configs": [
+          {
+            "option": "",
+            "value": ""
+          }
+        ]
+      }
+    }
+  }
+  
+  response: {
+    status: {
+      code: 503
+      text: Service Unavailable
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}

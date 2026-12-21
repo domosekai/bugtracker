@@ -1,0 +1,1594 @@
+meta {
+  name: Create an issue
+  type: http
+  seq: 2
+  tags: [
+    Issues
+  ]
+}
+
+post {
+  url: {{baseUrl}}/api/rest/issues
+  body: json
+  auth: inherit
+}
+
+headers {
+  @description('Username to impersonate for this request. Requires an authorized API token.')
+  ~X-Mantis-Username: 
+}
+
+body:json {
+  {
+    "id": 0,
+    "summary": "This is a summary",
+    "description": "This is a description.  \nIt can be multiline.\n",
+    "steps_to_reproduce": "This is steps to reproduce.  \nIt can be multiline.\n",
+    "additional_information": "This is additional information.  \nIt can be multiline.\n",
+    "project": {
+      "name": "MantisBT"
+    },
+    "category": {
+      "name": "Authn"
+    },
+    "handler": {
+      "name": "John Doe",
+      "email": "john@example.com"
+    },
+    "reporter": {
+      "name": "John Doe",
+      "email": "john@example.com"
+    },
+    "status": {
+      "id": 0,
+      "name": "some-name",
+      "label": "Localized Name"
+    },
+    "resolution": {
+      "id": 0,
+      "name": "some-name",
+      "label": "Localized Name"
+    },
+    "projection": {
+      "id": 0,
+      "name": "some-name",
+      "label": "Localized Name"
+    },
+    "eta": {
+      "id": 0,
+      "name": "some-name",
+      "label": "Localized Name"
+    },
+    "view_state": {
+      "id": 10,
+      "name": "public",
+      "label": "Public"
+    },
+    "priority": {
+      "id": 40,
+      "name": "high",
+      "label": "High"
+    },
+    "severity": {
+      "id": 60,
+      "name": "major",
+      "label": "Major"
+    },
+    "reproducibility": {
+      "id": 10,
+      "name": "always",
+      "label": "Always"
+    },
+    "version": {
+      "name": "MantisBT"
+    },
+    "fixed_in_version": {
+      "name": "MantisBT"
+    },
+    "target_version": {
+      "name": "MantisBT"
+    },
+    "sticky": false,
+    "due_date": "",
+    "date_submitted": "",
+    "date_updated": "",
+    "os": "",
+    "os_build": "",
+    "build": "",
+    "platform": "",
+    "profile_id": 0,
+    "profile": {},
+    "created_at": "",
+    "updated_at": "",
+    "attachments": [
+      {
+        "id": 0,
+        "reporter": {
+          "name": "John Doe",
+          "email": "john@example.com"
+        },
+        "created_at": "",
+        "filename": "",
+        "size": 0,
+        "content_type": "",
+        "content": ""
+      }
+    ],
+    "relationships": [
+      {}
+    ],
+    "tags": [
+      {}
+    ],
+    "history": [
+      {}
+    ],
+    "notes": [
+      {
+        "id": 0,
+        "text": "",
+        "reporter": {
+          "name": "John Doe",
+          "email": "john@example.com"
+        },
+        "view_state": {
+          "id": 10,
+          "name": "public",
+          "label": "Public"
+        },
+        "type": "",
+        "attr": "",
+        "created_at": "",
+        "updated_at": "",
+        "attachments": [
+          {
+            "id": 0,
+            "reporter": {
+              "name": "John Doe",
+              "email": "john@example.com"
+            },
+            "created_at": "",
+            "filename": "",
+            "size": 0,
+            "content_type": "",
+            "content": ""
+          }
+        ],
+        "time_tracking": {
+          "duration": ""
+        },
+        "files": [
+          {
+            "name": "",
+            "content": ""
+          }
+        ]
+      }
+    ],
+    "monitors": [
+      {
+        "name": "John Doe",
+        "email": "john@example.com"
+      }
+    ],
+    "files": [
+      {
+        "name": "",
+        "content": ""
+      }
+    ],
+    "custom_fields": [
+      {
+        "field": {
+          "id": 0,
+          "name": ""
+        },
+        "value": ""
+      }
+    ]
+  }
+}
+
+docs {
+  When creating an issue, most of the fields other than `summary`, `description` and `category` are typically optional.
+  It is also worth noting that when passing references to enumerations like `priority` or object references like `handler`,
+  it is sufficient to pass the `id` or `name`.
+  
+}
+
+example {
+  name: 201 Response
+  description: Resource created successfully
+  
+  request: {
+    url: {{baseUrl}}/api/rest/issues
+    method: POST
+    mode: json
+    headers: {
+      ~X-Mantis-Username: 
+    }
+  
+    body:json: {
+      {
+        "id": 0,
+        "summary": "This is a summary",
+        "description": "This is a description.  \nIt can be multiline.\n",
+        "steps_to_reproduce": "This is steps to reproduce.  \nIt can be multiline.\n",
+        "additional_information": "This is additional information.  \nIt can be multiline.\n",
+        "project": {
+          "name": "MantisBT"
+        },
+        "category": {
+          "name": "Authn"
+        },
+        "handler": {
+          "name": "John Doe",
+          "email": "john@example.com"
+        },
+        "reporter": {
+          "name": "John Doe",
+          "email": "john@example.com"
+        },
+        "status": {
+          "id": 0,
+          "name": "some-name",
+          "label": "Localized Name"
+        },
+        "resolution": {
+          "id": 0,
+          "name": "some-name",
+          "label": "Localized Name"
+        },
+        "projection": {
+          "id": 0,
+          "name": "some-name",
+          "label": "Localized Name"
+        },
+        "eta": {
+          "id": 0,
+          "name": "some-name",
+          "label": "Localized Name"
+        },
+        "view_state": {
+          "id": 10,
+          "name": "public",
+          "label": "Public"
+        },
+        "priority": {
+          "id": 40,
+          "name": "high",
+          "label": "High"
+        },
+        "severity": {
+          "id": 60,
+          "name": "major",
+          "label": "Major"
+        },
+        "reproducibility": {
+          "id": 10,
+          "name": "always",
+          "label": "Always"
+        },
+        "version": {
+          "name": "MantisBT"
+        },
+        "fixed_in_version": {
+          "name": "MantisBT"
+        },
+        "target_version": {
+          "name": "MantisBT"
+        },
+        "sticky": false,
+        "due_date": "",
+        "date_submitted": "",
+        "date_updated": "",
+        "os": "",
+        "os_build": "",
+        "build": "",
+        "platform": "",
+        "profile_id": 0,
+        "profile": {},
+        "created_at": "",
+        "updated_at": "",
+        "attachments": [
+          {
+            "id": 0,
+            "reporter": {
+              "name": "John Doe",
+              "email": "john@example.com"
+            },
+            "created_at": "",
+            "filename": "",
+            "size": 0,
+            "content_type": "",
+            "content": ""
+          }
+        ],
+        "relationships": [
+          {}
+        ],
+        "tags": [
+          {}
+        ],
+        "history": [
+          {}
+        ],
+        "notes": [
+          {
+            "id": 0,
+            "text": "",
+            "reporter": {
+              "name": "John Doe",
+              "email": "john@example.com"
+            },
+            "view_state": {
+              "id": 10,
+              "name": "public",
+              "label": "Public"
+            },
+            "type": "",
+            "attr": "",
+            "created_at": "",
+            "updated_at": "",
+            "attachments": [
+              {
+                "id": 0,
+                "reporter": {
+                  "name": "John Doe",
+                  "email": "john@example.com"
+                },
+                "created_at": "",
+                "filename": "",
+                "size": 0,
+                "content_type": "",
+                "content": ""
+              }
+            ],
+            "time_tracking": {
+              "duration": ""
+            },
+            "files": [
+              {
+                "name": "",
+                "content": ""
+              }
+            ]
+          }
+        ],
+        "monitors": [
+          {
+            "name": "John Doe",
+            "email": "john@example.com"
+          }
+        ],
+        "files": [
+          {
+            "name": "",
+            "content": ""
+          }
+        ],
+        "custom_fields": [
+          {
+            "field": {
+              "id": 0,
+              "name": ""
+            },
+            "value": ""
+          }
+        ]
+      }
+    }
+  }
+  
+  response: {
+    headers: {
+      Content-Type: application/json
+    }
+  
+    status: {
+      code: 201
+      text: Created
+    }
+  
+    body: {
+      type: json
+      content: '''
+  
+      '''
+    }
+  }
+}
+
+example {
+  name: 202 Response
+  description: Request accepted for moderation
+  
+  request: {
+    url: {{baseUrl}}/api/rest/issues
+    method: POST
+    mode: json
+    headers: {
+      ~X-Mantis-Username: 
+    }
+  
+    body:json: {
+      {
+        "id": 0,
+        "summary": "This is a summary",
+        "description": "This is a description.  \nIt can be multiline.\n",
+        "steps_to_reproduce": "This is steps to reproduce.  \nIt can be multiline.\n",
+        "additional_information": "This is additional information.  \nIt can be multiline.\n",
+        "project": {
+          "name": "MantisBT"
+        },
+        "category": {
+          "name": "Authn"
+        },
+        "handler": {
+          "name": "John Doe",
+          "email": "john@example.com"
+        },
+        "reporter": {
+          "name": "John Doe",
+          "email": "john@example.com"
+        },
+        "status": {
+          "id": 0,
+          "name": "some-name",
+          "label": "Localized Name"
+        },
+        "resolution": {
+          "id": 0,
+          "name": "some-name",
+          "label": "Localized Name"
+        },
+        "projection": {
+          "id": 0,
+          "name": "some-name",
+          "label": "Localized Name"
+        },
+        "eta": {
+          "id": 0,
+          "name": "some-name",
+          "label": "Localized Name"
+        },
+        "view_state": {
+          "id": 10,
+          "name": "public",
+          "label": "Public"
+        },
+        "priority": {
+          "id": 40,
+          "name": "high",
+          "label": "High"
+        },
+        "severity": {
+          "id": 60,
+          "name": "major",
+          "label": "Major"
+        },
+        "reproducibility": {
+          "id": 10,
+          "name": "always",
+          "label": "Always"
+        },
+        "version": {
+          "name": "MantisBT"
+        },
+        "fixed_in_version": {
+          "name": "MantisBT"
+        },
+        "target_version": {
+          "name": "MantisBT"
+        },
+        "sticky": false,
+        "due_date": "",
+        "date_submitted": "",
+        "date_updated": "",
+        "os": "",
+        "os_build": "",
+        "build": "",
+        "platform": "",
+        "profile_id": 0,
+        "profile": {},
+        "created_at": "",
+        "updated_at": "",
+        "attachments": [
+          {
+            "id": 0,
+            "reporter": {
+              "name": "John Doe",
+              "email": "john@example.com"
+            },
+            "created_at": "",
+            "filename": "",
+            "size": 0,
+            "content_type": "",
+            "content": ""
+          }
+        ],
+        "relationships": [
+          {}
+        ],
+        "tags": [
+          {}
+        ],
+        "history": [
+          {}
+        ],
+        "notes": [
+          {
+            "id": 0,
+            "text": "",
+            "reporter": {
+              "name": "John Doe",
+              "email": "john@example.com"
+            },
+            "view_state": {
+              "id": 10,
+              "name": "public",
+              "label": "Public"
+            },
+            "type": "",
+            "attr": "",
+            "created_at": "",
+            "updated_at": "",
+            "attachments": [
+              {
+                "id": 0,
+                "reporter": {
+                  "name": "John Doe",
+                  "email": "john@example.com"
+                },
+                "created_at": "",
+                "filename": "",
+                "size": 0,
+                "content_type": "",
+                "content": ""
+              }
+            ],
+            "time_tracking": {
+              "duration": ""
+            },
+            "files": [
+              {
+                "name": "",
+                "content": ""
+              }
+            ]
+          }
+        ],
+        "monitors": [
+          {
+            "name": "John Doe",
+            "email": "john@example.com"
+          }
+        ],
+        "files": [
+          {
+            "name": "",
+            "content": ""
+          }
+        ],
+        "custom_fields": [
+          {
+            "field": {
+              "id": 0,
+              "name": ""
+            },
+            "value": ""
+          }
+        ]
+      }
+    }
+  }
+  
+  response: {
+    status: {
+      code: 202
+      text: Accepted
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}
+
+example {
+  name: 400 Response
+  description: Bad Request
+  
+  request: {
+    url: {{baseUrl}}/api/rest/issues
+    method: POST
+    mode: json
+    headers: {
+      ~X-Mantis-Username: 
+    }
+  
+    body:json: {
+      {
+        "id": 0,
+        "summary": "This is a summary",
+        "description": "This is a description.  \nIt can be multiline.\n",
+        "steps_to_reproduce": "This is steps to reproduce.  \nIt can be multiline.\n",
+        "additional_information": "This is additional information.  \nIt can be multiline.\n",
+        "project": {
+          "name": "MantisBT"
+        },
+        "category": {
+          "name": "Authn"
+        },
+        "handler": {
+          "name": "John Doe",
+          "email": "john@example.com"
+        },
+        "reporter": {
+          "name": "John Doe",
+          "email": "john@example.com"
+        },
+        "status": {
+          "id": 0,
+          "name": "some-name",
+          "label": "Localized Name"
+        },
+        "resolution": {
+          "id": 0,
+          "name": "some-name",
+          "label": "Localized Name"
+        },
+        "projection": {
+          "id": 0,
+          "name": "some-name",
+          "label": "Localized Name"
+        },
+        "eta": {
+          "id": 0,
+          "name": "some-name",
+          "label": "Localized Name"
+        },
+        "view_state": {
+          "id": 10,
+          "name": "public",
+          "label": "Public"
+        },
+        "priority": {
+          "id": 40,
+          "name": "high",
+          "label": "High"
+        },
+        "severity": {
+          "id": 60,
+          "name": "major",
+          "label": "Major"
+        },
+        "reproducibility": {
+          "id": 10,
+          "name": "always",
+          "label": "Always"
+        },
+        "version": {
+          "name": "MantisBT"
+        },
+        "fixed_in_version": {
+          "name": "MantisBT"
+        },
+        "target_version": {
+          "name": "MantisBT"
+        },
+        "sticky": false,
+        "due_date": "",
+        "date_submitted": "",
+        "date_updated": "",
+        "os": "",
+        "os_build": "",
+        "build": "",
+        "platform": "",
+        "profile_id": 0,
+        "profile": {},
+        "created_at": "",
+        "updated_at": "",
+        "attachments": [
+          {
+            "id": 0,
+            "reporter": {
+              "name": "John Doe",
+              "email": "john@example.com"
+            },
+            "created_at": "",
+            "filename": "",
+            "size": 0,
+            "content_type": "",
+            "content": ""
+          }
+        ],
+        "relationships": [
+          {}
+        ],
+        "tags": [
+          {}
+        ],
+        "history": [
+          {}
+        ],
+        "notes": [
+          {
+            "id": 0,
+            "text": "",
+            "reporter": {
+              "name": "John Doe",
+              "email": "john@example.com"
+            },
+            "view_state": {
+              "id": 10,
+              "name": "public",
+              "label": "Public"
+            },
+            "type": "",
+            "attr": "",
+            "created_at": "",
+            "updated_at": "",
+            "attachments": [
+              {
+                "id": 0,
+                "reporter": {
+                  "name": "John Doe",
+                  "email": "john@example.com"
+                },
+                "created_at": "",
+                "filename": "",
+                "size": 0,
+                "content_type": "",
+                "content": ""
+              }
+            ],
+            "time_tracking": {
+              "duration": ""
+            },
+            "files": [
+              {
+                "name": "",
+                "content": ""
+              }
+            ]
+          }
+        ],
+        "monitors": [
+          {
+            "name": "John Doe",
+            "email": "john@example.com"
+          }
+        ],
+        "files": [
+          {
+            "name": "",
+            "content": ""
+          }
+        ],
+        "custom_fields": [
+          {
+            "field": {
+              "id": 0,
+              "name": ""
+            },
+            "value": ""
+          }
+        ]
+      }
+    }
+  }
+  
+  response: {
+    status: {
+      code: 400
+      text: Bad Request
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}
+
+example {
+  name: 401 Response
+  description: Authentication is required or the supplied API token is invalid.
+  
+  request: {
+    url: {{baseUrl}}/api/rest/issues
+    method: POST
+    mode: json
+    headers: {
+      ~X-Mantis-Username: 
+    }
+  
+    body:json: {
+      {
+        "id": 0,
+        "summary": "This is a summary",
+        "description": "This is a description.  \nIt can be multiline.\n",
+        "steps_to_reproduce": "This is steps to reproduce.  \nIt can be multiline.\n",
+        "additional_information": "This is additional information.  \nIt can be multiline.\n",
+        "project": {
+          "name": "MantisBT"
+        },
+        "category": {
+          "name": "Authn"
+        },
+        "handler": {
+          "name": "John Doe",
+          "email": "john@example.com"
+        },
+        "reporter": {
+          "name": "John Doe",
+          "email": "john@example.com"
+        },
+        "status": {
+          "id": 0,
+          "name": "some-name",
+          "label": "Localized Name"
+        },
+        "resolution": {
+          "id": 0,
+          "name": "some-name",
+          "label": "Localized Name"
+        },
+        "projection": {
+          "id": 0,
+          "name": "some-name",
+          "label": "Localized Name"
+        },
+        "eta": {
+          "id": 0,
+          "name": "some-name",
+          "label": "Localized Name"
+        },
+        "view_state": {
+          "id": 10,
+          "name": "public",
+          "label": "Public"
+        },
+        "priority": {
+          "id": 40,
+          "name": "high",
+          "label": "High"
+        },
+        "severity": {
+          "id": 60,
+          "name": "major",
+          "label": "Major"
+        },
+        "reproducibility": {
+          "id": 10,
+          "name": "always",
+          "label": "Always"
+        },
+        "version": {
+          "name": "MantisBT"
+        },
+        "fixed_in_version": {
+          "name": "MantisBT"
+        },
+        "target_version": {
+          "name": "MantisBT"
+        },
+        "sticky": false,
+        "due_date": "",
+        "date_submitted": "",
+        "date_updated": "",
+        "os": "",
+        "os_build": "",
+        "build": "",
+        "platform": "",
+        "profile_id": 0,
+        "profile": {},
+        "created_at": "",
+        "updated_at": "",
+        "attachments": [
+          {
+            "id": 0,
+            "reporter": {
+              "name": "John Doe",
+              "email": "john@example.com"
+            },
+            "created_at": "",
+            "filename": "",
+            "size": 0,
+            "content_type": "",
+            "content": ""
+          }
+        ],
+        "relationships": [
+          {}
+        ],
+        "tags": [
+          {}
+        ],
+        "history": [
+          {}
+        ],
+        "notes": [
+          {
+            "id": 0,
+            "text": "",
+            "reporter": {
+              "name": "John Doe",
+              "email": "john@example.com"
+            },
+            "view_state": {
+              "id": 10,
+              "name": "public",
+              "label": "Public"
+            },
+            "type": "",
+            "attr": "",
+            "created_at": "",
+            "updated_at": "",
+            "attachments": [
+              {
+                "id": 0,
+                "reporter": {
+                  "name": "John Doe",
+                  "email": "john@example.com"
+                },
+                "created_at": "",
+                "filename": "",
+                "size": 0,
+                "content_type": "",
+                "content": ""
+              }
+            ],
+            "time_tracking": {
+              "duration": ""
+            },
+            "files": [
+              {
+                "name": "",
+                "content": ""
+              }
+            ]
+          }
+        ],
+        "monitors": [
+          {
+            "name": "John Doe",
+            "email": "john@example.com"
+          }
+        ],
+        "files": [
+          {
+            "name": "",
+            "content": ""
+          }
+        ],
+        "custom_fields": [
+          {
+            "field": {
+              "id": 0,
+              "name": ""
+            },
+            "value": ""
+          }
+        ]
+      }
+    }
+  }
+  
+  response: {
+    status: {
+      code: 401
+      text: Unauthorized
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}
+
+example {
+  name: 403 Response
+  description: The authenticated user is not authorized for this operation, impersonation, or API access level.
+  
+  request: {
+    url: {{baseUrl}}/api/rest/issues
+    method: POST
+    mode: json
+    headers: {
+      ~X-Mantis-Username: 
+    }
+  
+    body:json: {
+      {
+        "id": 0,
+        "summary": "This is a summary",
+        "description": "This is a description.  \nIt can be multiline.\n",
+        "steps_to_reproduce": "This is steps to reproduce.  \nIt can be multiline.\n",
+        "additional_information": "This is additional information.  \nIt can be multiline.\n",
+        "project": {
+          "name": "MantisBT"
+        },
+        "category": {
+          "name": "Authn"
+        },
+        "handler": {
+          "name": "John Doe",
+          "email": "john@example.com"
+        },
+        "reporter": {
+          "name": "John Doe",
+          "email": "john@example.com"
+        },
+        "status": {
+          "id": 0,
+          "name": "some-name",
+          "label": "Localized Name"
+        },
+        "resolution": {
+          "id": 0,
+          "name": "some-name",
+          "label": "Localized Name"
+        },
+        "projection": {
+          "id": 0,
+          "name": "some-name",
+          "label": "Localized Name"
+        },
+        "eta": {
+          "id": 0,
+          "name": "some-name",
+          "label": "Localized Name"
+        },
+        "view_state": {
+          "id": 10,
+          "name": "public",
+          "label": "Public"
+        },
+        "priority": {
+          "id": 40,
+          "name": "high",
+          "label": "High"
+        },
+        "severity": {
+          "id": 60,
+          "name": "major",
+          "label": "Major"
+        },
+        "reproducibility": {
+          "id": 10,
+          "name": "always",
+          "label": "Always"
+        },
+        "version": {
+          "name": "MantisBT"
+        },
+        "fixed_in_version": {
+          "name": "MantisBT"
+        },
+        "target_version": {
+          "name": "MantisBT"
+        },
+        "sticky": false,
+        "due_date": "",
+        "date_submitted": "",
+        "date_updated": "",
+        "os": "",
+        "os_build": "",
+        "build": "",
+        "platform": "",
+        "profile_id": 0,
+        "profile": {},
+        "created_at": "",
+        "updated_at": "",
+        "attachments": [
+          {
+            "id": 0,
+            "reporter": {
+              "name": "John Doe",
+              "email": "john@example.com"
+            },
+            "created_at": "",
+            "filename": "",
+            "size": 0,
+            "content_type": "",
+            "content": ""
+          }
+        ],
+        "relationships": [
+          {}
+        ],
+        "tags": [
+          {}
+        ],
+        "history": [
+          {}
+        ],
+        "notes": [
+          {
+            "id": 0,
+            "text": "",
+            "reporter": {
+              "name": "John Doe",
+              "email": "john@example.com"
+            },
+            "view_state": {
+              "id": 10,
+              "name": "public",
+              "label": "Public"
+            },
+            "type": "",
+            "attr": "",
+            "created_at": "",
+            "updated_at": "",
+            "attachments": [
+              {
+                "id": 0,
+                "reporter": {
+                  "name": "John Doe",
+                  "email": "john@example.com"
+                },
+                "created_at": "",
+                "filename": "",
+                "size": 0,
+                "content_type": "",
+                "content": ""
+              }
+            ],
+            "time_tracking": {
+              "duration": ""
+            },
+            "files": [
+              {
+                "name": "",
+                "content": ""
+              }
+            ]
+          }
+        ],
+        "monitors": [
+          {
+            "name": "John Doe",
+            "email": "john@example.com"
+          }
+        ],
+        "files": [
+          {
+            "name": "",
+            "content": ""
+          }
+        ],
+        "custom_fields": [
+          {
+            "field": {
+              "id": 0,
+              "name": ""
+            },
+            "value": ""
+          }
+        ]
+      }
+    }
+  }
+  
+  response: {
+    status: {
+      code: 403
+      text: Forbidden
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}
+
+example {
+  name: 404 Response
+  description: Entity not found
+  
+  request: {
+    url: {{baseUrl}}/api/rest/issues
+    method: POST
+    mode: json
+    headers: {
+      ~X-Mantis-Username: 
+    }
+  
+    body:json: {
+      {
+        "id": 0,
+        "summary": "This is a summary",
+        "description": "This is a description.  \nIt can be multiline.\n",
+        "steps_to_reproduce": "This is steps to reproduce.  \nIt can be multiline.\n",
+        "additional_information": "This is additional information.  \nIt can be multiline.\n",
+        "project": {
+          "name": "MantisBT"
+        },
+        "category": {
+          "name": "Authn"
+        },
+        "handler": {
+          "name": "John Doe",
+          "email": "john@example.com"
+        },
+        "reporter": {
+          "name": "John Doe",
+          "email": "john@example.com"
+        },
+        "status": {
+          "id": 0,
+          "name": "some-name",
+          "label": "Localized Name"
+        },
+        "resolution": {
+          "id": 0,
+          "name": "some-name",
+          "label": "Localized Name"
+        },
+        "projection": {
+          "id": 0,
+          "name": "some-name",
+          "label": "Localized Name"
+        },
+        "eta": {
+          "id": 0,
+          "name": "some-name",
+          "label": "Localized Name"
+        },
+        "view_state": {
+          "id": 10,
+          "name": "public",
+          "label": "Public"
+        },
+        "priority": {
+          "id": 40,
+          "name": "high",
+          "label": "High"
+        },
+        "severity": {
+          "id": 60,
+          "name": "major",
+          "label": "Major"
+        },
+        "reproducibility": {
+          "id": 10,
+          "name": "always",
+          "label": "Always"
+        },
+        "version": {
+          "name": "MantisBT"
+        },
+        "fixed_in_version": {
+          "name": "MantisBT"
+        },
+        "target_version": {
+          "name": "MantisBT"
+        },
+        "sticky": false,
+        "due_date": "",
+        "date_submitted": "",
+        "date_updated": "",
+        "os": "",
+        "os_build": "",
+        "build": "",
+        "platform": "",
+        "profile_id": 0,
+        "profile": {},
+        "created_at": "",
+        "updated_at": "",
+        "attachments": [
+          {
+            "id": 0,
+            "reporter": {
+              "name": "John Doe",
+              "email": "john@example.com"
+            },
+            "created_at": "",
+            "filename": "",
+            "size": 0,
+            "content_type": "",
+            "content": ""
+          }
+        ],
+        "relationships": [
+          {}
+        ],
+        "tags": [
+          {}
+        ],
+        "history": [
+          {}
+        ],
+        "notes": [
+          {
+            "id": 0,
+            "text": "",
+            "reporter": {
+              "name": "John Doe",
+              "email": "john@example.com"
+            },
+            "view_state": {
+              "id": 10,
+              "name": "public",
+              "label": "Public"
+            },
+            "type": "",
+            "attr": "",
+            "created_at": "",
+            "updated_at": "",
+            "attachments": [
+              {
+                "id": 0,
+                "reporter": {
+                  "name": "John Doe",
+                  "email": "john@example.com"
+                },
+                "created_at": "",
+                "filename": "",
+                "size": 0,
+                "content_type": "",
+                "content": ""
+              }
+            ],
+            "time_tracking": {
+              "duration": ""
+            },
+            "files": [
+              {
+                "name": "",
+                "content": ""
+              }
+            ]
+          }
+        ],
+        "monitors": [
+          {
+            "name": "John Doe",
+            "email": "john@example.com"
+          }
+        ],
+        "files": [
+          {
+            "name": "",
+            "content": ""
+          }
+        ],
+        "custom_fields": [
+          {
+            "field": {
+              "id": 0,
+              "name": ""
+            },
+            "value": ""
+          }
+        ]
+      }
+    }
+  }
+  
+  response: {
+    status: {
+      code: 404
+      text: Not Found
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}
+
+example {
+  name: 503 Response
+  description: MantisBT is in offline mode and cannot process API requests.
+  
+  request: {
+    url: {{baseUrl}}/api/rest/issues
+    method: POST
+    mode: json
+    headers: {
+      ~X-Mantis-Username: 
+    }
+  
+    body:json: {
+      {
+        "id": 0,
+        "summary": "This is a summary",
+        "description": "This is a description.  \nIt can be multiline.\n",
+        "steps_to_reproduce": "This is steps to reproduce.  \nIt can be multiline.\n",
+        "additional_information": "This is additional information.  \nIt can be multiline.\n",
+        "project": {
+          "name": "MantisBT"
+        },
+        "category": {
+          "name": "Authn"
+        },
+        "handler": {
+          "name": "John Doe",
+          "email": "john@example.com"
+        },
+        "reporter": {
+          "name": "John Doe",
+          "email": "john@example.com"
+        },
+        "status": {
+          "id": 0,
+          "name": "some-name",
+          "label": "Localized Name"
+        },
+        "resolution": {
+          "id": 0,
+          "name": "some-name",
+          "label": "Localized Name"
+        },
+        "projection": {
+          "id": 0,
+          "name": "some-name",
+          "label": "Localized Name"
+        },
+        "eta": {
+          "id": 0,
+          "name": "some-name",
+          "label": "Localized Name"
+        },
+        "view_state": {
+          "id": 10,
+          "name": "public",
+          "label": "Public"
+        },
+        "priority": {
+          "id": 40,
+          "name": "high",
+          "label": "High"
+        },
+        "severity": {
+          "id": 60,
+          "name": "major",
+          "label": "Major"
+        },
+        "reproducibility": {
+          "id": 10,
+          "name": "always",
+          "label": "Always"
+        },
+        "version": {
+          "name": "MantisBT"
+        },
+        "fixed_in_version": {
+          "name": "MantisBT"
+        },
+        "target_version": {
+          "name": "MantisBT"
+        },
+        "sticky": false,
+        "due_date": "",
+        "date_submitted": "",
+        "date_updated": "",
+        "os": "",
+        "os_build": "",
+        "build": "",
+        "platform": "",
+        "profile_id": 0,
+        "profile": {},
+        "created_at": "",
+        "updated_at": "",
+        "attachments": [
+          {
+            "id": 0,
+            "reporter": {
+              "name": "John Doe",
+              "email": "john@example.com"
+            },
+            "created_at": "",
+            "filename": "",
+            "size": 0,
+            "content_type": "",
+            "content": ""
+          }
+        ],
+        "relationships": [
+          {}
+        ],
+        "tags": [
+          {}
+        ],
+        "history": [
+          {}
+        ],
+        "notes": [
+          {
+            "id": 0,
+            "text": "",
+            "reporter": {
+              "name": "John Doe",
+              "email": "john@example.com"
+            },
+            "view_state": {
+              "id": 10,
+              "name": "public",
+              "label": "Public"
+            },
+            "type": "",
+            "attr": "",
+            "created_at": "",
+            "updated_at": "",
+            "attachments": [
+              {
+                "id": 0,
+                "reporter": {
+                  "name": "John Doe",
+                  "email": "john@example.com"
+                },
+                "created_at": "",
+                "filename": "",
+                "size": 0,
+                "content_type": "",
+                "content": ""
+              }
+            ],
+            "time_tracking": {
+              "duration": ""
+            },
+            "files": [
+              {
+                "name": "",
+                "content": ""
+              }
+            ]
+          }
+        ],
+        "monitors": [
+          {
+            "name": "John Doe",
+            "email": "john@example.com"
+          }
+        ],
+        "files": [
+          {
+            "name": "",
+            "content": ""
+          }
+        ],
+        "custom_fields": [
+          {
+            "field": {
+              "id": 0,
+              "name": ""
+            },
+            "value": ""
+          }
+        ]
+      }
+    }
+  }
+  
+  response: {
+    status: {
+      code: 503
+      text: Service Unavailable
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}

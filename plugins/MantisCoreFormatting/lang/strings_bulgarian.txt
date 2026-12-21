@@ -2,7 +2,7 @@
 /** MantisBT - a php based bugtracking system
  *
  * Copyright (C) 2000 - 2002  Kenzaburo Ito - kenito@300baud.org
- * Copyright (C) 2002 - 2016  MantisBT Team - mantisbt-dev@lists.sourceforge.net
+ * Copyright (C) 2002 - 2026  MantisBT Team - mantisbt-dev@lists.sourceforge.net
  *
  * MantisBT is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -41,6 +41,7 @@
  * @author Asya
  * @author DCLXVI
  * @author Emostoyanov
+ * @author MTongov
  * @author StanProg
  */
 
@@ -56,3 +57,7 @@ $s_plugin_format_process_markdown = 'Обработка с Markdown';
 $s_plugin_format_process_markdown_info = 'Синтаксиса на форматирането с поддръжка на Markdown е разработен така, че текстът да може да се преобразува в HTML.';
 $s_plugin_format_enabled = 'Вкл.';
 $s_plugin_format_disabled = 'Изкл.';
+$s_plugin_format_syntax_highlighting_plugin_copy_to_clipboard_copy = 'Копиране';
+$s_plugin_format_syntax_highlighting_plugin_copy_to_clipboard_error = 'Натиснете Ctrl+C, за да копирате';
+$s_plugin_format_syntax_highlighting_plugin_show_language_name = 'Показване на езика';
+$s_plugin_format_syntax_highlighting_plugin_line_numbers_name = 'Номерата на редовете';

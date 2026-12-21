@@ -2,7 +2,7 @@
 /** MantisBT - a php based bugtracking system
  *
  * Copyright (C) 2000 - 2002  Kenzaburo Ito - kenito@300baud.org
- * Copyright (C) 2002 - 2016  MantisBT Team - mantisbt-dev@lists.sourceforge.net
+ * Copyright (C) 2002 - 2026  MantisBT Team - mantisbt-dev@lists.sourceforge.net
  *
  * MantisBT is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -39,14 +39,17 @@
  * @file
  *
  * @author Agaafd
+ * @author Andac
  * @author Archaeodontosaurus
  * @author BaRaN6161 TURK
  * @author Burakolik
  * @author Can
  * @author DDPAT
  * @author Dregad
+ * @author Efygz
  * @author Emperyan
  * @author Erdemaslancan
+ * @author GolyatGeri
  * @author Gorizon
  * @author Grkn gll
  * @author HakanIST
@@ -58,16 +61,19 @@
  * @author Karduelis
  * @author Khutuck
  * @author Korayal
+ * @author Leo
  * @author McAang
  * @author Meelo
  * @author Melissadilara
  * @author MuratTheTurkish
  * @author Rapsar
+ * @author Sakblue
  * @author SaldırganSincap
  * @author Sayginer
  * @author Sezgin İbiş
  * @author Stonecy
  * @author Thinkfast
+ * @author ToprakM
  * @author Trockya
  * @author Violetanka
  * @author Vito Genovese
@@ -139,13 +145,15 @@ $s_bug_relationships = 'İlişkiler';
 $s_empty_password_sure_msg = 'Kullanıcı, boş bir parolaya sahip. Bunu istediğinizden emin misiniz?';
 $s_empty_password_button = 'Boş Parola Kullan';
 $s_reauthenticate_title = 'Kimlik doğrulaması';
-$s_reauthenticate_message = 'Güvenli bir sayfa ziyaret ediyorsunuz, ve güvenli oturumunuz sona erdi. Lütfen devam etmek için kimlik doğrulamanızı yapınız.';
+$s_reauthenticate_session_expired = 'Güvenli bir sayfa ziyaret ediyorsunuz, ve güvenli oturumunuz sona erdi.';
+$s_reauthenticate_message = 'Lütfen devam etmek için kimlik doğrulamanızı yapınız.';
 $s_no_category = '(Kategori Yok)';
 $s_global_categories = 'Küresel Kategoriler';
 $s_inherit = 'Kategorileri Devral';
 $s_inherit_global = 'Küresel Kategorileri Devral';
 $s_inherit_parent = 'Üst Kategorileri Devral';
 $s_update_subproject_inheritance = 'Altproje Sahiplenmesini Güncelle';
+$s_category_disabled = 'Kategori devre dışı bırakıldı, lütfen başka bir kategori seçin';
 $s_duplicate_of = 'kopyası';
 $s_has_duplicate = 'kopyası var';
 $s_related_to = 'ile ilgili';
@@ -209,8 +217,6 @@ $s_update_severity_title = 'Önem Derecesini Güncelle';
 $s_update_severity_msg = 'Sorun önceliklerini seçin';
 $s_update_severity_button = 'Önem Derecesini Güncelle';
 $s_hide_button = 'Yalnız seçileni göster';
-$s_printing_preferences_title = 'Yazdırılacak alanları seçin';
-$s_printing_options_link = 'Yazdırma Seçenekleri';
 $s_bugnote_title = 'Not işleyicisi';
 $s_bugnote_date = 'Notun tarihi';
 $s_bugnote_description = 'Not açıklaması';
@@ -222,7 +228,6 @@ $s_prefix_for_deleted_users = 'kullanıcı';
 $s_administrator = 'yönetici';
 $s_myself = 'Kendim';
 $s_default_access_level = 'Varsayılan erişim seviyesi';
-$s_issue_status_percentage = 'Sorun Durum Yüzdesi';
 $s_access_levels_enum_string = '10:izleyici,25:bildirici,40:güncelleyici,55:geliştirici,70:menajer,90:yönetici';
 $s_no_access = 'erişim yok';
 $s_project_status_enum_string = '10:geliştirme,30:sürüm,50:tutarlı,70:eski';
@@ -250,6 +255,9 @@ $s_reset_request_msg = 'Birisi (muhtemelen siz) e-posta yoluyla bir şifre deği
 Eğer doğrulama İstenirse, şifrenizi değiştirmek için aşağıdaki URL\'yi ziyaret edin:';
 $s_reset_request_admin_msg = 'Parolanız sıfırlandı. Yeni bir URL ayarlamak için lütfen aşağıdaki URL\'yi ziyaret edin:';
 $s_reset_request_in_progress_msg = 'Eğer hesabınız için doğru kullanıcı adı ve e-posta adresi belirttiyseniz, bize vermiş olduğunuz e-posta adresine bir onay mesajı gönderilecektir. Bu mesajı alındıktan sonra, hesabınıza şifre değiştirmek için verilen yönergeleri izleyin.';
+$s_verify_email_msg = 'Birisi (muhtemelen siz) aşağıda bahsedilen hesabla ilişkili e-posta adresini değiştirdi. Bu değişiklik onaylanana kadar eski e-posta adresi aktif kalacak. 
+
+ Yeni e-postayı onaylamak için lütfen aşağıdaki URL\'yi ziyaret edin:';
 $s_email_notification_title_for_status_bug_new = 'Aşağıdaki sorunun durumu YENİ (tekrar)';
 $s_email_notification_title_for_status_bug_feedback = 'Aşağıdaki sorun için GERİ BİLDİRİM gerekiyor.';
 $s_email_notification_title_for_status_bug_acknowledged = 'Aşağıdaki sorun KABUL EDİLDİ.';
@@ -500,24 +508,24 @@ $s_last_edited = 'Son düzenleme:';
 $s_hide_content = 'İçeriği Gizle';
 $s_show_content = 'İçeriği Göster';
 $s_file_icon_description = '%1$s dosya ikonu';
-$s_unknown_file_extension = 'bilinmiyor';
 $s_webmaster_contact_information = 'Yardım için <a href="mailto:%1$s" title="E-posta yoluyla ağ yöneticisiyle iletişime geçin.">yöneticiyle</a> iletişime geçiniz';
 $s_total_queries_executed = 'Toplamda yapılan sorgu sayısı: %1$d';
 $s_unique_queries_executed = 'Yürütülen benzersiz sorgular: %1$d';
 $s_total_query_execution_time = 'Toplam sorgu yürütme süresi: %1$s saniye';
 $s_page_execution_time = 'Sayfa yürütme süresi: %1$s saniye';
 $s_memory_usage = 'Bellek kullanımı: %1$s KiB';
+$s_debug_log = 'Hata Ayıklama Günlüğü';
+$s_debug_log_empty = 'Kayıt boş.';
 $s_log_page_number = 'Sayı';
 $s_log_page_time = 'Yürütme süresi';
 $s_log_page_caller = 'Arayan';
 $s_log_page_event = 'Olay';
 $s_please_report = 'Lütfen bunu bildirin: %1$s.';
-$s_warning_plain_password_authentication = '<strong>Uyarı:</strong> Parola kimlik doğrulaması kullanıldığında, bu şifrenin yöneticiler tarafından görülebilmesini sağlayacak.';
 $s_warning_default_administrator_account_present = '<strong>Uyarı:</strong> Varsayılan yönetici hesabını devre dışı bırakmalısınız ya da şifresini değiştirmelisiniz.';
 $s_warning_admin_directory_present = '<strong>Uyarı:</strong> "Yönetici" dizini kaldırılmalı ya da erişimi kısıtlı olmalıdır.';
+$s_warning_host_header_injection_hazard = '<strong>Uyarı:</strong> "yol" config_inc.php\'de tanımlanmadı. Boş bırakmak güvenlik riski oluşturur, çünkü yol HTTP istekinden başlıklara göre ayarlanacak ve sisteminizi Host Header Enjeksiyon saldırılarına maruz bırakacaktır.';
 $s_warning_change_setting = '<strong>Uyarı:</strong> "%1$s" varsayılan değerine (%2$s) ayarlanmadı.';
 $s_warning_security_hazard = 'Bu, hassas bilgileri açığa çıkarabileceği için potansiyel bir güvenlik tehlikesidir.';
-$s_warning_integrity_hazard = 'Bu, MantisBT\'nin hata oluştuğunda devam etmesine ve sistem/veri bütünlüğü sorunlarına yol açmasına neden olacaktır.';
 $s_warning_debug_email = '<strong>Uyarı:</strong> "<code>debug_email</code>", <code>OFF</code> olarak ayarlanmadı, tüm bildirim e-postaları "%1$s" adresine gönderilecek.';
 $s_error_database_no_schema_version = '<strong>Hata:</strong> Veritabanı şema sürümünüz 0\'dır. Bu, veritabanı bozuk olduğu veya "database_version" değerinin yapılandırma tablosundan alınamadığı veya veritabanı yapısının eski bir sürümünden MantisBT (1.0.0 öncesi) alınmasından kaynaklanabilir..';
 $s_error_database_version_out_of_date_2 = '<strong>Uyarı:</strong> Veritabanının yapısının süresi geçmiş olabilir. Lütfen giriş yapmadan önce <a href="admin/install.php">buraya</a> tıklayarak yükseltme işlemini gerçekleştirin.';
@@ -538,6 +546,10 @@ $s_lost_password_done_title = 'Parola İletisi Gönderildi';
 $s_lost_password_subject = 'Parola Sıfırlama';
 $s_lost_password_info = 'Şifrenizi hatırlayamıyorsanız, lütfen isminizi ve mail adresinizi girin.<br /><br />Eğer girdiğiniz mail adresi geçerli ise, hesabınıza e-mail yoluyla doğrulama kodu içeren özel bir URL gönderilecektir. Lütfen şifrenizi değiştirmek için bu bağlantıyı takip edin.';
 $s_lost_password_confirm_hash_OK = 'Onay kabul edilmiştir. Lütfen şifrenizi güncelleyin.';
+$s_verify_email_title = 'E-posta Adresini Doğrulayın';
+$s_verify_email_pending = 'Yeni e-posta adresi " %1$s " doğrulanmayı bekliyor.';
+$s_verify_email_warning = 'Yeni e-posta adresiniz " %1$s " doğrulandı.';
+$s_verify_email_confirm_msg = 'E-posta adresinin değiştirilmesini onaylamak için, bir onay mesajı "%1$s" e gönderildi. Eski adres, yeni adres doğrulanana kadar aktif kalacak.';
 $s_open_and_assigned_to_me_label = 'Aç ve bana atandı:';
 $s_open_and_reported_to_me_label = 'Aç ve bana göre rapor:';
 $s_newer_news_link = 'Yeni Haberler';
@@ -556,6 +568,7 @@ $s_create_new_account_title = 'Yeni Hesap Oluştur';
 $s_verify_password = 'Parolayı Doğrula';
 $s_enabled = 'Etkin';
 $s_enabled_label = 'Etkin';
+$s_disabled = 'Devre dışı';
 $s_protected = 'Korumalı';
 $s_protected_label = 'Korumalı';
 $s_create_user_button = 'Kullanıcı Oluştur';
@@ -591,6 +604,8 @@ $s_p = 'k';
 $s_date_created = 'Oluşturduğu Tarih';
 $s_last_visit = 'Son Ziyaret';
 $s_last_visit_label = 'Son Ziyaret:';
+$s_failed_login_count = 'Başarısız Girişler';
+$s_locked = 'Hesap Kilitlendi';
 $s_edit_user_link = 'Kullanıcıyı Düzenle';
 $s_search_user_hint = 'Kullanıcı Adı, Gerçek İsim veya E-posta';
 $s_separate_list_items_by = '(liste öğelerini "%1$s" ile ayırın)';
@@ -673,7 +688,7 @@ $s_plugin = 'Eklenti';
 $s_plugins_installed = 'Yüklenen Eklentiler';
 $s_plugins_available = 'Mevcut Eklentiler';
 $s_plugins_missing = 'Eksik veya Geçersiz Eklentiler';
-$s_plugins_missing_description = 'Aşağıdaki listede bulunan Eklentiler kaydedildi, ancak kaynak kodları "%s" içinde bulunamadı veya yüklenemedi. <br> Bunları yeniden yüklemeyi veya kaldırmayı deneyin.';
+$s_plugins_missing_description = 'Aşağıdaki listedeki Eklentiler şunlardır:<ul><li>kayıtlı, ancak kaynak kodları "%s" içinde bulunamadı veya buradan yüklenemedi</li><li>kuruldu, ancak başlatılamadı.</li></ul>Bunları yeniden yüklemeyi veya kaldırmayı deneyin.';
 $s_plugin_description = 'Açıklama';
 $s_plugin_problem_description = 'Program açıklaması';
 $s_plugin_author = 'Yazar: %1$s';
@@ -699,7 +714,9 @@ $s_plugin_invalid_status_message = 'Aşağıdaki gerekli özellikler Eklenti Sı
 $s_plugin_missing_description = 'Eksik Eklenti';
 $s_plugin_missing_status_message = 'Eklenti Mantis veri tabanına kuruldu, ama yüklenemedi.';
 $s_plugin_missing_class_description = 'Eksik Eklenti Temel Sınıfı';
-$s_plugin_missing_class_status_message = 'Bu Eklenti için bir dizin bulundu, ancak içinde uygun bir Eklenti kodu yok. Dizinin adının Eklentinin temel adıyla uygun olduğuna emin olun (büyük küçük harf duyarlı)';
+$s_plugin_missing_class_status_message = 'Bu Eklenti için bir dizin bulundu, ancak içinde karşılık gelen bir Eklenti kodu yok. Şunlardan emin olun: dizinin adı, Eklenti\'nin temel adı olan "%1$s" ile eşleşiyor (büyük/küçük harfe duyarlı), aynı ada sahip bir PHP dosyası dizinde mevcut ve MantisPlugin\'i genişleten "%2$s" adlı bir Sınıf tanımlıyor.';
+$s_plugin_missing_event = 'Eksik Etkinlikler';
+$s_plugin_missing_event_status_message = 'Eklenti açıklanmamış olayları bağlamaya çalışıyor: %s.';
 $s_project_added_msg = 'Proje başarıyla eklendi...';
 $s_category_added_msg = 'Kategori başarıyla eklendi...';
 $s_category_deleted_msg = 'Kategori başarıyla silindi...';
@@ -770,17 +787,17 @@ $s_prune_accounts_button = 'Azalt';
 $s_confirm_account_pruning = 'Daha önce hiç giriş yapmayan eski hesapları silmek istediğinizden emin misiniz?';
 $s_edit_user_title = 'Kullanıcıyı Düzenle';
 $s_account_unlock_button = 'Hesap Kilidini Aç';
+$s_clear_failed_logins = 'Başarısız Girişleri Temizle';
 $s_reset_password_button = 'Parolayı Sıfırla';
 $s_delete_user_button = 'Kullanıcıyı Sil';
 $s_impersonate_user_button = 'Kullanıcıyı Taklit Et';
 $s_reset_password_msg = 'Parolayı Sıfırlamak, onay URL\'sini e-posta yoluyla gönderir.';
 $s_reset_password_msg2 = 'Parolayı Sıfırlamak parolanın boş olmasını sıfırlar.';
-$s_show_all_users = 'Hepsi';
-$s_users_unused = 'Kullanılmamış';
-$s_users_new = 'Yeni';
+$s_email_not_unique = 'E-posta adresi en az bir başka kullanıcı hesabıyla ilişkilidir';
 $s_account_reset_msg = 'Seçilen kullanıcının e-posta adresine bir onay isteği gönderildi. Bunu kullanarak kullanıcı parolayı değiştirebilecektir.';
-$s_account_reset_msg2 = 'Hesap şifresi boş olarak düzenlendi...';
+$s_account_reset_msg2 = 'Hesap parolası boş olarak düzenlendi...';
 $s_account_unlock_msg = 'Hesap kilidi açıldı.';
+$s_clear_failed_logins_msg = 'Başarısız giriş sayımı yeniden ayarlandı.';
 $s_manage_user_updated_msg = 'Hesap başarıyla güncellendi...';
 $s_email_user_updated_subject = 'Hesap güncellendi';
 $s_email_user_updated_msg = 'Hesabınız bir yönetici tarafından güncellendi. Bu değişikliklerin bir listesi aşağıda verilmiştir. Aşağıdaki URL\'yi ziyaret ederek hesap ayrıntılarınızı ve tercihlerinizi istediğiniz zaman güncelleyebilirsiniz:';
@@ -870,6 +887,7 @@ $s_assign_to = 'Ata';
 $s_additional_information = 'Ek Bilgi';
 $s_submit_report_button = 'Sorun Bildir';
 $s_check_report_more_bugs = 'daha fazla sorun bildirmek için kontrol et';
+$s_submitted_for_moderation = 'Eyleminiz onay için gönderildi ve onaylandıktan sonra görünecektir.';
 $s_report_stay = 'Bildirmeye Devam';
 $s_selected_project = 'Seçilen Proje';
 $s_valid_project_msg = 'Geçerli bir proje seçmelisiniz';
@@ -1051,6 +1069,7 @@ $s_bytes = 'baytlar';
 $s_kib = 'KiB';
 $s_attachment_missing = 'Eki eksik';
 $s_attachment_count = 'Ek sayısı';
+$s_bugnotes_count = 'Sorun Notu sayısı';
 $s_view_attachments_for_issue = '#%2$d sorunu için %1$d eklentiyi görüntüle';
 $s_warning_update_custom_field_type = '<strong>Uyarı:</strong> "%1$s" özel alanı zaten depolanmış değerlere sahip. Alan türünün değiştirilmesi, mevcut değerler alanın yeni türüyle tutarlı değilse, hatalara ve beklenmeyen davranışlara neden olabilir. Devam etmek için aşağıdaki düğmeye tıklayın';
 $s_phpmailer_language = 'tr';
@@ -1181,16 +1200,12 @@ $s_tags = 'Etiketler';
 $s_tag_details = 'Etiket Ayrıntıları: %1$s';
 $s_tag_id = 'Etiket kimliği';
 $s_tag_name = 'İsim';
-$s_tag_creator = 'Oluşturan';
-$s_tag_created = 'Tarih Oluşturuldu';
-$s_tag_updated = 'Son Güncelleme';
-$s_tag_description = 'Etiket Açıklaması';
 $s_tag_statistics = 'Kullanım İstatistikleri';
 $s_tag_update = 'Etiketi Güncelle: %1$s';
 $s_tag_update_return = 'Etikete Geri Dön';
 $s_tag_update_button = 'Etiketi Güncelle';
 $s_tag_delete_button = 'Etiketi Sil';
-$s_tag_delete_message = 'Bu etiketi silmek istediğinizden emin misiniz?';
+$s_tag_delete_message = '"%1$s" etiketini silmek istediğinizden emin misiniz?';
 $s_tag_existing = 'Mevcut etiketler';
 $s_tag_none_attached = 'Hiçbir etiketi yok.';
 $s_tag_attach = 'Ekle';
@@ -1207,9 +1222,8 @@ $s_tag_history_detached = 'Etiket Kaldırıldı';
 $s_tag_history_renamed = 'Etiket Yeniden Adlandırıldı';
 $s_tag_related = 'İlgili Etiketler';
 $s_tag_related_issues = 'Paylaşılan Etiketler (%1$s)';
-$s_tag_stats_attached = 'Sorunlar eklendi: %1$s';
+$s_tag_stats_attached = 'Sorunlar eklendi';
 $s_tag_create = 'Etiket Oluştur';
-$s_show_all_tags = 'Hepsi';
 $s_time_tracking_billing_link = 'Zaman İzleme';
 $s_time_tracking = 'Zaman izleme';
 $s_time_tracking_time_spent = 'Harcanan süre:';
@@ -1247,6 +1261,7 @@ $s_database_information = 'MantisBT Veritabanı Bilgisi';
 $s_path_information = 'MantisBT Yolu Bilgileri';
 $s_mantisbt_database_statistics = 'MantisBT Veritabanı İstatistikleri';
 $s_php_version = 'PHP Sürümü';
+$s_os_information = 'İşletim Sistemi Bilgisi';
 $s_adodb_version = 'ADOdb Sürüm';
 $s_database_driver = 'Veritabanı Sürücüsü';
 $s_database_version_description = 'Veritabanı Sürümü, Tanımı';
@@ -1280,7 +1295,8 @@ $s_timeline_no_activity = 'Zaman aralığında aktivite yok.';
 $s_timeline_title = 'Zaman çizelgesi';
 $s_timeline_more = 'Daha fazla etkinlik...';
 $s_missing_error_string = 'Eksik Hata Dizesi: %1$s';
-$MANTIS_ERROR[ERROR_GENERIC] = 'Bu işlem sırasında bir hata oluştu. Bu hatayı yerel yöneticinize bildirmek isteyebilirsiniz.';
+$MANTIS_ERROR[ERROR_GENERIC] = 'Bu işlem sırasında bir hata oluştu. Bunu yerel yöneticinize bildirmeniz önerilir.';
+$MANTIS_ERROR[ERROR_GENERIC_DETAILS] = 'Hata ayrıntıları: %s';
 $MANTIS_ERROR[ERROR_SQL] = 'SQL hatası tespit edildi.';
 $MANTIS_ERROR[ERROR_REPORT] = 'Raporunuzda bir hata tespit edildi.';
 $MANTIS_ERROR[ERROR_NO_FILE_SPECIFIED] = 'Dosya adı belirtilmedi.';
@@ -1288,7 +1304,7 @@ $MANTIS_ERROR[ERROR_FILE_DISALLOWED] = 'Bu dosya türüne izin verilmemektedir';
 $MANTIS_ERROR[ERROR_NO_DIRECTORY] = 'Dizin bulunamadı. Lütfen proje ayarlarınızı kontrol ediniz.';
 $MANTIS_ERROR[ERROR_DUPLICATE_PROJECT] = 'Bu isimde bir proje zaten mevcut.';
 $MANTIS_ERROR[ERROR_EMPTY_FIELD] = 'Gerekli olan "%1$s" girdi alanı boş bırakıldı. Lütfen girdilerinizi kontrol ediniz.';
-$MANTIS_ERROR[ERROR_INVALID_FIELD_VALUE] = '\'%1$s\' için geçersiz değer';
+$MANTIS_ERROR[ERROR_INVALID_FIELD_VALUE] = '"%1$s" için geçersiz değer';
 $MANTIS_ERROR[ERROR_PROTECTED_ACCOUNT] = 'Bu hesap korunuyor. Hesap koruması kaldırılana kadar istenen işlemi gerçekleştirmenize izin verilmiyor.';
 $MANTIS_ERROR[ERROR_ACCESS_DENIED] = 'Erişim Engellendi.';
 $MANTIS_ERROR[ERROR_UPLOAD_FAILURE] = 'Dosya yükleme başarısız oldu. Dosya MantisBT tarafından okunamaz. Proje ayarlarını gözden geçirin.';
@@ -1298,7 +1314,7 @@ $MANTIS_ERROR[ERROR_GPC_VAR_NOT_FOUND] = 'Bu sayfa için gerekli bir parametre (
 $MANTIS_ERROR[ERROR_USER_NAME_NOT_UNIQUE] = 'Bu kullanıcı adı zaten kullanılıyor. Lütfen başka bir kullanıcı adı seçiniz.';
 $MANTIS_ERROR[ERROR_USER_EMAIL_NOT_UNIQUE] = 'Bu e-posta zaten kullanılıyor. Lütfen geri dönün ve başka bir tane seçin.';
 $MANTIS_ERROR[ERROR_CONFIG_OPT_NOT_FOUND] = 'Yapılandırma seçeneği "%1$s" bulunamadı.';
-$MANTIS_ERROR[ERROR_CONFIG_OPT_CANT_BE_SET_IN_DB] = 'Yapılandırma seçeneği "%1$s" veritabanında kurulamaz. config_inc.php dosyası içinde ayarlanması gerekmektedir.';
+$MANTIS_ERROR[ERROR_CONFIG_OPT_CANT_BE_SET_IN_DB] = '"%1$s" yapılandırma seçeneği veritabanında ayarlanamaz. config_inc.php dosyasında tanımlanmalıdır.';
 $MANTIS_ERROR[ERROR_CONFIG_OPT_BAD_SYNTAX] = '"%1$s" yapılandırma seçeneği ayarlanamıyor: %2$s';
 $MANTIS_ERROR[ERROR_LANG_STRING_NOT_FOUND] = 'Dize "%1$s" bulunamadı.';
 $MANTIS_ERROR[ERROR_BUGNOTE_NOT_FOUND] = 'Not bulunamadı.';
@@ -1358,7 +1374,7 @@ $MANTIS_ERROR[ERROR_CATEGORY_DUPLICATE] = 'Bu isimde bir proje zaten mevcut.';
 $MANTIS_ERROR[ERROR_NO_COPY_ACTION] = 'Hiçbir kopyalama eylemi belirtilmedi.';
 $MANTIS_ERROR[ERROR_CATEGORY_NOT_FOUND] = 'Kategori bulunamadı.';
 $MANTIS_ERROR[ERROR_CATEGORY_NOT_FOUND_FOR_PROJECT] = '"%2$s" projesi için "%1$s" kategorisi bulunamadı.';
-$MANTIS_ERROR[ERROR_CATEGORY_CANNOT_DELETE_DEFAULT] = 'Bu kategori, "Taşıma Eylemleri için Varsayılan Kategori" olması nedeniyle silinemez.';
+$MANTIS_ERROR[ERROR_CATEGORY_CANNOT_UPDATE_DEFAULT] = 'İşlem tamamlanamadı, çünkü "%1$s" Kategori\'si en az bir projede veya genel olarak Taşımalar İçin Varsayılan olarak tanımlandı.';
 $MANTIS_ERROR[ERROR_CATEGORY_CANNOT_DELETE_HAS_ISSUES] = '"%1$s" kategorisi, bir veya daha fazla sorunla ilişkilendirildiği için silinemiyor.';
 $MANTIS_ERROR[ERROR_VERSION_DUPLICATE] = 'Bu sürümde bir proje ismi zaten mevcut.';
 $MANTIS_ERROR[ERROR_VERSION_NOT_FOUND] = '"%1$s" sürümü bulunamadı.';
@@ -1381,7 +1397,7 @@ $MANTIS_ERROR[ERROR_SIGNUP_NOT_MATCHING_CAPTCHA] = 'Onay kodu eşleşmiyor. Lüt
 $MANTIS_ERROR[ERROR_LOST_PASSWORD_NOT_ENABLED] = '"Parolanızı mı kaybettiniz" özelliği kullanılamıyor.';
 $MANTIS_ERROR[ERROR_LOST_PASSWORD_NO_EMAIL_SPECIFIED] = 'Parolayı sıfırlamak için bir e-posta adresi girmelisiniz.';
 $MANTIS_ERROR[ERROR_LOST_PASSWORD_NOT_MATCHING_DATA] = 'Verilen bilgiler herhangi bir kayıtlı hesap ile eşleşmiyor!';
-$MANTIS_ERROR[ERROR_LOST_PASSWORD_CONFIRM_HASH_INVALID] = 'Onay URL\'si geçersiz ya da zaten daha önce kullanılmış. Lütfen yeniden kaydolun.';
+$MANTIS_ERROR[ERROR_LOST_PASSWORD_CONFIRM_HASH_INVALID] = 'Onay URL\'si geçersiz veya zaten daha önce kullanılmış.';
 $MANTIS_ERROR[ERROR_LOST_PASSWORD_MAX_IN_PROGRESS_ATTEMPTS_REACHED] = 'İşlemdeki istekler maksimum sayıya ulaştı. Lütfen sistem yöneticisi ile irtibat kurun.';
 $MANTIS_ERROR[ERROR_USER_CHANGE_LAST_ADMIN] = 'Son yönetici hesabını silemez ya da yetkilerini düşüremezsiniz. İstediğiniz işlemi gerçekleştirebilmek için, ilk olarak başka bir yönetici hesabı oluşturmanız gerekmektedir.';
 $MANTIS_ERROR[ERROR_PAGE_REDIRECTION] = 'Sayfa yönlendirme hatası, config_inc.php ya da custom_*.php dosyalarının içindeki PHP bloğunun dışında boşluk olmadığından emin olun (&lt;?php ?&gt;)';
@@ -1403,6 +1419,8 @@ $MANTIS_ERROR[ERROR_PLUGIN_UPGRADE_FAILED] = 'Eklenti şemasının yükseltilmes
 $MANTIS_ERROR[ERROR_PLUGIN_UPGRADE_NEEDED] = '"%1$s" eklentisi bu sayfaya erişebilmek için önce yükseltilmeleri gerekiyor.';
 $MANTIS_ERROR[ERROR_PLUGIN_INVALID_PAGE] = '"%1$s" belirtilen eklenti sayfasının formatı geçersiz. "Plugin[/path/to]/page" ile eşleşmelidir.';
 $MANTIS_ERROR[ERROR_PLUGIN_INVALID_FILE] = 'Belirtilen eklenti dosyasının "%1$s" biçimi geçersiz. "Plugin[/path/to]/file[.ext]" ile eşleşmelidir.';
+$MANTIS_ERROR[ERROR_PLUGIN_ENTITY_NOT_FOUND] = 'Eklenti varlığı "%s" bulunamadı.';
+$MANTIS_ERROR[ERROR_PLUGIN_RUNTIME] = '" %1$s " eklentisinin yürütülmesi sırasında aşağıdaki hata oluştu.';
 $MANTIS_ERROR[ERROR_PLUGIN_GENERIC] = '"%2$s" çalıştırılması sonucu bilinmeyen bir %1$s hatası oluştu.';
 $MANTIS_ERROR[ERROR_COLUMNS_DUPLICATE] = '"%1$s" alanı birden fazla "%2$s" sütunu içeriyor.';
 $MANTIS_ERROR[ERROR_COLUMNS_INVALID] = '"%1$s" alanı geçersiz geçersiz "%2$s" alanı içeriyor.';
@@ -1419,11 +1437,12 @@ $MANTIS_ERROR[ERROR_DEPRECATED_SUPERSEDED] = 'Kullanım dışı işlevsellik: "%
 $MANTIS_ERROR[ERROR_DISPLAY_USER_ERROR_INLINE] = 'Uyarı: Sistem MantisBT hatalarını (E_USER_ERROR) satır içi görüntülemek için yapılandırıldı. Program yürütme devam edecek; bu sistem/veri bütünlüğü sorunlarına yol açabilir.';
 $MANTIS_ERROR[ERROR_TYPE_MISMATCH] = 'Veri türü uyumsuzluğu. Daha fazla bilgi için ayrıntılı hata mesajlarını etkinleştirin.';
 $MANTIS_ERROR[ERROR_BUG_CONFLICTING_EDIT] = 'Bu sorun başka bir kullanıcı tarafından güncellendi, lütfen sayıya geri dönün ve değişikliklerinizi tekrar gönderin.';
-$MANTIS_ERROR[ERROR_SPAM_SUSPECTED] = 'Son %d saniye içinde %d olayının izin verilen etkinlik sınırına ulaştınız; spam’i önlemek için işleminiz engellendi, lütfen daha sonra tekrar deneyin.';
-$MANTIS_ERROR[ERROR_FIELD_TOO_LONG] = '"%1$s" alanı daha kısa veya %2$d karakter uzunluğunda olmalı.';
+$MANTIS_ERROR[ERROR_SPAM_SUSPECTED] = 'Son %2$d saniye içinde izin verilen %1$d etkinlik sınıra ulaştınız; tekrarlamayı önlemek için işleminiz engellendi, lütfen daha sonra tekrar deneyin.';
+$MANTIS_ERROR[ERROR_FIELD_TOO_LONG] = '"%1$s" Alanı için maksimum uzunluk %2$d karakterdir.';
 $MANTIS_ERROR[ERROR_API_TOKEN_NAME_NOT_UNIQUE] = 'API simgesi "%s" adı zaten kullanılıyor. Lütfen geri dönün ve başka bir tane seçin.';
 $MANTIS_ERROR[ERROR_LOGFILE_NOT_WRITABLE] = '$g_log_destination "%s" içinde belirtilen dosya yazılabilir değil.';
 $MANTIS_ERROR[ERROR_MONITOR_ACCESS_TOO_LOW] = 'Eklenilen kullanıcı, bu sorunu gözlemek için yeterli erişim haklarına sahip değildir.';
+$MANTIS_ERROR[ERROR_USER_TOKEN_NOT_FOUND] = '" %d " kimliğine sahip Kullanıcı API belirteci bulunamadı.';
 $s_dropzone_default_message = 'Dosyaları sürükleyip bırakarak, seçerek ve yapıştırarak ekleyin.';
 $s_dropzone_fallback_message = 'Tarayıcınız drag\'n\'drop dosya yüklemelerini desteklemiyor.';
 $s_dropzone_file_too_big = 'Dosya çok büyük ({{filesize}} MiB). Maksimum boyut: {{maxFilesize}} MiB.';
@@ -1457,3 +1476,9 @@ $s_move = 'Taşı';
 $s_close = 'Kapat';
 $s_add = 'Ekle';
 $s_login = 'Oturum aç';
+$s_filter_all = 'Hepsi';
+$s_filter_new = 'Yeni';
+$s_filter_unused_tags = 'Kullanılmamış';
+$s_filter_unused = 'Kullanılmamış';
+$s_unknown = 'bilinmiyor';
+$s_optional = 'İsteğe bağlı';

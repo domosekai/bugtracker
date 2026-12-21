@@ -30,6 +30,7 @@
  * @uses config_api.php
  * @uses constant_inc.php
  * @uses custom_field_api.php
+ * @uses datetimepicker_api.php
  * @uses event_api.php
  * @uses form_api.php
  * @uses gpc_api.php
@@ -39,7 +40,12 @@
  * @uses string_api.php
  * @uses utility_api.php
  * @uses version_api.php
+ *
+ * Unhandled exceptions will be caught by the default error handler
+ * @noinspection PhpUnhandledExceptionInspection
  */
+
+use Mantis\Exceptions\ClientException;
 
 require_once( 'core.php' );
 require_api( 'access_api.php' );
@@ -134,7 +140,7 @@ $t_finished = false;
 $t_bugnote = false;
 
 $t_external_action_prefix = 'EXT_';
-if( strpos( $f_action, $t_external_action_prefix ) === 0 ) {
+if( str_starts_with( $f_action, $t_external_action_prefix ) ) {
 	$t_form_page = 'bug_actiongroup_ext_page.php';
 	require_once( $t_form_page );
 	exit;
@@ -151,7 +157,7 @@ foreach( $t_custom_group_actions as $t_custom_group_action ) {
 
 # Check if user selected to update a custom field.
 $t_custom_fields_prefix = 'custom_field_';
-if( strpos( $f_action, $t_custom_fields_prefix ) === 0 ) {
+if( str_starts_with( $f_action, $t_custom_fields_prefix ) ) {
 	$t_custom_field_id = (int)substr( $f_action, mb_strlen( $t_custom_fields_prefix ) );
 	$f_action = 'CUSTOM';
 	$t_event_params['action'] = $f_action;
@@ -183,6 +189,7 @@ switch( $f_action ) {
 		$t_question_title 		= lang_get( 'move_bugs_conf_msg' );
 		$t_button_title 		= lang_get( 'move_group_bugs_button' );
 		$t_form					= 'project_id';
+		$t_bugnote				= true;
 		break;
 	case 'COPY' :
 		$t_question_title 		= lang_get( 'copy_bugs_conf_msg' );
@@ -244,8 +251,13 @@ switch( $f_action ) {
 		$t_question_title		= lang_get( 'due_date_bugs_conf_msg' );
 		$t_button_title			= lang_get( 'due_date_group_bugs_button' );
 		$t_form					= 'due_date';
+		require_api( 'datetimepicker_api.php' );
 		break;
 	case 'CUSTOM' :
+		/** @noinspection PhpUndefinedVariableInspection */
+		if( !custom_field_has_write_access_to_project( $t_custom_field_id, $t_project_id ) ) {
+			throw new ClientException( "Access denied", ERROR_ACCESS_DENIED );
+		}
 		$t_custom_field_def = custom_field_get_definition( $t_custom_field_id );
 		$t_question_title = sprintf( lang_get( 'actiongroup_menu_update_field' ),
 			string_attribute( lang_get_defaulted( $t_custom_field_def['name'] ) )
@@ -255,7 +267,7 @@ switch( $f_action ) {
 		$t_event_params['custom_field_id'] = $t_custom_field_id;
 		break;
 	default:
-		trigger_error( ERROR_GENERIC, ERROR );
+		throw new ClientException( "Unknown Group action", ERROR_GENERIC );
 }
 $t_event_params['has_bugnote'] = $t_bugnote;
 
@@ -320,20 +332,22 @@ if( $t_multiple_projects ) {
 					$t_date_to_display = date( config_get( 'normal_date_format' ), $t_bug->due_date );
 				}
 			}
-
-			echo '<input type="text" id="due_date" name="due_date" class="datetimepicker input-sm" size="16" maxlength="16" ' .
-				'data-picker-locale="' . lang_get_current_datetime_locale() .
-				'" data-picker-format="' . config_get( 'datetime_picker_format' ) . '"' .
-				'" value="' . $t_date_to_display . '" />';
-			print_icon( 'fa-calendar', 'fa-xlg datetimepicker' );
+			datetimepicker_print( $t_date_to_display, 'due_date' );
 		} else {
 			echo '<select name="' . $t_form . '" class="input-sm" required>';
 
 			switch( $f_action ) {
 				case 'COPY':
+					print_project_option_list( null, false, null, false, true );
+					break;
 				case 'MOVE':
-					print_project_option_list( null /* $p_project_id */, false /* $p_include_all_projects */,
-							null /* $p_filter_project_id */, false /* $p_trace */, true /* $p_can_report_only */ );
+					print_project_option_list(
+						null,
+						false,
+						$t_multiple_projects ? null : $t_project_id,
+						false,
+						true
+					);
 					break;
 				case 'ASSIGN':
 					print_assign_to_option_list( 0, $t_project_id );
@@ -348,17 +362,17 @@ if( $t_multiple_projects ) {
 					print_enum_string_option_list( 'status', config_get( 'bug_submit_status' ) );
 					break;
 				case 'UP_CATEGORY':
-					print_category_option_list();
+					print_category_option_list( 0, null, true );
 					break;
 				case 'VIEW_STATUS':
 					print_enum_string_option_list( 'view_state', config_get( 'default_bug_view_status' ) );
 					break;
 				case 'UP_TARGET_VERSION':
-					print_version_option_list( '', $t_projects, VERSION_FUTURE, true );
+					print_version_option_list( '', $t_projects, VERSION_FUTURE );
 					break;
 				case 'UP_PRODUCT_VERSION':
 				case 'UP_FIXED_IN_VERSION':
-					print_version_option_list( '', $t_projects, VERSION_ALL, true );
+					print_version_option_list( '', $t_projects );
 					break;
 			}
 
@@ -378,10 +392,10 @@ if( $t_multiple_projects ) {
 ?>
 				<tr>
 					<th class="category">
-						<?php echo $t_question_title2 ?>
+						<label for="<?php echo $t_form2 ?>"><?php echo $t_question_title2 ?></label>
 					</th>
 					<td>
-						<select name="<?php echo $t_form2 ?>" class="input-sm">
+						<select id="<?php echo $t_form2 ?>" name="<?php echo $t_form2 ?>" class="input-sm">
 							<?php print_version_option_list( '', null, VERSION_ALL );?>
 						</select>
 					</td>
@@ -412,10 +426,13 @@ if( $t_multiple_projects ) {
 ?>
 				<tr>
 					<th class="category">
-						<?php echo lang_get( 'add_bugnote_title' ); ?>
+						<label for="bugnote_text"><?php echo lang_get( 'add_bugnote_title' ); ?></label>
 					</th>
 					<td>
-						<textarea name="bugnote_text" id="bugnote_text" class="<?php echo $t_bugnote_class ?>" cols="80" rows="7"></textarea>
+						<textarea name="bugnote_text" id="bugnote_text" class="<?php echo $t_bugnote_class ?>"
+								  cols="80" rows="7"
+								  maxlength="<?php echo config_get_global( 'max_textarea_length' ) ?>"
+						></textarea>
 					</td>
 				</tr>
 <?php
@@ -429,8 +446,9 @@ if( $t_multiple_projects ) {
 <?php
 			if( access_has_project_level( config_get( 'set_view_status_threshold' ), $t_project_id ) ) {
 ?>
-						<input type="checkbox" class="ace" name="private" <?php check_checked( $t_default_bugnote_view_status, VS_PRIVATE ); ?> />
-						<label class="lbl padding-6"><?php echo lang_get( 'private' ); ?></label>
+						<input type="checkbox" class="ace" id="view_status" name="private"
+								<?php check_checked( $t_default_bugnote_view_status, VS_PRIVATE ); ?> />
+						<label for="view_status" class="lbl padding-6"><?php echo lang_get( 'private' ); ?></label>
 <?php
 			} else {
 				echo get_enum_element( 'view_state', $t_default_bugnote_view_status );

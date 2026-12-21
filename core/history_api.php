@@ -43,6 +43,8 @@
  * @uses utility_api.php
  */
 
+use Mantis\Exceptions\ClientException;
+
 require_api( 'access_api.php' );
 require_api( 'authentication_api.php' );
 require_api( 'bug_api.php' );
@@ -215,8 +217,9 @@ function history_count_user_recent_events( $p_duration_in_seconds, $p_user_id = 
  *
  * Any option can be omitted.
  *
- * @param array $p_query_options	Array of query options
- * @return IteratorAggregate|boolean database result to pass into history_get_event_from_row().
+ * @param array $p_query_options Array of query options
+ *
+ * @return ADORecordSet|false database result to pass into history_get_event_from_row().
  */
 function history_query_result( array $p_query_options ) {
 	# check query order by
@@ -225,6 +228,8 @@ function history_query_result( array $p_query_options ) {
 	} else {
 		$t_history_order = config_get( 'history_order' );
 	}
+	# Sanitize value to prevent SQL injection
+	$t_history_order = $t_history_order === 'DESC' ? 'DESC' : 'ASC';
 
 	$t_query = new DbQuery();
 	$t_where = array();
@@ -283,13 +288,16 @@ function history_query_result( array $p_query_options ) {
 }
 
 /**
- * Creates and executes a query for the history rows related to bugs matched by the provided filter
- * @param  array $p_filter           Filter array
- * @param  integer $p_start_time     The start time to filter by, or null for all.
- * @param  integer $p_end_time       The end time to filter by, or null for all.
- * @param  string  $p_history_order  The sort order.
- * @return IteratorAggregate|boolean database result to pass into history_get_event_from_row().
- * @deprecated		Use history_query_result() instead
+ * Creates and executes a query for the history rows related to bugs matched by the provided filter.
+ *
+ * @param  array  $p_filter         Filter array
+ * @param  int    $p_start_time     The start time to filter by, or null for all.
+ * @param  int    $p_end_time       The end time to filter by, or null for all.
+ * @param  string $p_history_order  The sort order.
+ *
+ * @return ADORecordSet|bool database result to pass into history_get_event_from_row().
+ *
+ * @deprecated Use history_query_result() instead
  */
 function history_get_range_result_filter( $p_filter, $p_start_time = null, $p_end_time = null, $p_history_order = null ) {
 	error_parameters( __FUNCTION__ . '()', 'history_query_result()' );
@@ -313,12 +321,15 @@ function history_get_range_result_filter( $p_filter, $p_start_time = null, $p_en
 
 /**
  * Creates and executes a query for the history rows matching the specified criteria.
- * @param  integer $p_bug_id         The bug id or null for matching any bug.
- * @param  integer $p_start_time     The start time to filter by, or null for all.
- * @param  integer $p_end_time       The end time to filter by, or null for all.
- * @param  string  $p_history_order  The sort order.
- * @return IteratorAggregate|boolean database result to pass into history_get_event_from_row().
- * @deprecated		Use history_query_result() instead
+ *
+ * @param  int    $p_bug_id         The bug id or null for matching any bug.
+ * @param  int    $p_start_time     The start time to filter by, or null for all.
+ * @param  int    $p_end_time       The end time to filter by, or null for all.
+ * @param  string $p_history_order  The sort order.
+ *
+ * @return ADORecordSet|boolean database result to pass into history_get_event_from_row().
+ *
+ * @deprecated Use history_query_result() instead
  */
 function history_get_range_result( $p_bug_id = null, $p_start_time = null, $p_end_time = null, $p_history_order = null ) {
 	error_parameters( __FUNCTION__ . '()', 'history_query_result()' );
@@ -342,14 +353,19 @@ function history_get_range_result( $p_bug_id = null, $p_start_time = null, $p_en
 
 /**
  * Gets the next accessible history event for current user and specified db result.
- * @param  object  $p_result      The database result.
- * @param  integer $p_user_id     The user id or null for logged in user.
- * @param  boolean $p_check_access_to_issue true: check that user has access to bugs,
- *                                          false otherwise.
+ *
+ * @param  ADORecordSet $p_result                The database result.
+ * @param  int          $p_user_id               The user id or null for logged in user.
+ * @param  bool         $p_check_access_to_issue true: check that user has access to bugs,
+ *                                               false otherwise.
+ *
  * @return array|false containing the history event or false if no more matches.
+ * @throws ClientException
  */
 function history_get_event_from_row( $p_result, $p_user_id = null, $p_check_access_to_issue = true ) {
 	static $s_bug_visible = array();
+	static $s_own_notes = array();
+
 	$t_user_id = ( null === $p_user_id ) ? auth_get_current_user_id() : $p_user_id;
 
 	while ( $t_row = db_fetch_array( $p_result ) ) {
@@ -407,14 +423,17 @@ function history_get_event_from_row( $p_result, $p_user_id = null, $p_check_acce
 		}
 
 		# bugnotes
-		if( $t_user_id != $v_user_id ) {
-			# bypass if user originated note
-			if( ( $v_type == BUGNOTE_ADDED ) || ( $v_type == BUGNOTE_UPDATED ) || ( $v_type == BUGNOTE_DELETED ) ) {
+		$t_private_bugnote_threshold = config_get( 'private_bugnote_threshold', null, $t_user_id, $t_project_id );
+		$t_can_view_private_notes = access_has_bug_level( $t_private_bugnote_threshold, $v_bug_id, $t_user_id );
+		$t_is_own_note = in_array( $v_old_value, $s_own_notes ) ||  in_array( $v_new_value, $s_own_notes ) ;
+		# bypass if user created the note or is allowed to view private notes
+		if( $t_user_id != $v_user_id && !$t_can_view_private_notes && !$t_is_own_note ) {
+			if( $v_type == BUGNOTE_ADDED || $v_type == BUGNOTE_UPDATED || $v_type == BUGNOTE_DELETED ) {
 				if( !bugnote_exists( $v_old_value ) ) {
 					continue;
 				}
 
-				if( !access_has_bug_level( config_get( 'private_bugnote_threshold', null, $t_user_id, $t_project_id ), $v_bug_id, $t_user_id ) && ( bugnote_get_field( $v_old_value, 'view_state' ) == VS_PRIVATE ) ) {
+				if( bugnote_get_field( $v_old_value, 'view_state' ) == VS_PRIVATE ) {
 					continue;
 				}
 			}
@@ -424,10 +443,13 @@ function history_get_event_from_row( $p_result, $p_user_id = null, $p_check_acce
 					continue;
 				}
 
-				if( !access_has_bug_level( config_get( 'private_bugnote_threshold', null, $t_user_id, $t_project_id ), $v_bug_id, $t_user_id ) && ( bugnote_get_field( $v_new_value, 'view_state' ) == VS_PRIVATE ) ) {
+				if( bugnote_get_field( $v_new_value, 'view_state' ) == VS_PRIVATE ) {
 					continue;
 				}
 			}
+		} elseif( $v_type == BUGNOTE_ADDED ) {
+			# Keep track of the bugnotes created by the user
+			$s_own_notes[(int)$v_old_value] = (int)$v_old_value;
 		}
 
 		# tags
@@ -450,7 +472,7 @@ function history_get_event_from_row( $p_result, $p_user_id = null, $p_check_acce
 					continue;
 				}
 
-				if( !access_has_bug_level( config_get( 'private_bugnote_threshold', null, $t_user_id, $t_project_id ), $v_bug_id, $t_user_id ) && ( bugnote_get_field( $v_new_value, 'view_state' ) == VS_PRIVATE ) ) {
+				if( !access_has_bug_level( $t_private_bugnote_threshold, $v_bug_id, $t_user_id ) && ( bugnote_get_field( $v_new_value, 'view_state' ) == VS_PRIVATE ) ) {
 					continue;
 				}
 			}

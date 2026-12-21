@@ -1,0 +1,1082 @@
+meta {
+  name: Update an issue
+  type: http
+  seq: 5
+  tags: [
+    Issues
+  ]
+}
+
+patch {
+  url: {{baseUrl}}/api/rest/issues/:id
+  body: json
+  auth: inherit
+}
+
+params:path {
+  @description('The issue ID')
+  id: 123
+}
+
+headers {
+  @description('Username to impersonate for this request. Requires an authorized API token.')
+  ~X-Mantis-Username: 
+  @description('ETag returned by a prior issue read. The operation fails with 412 if it no longer matches.')
+  ~If-Match: 
+}
+
+body:json {
+  {
+    "id": 0,
+    "project": {
+      "name": "MantisBT"
+    },
+    "reporter": {
+      "name": "John Doe",
+      "email": "john@example.com"
+    },
+    "summary": "",
+    "description": "",
+    "steps_to_reproduce": "",
+    "additional_information": "",
+    "category": {
+      "name": "Authn"
+    },
+    "priority": {
+      "name": ""
+    },
+    "handler": {
+      "name": ""
+    },
+    "status": {
+      "name": ""
+    },
+    "severity": {
+      "id": 0,
+      "name": ""
+    },
+    "reproducibility": {
+      "id": 0,
+      "name": ""
+    },
+    "resolution": {
+      "id": 0,
+      "name": ""
+    },
+    "projection": {
+      "id": 0,
+      "name": ""
+    },
+    "eta": {
+      "id": 0,
+      "name": ""
+    },
+    "view_state": {
+      "id": 0,
+      "name": ""
+    },
+    "version": {
+      "id": 0,
+      "name": ""
+    },
+    "fixed_in_version": {
+      "id": 0,
+      "name": ""
+    },
+    "target_version": {
+      "id": 0,
+      "name": ""
+    },
+    "sticky": false,
+    "due_date": "",
+    "date_submitted": "",
+    "date_updated": "",
+    "profile_id": 0,
+    "os": "",
+    "os_build": "",
+    "build": "",
+    "platform": "",
+    "monitors": [
+      {
+        "name": "John Doe",
+        "email": "john@example.com"
+      }
+    ],
+    "custom_fields": [
+      {
+        "field": {
+          "name": ""
+        },
+        "value": ""
+      }
+    ],
+    "notes": [
+      {
+        "id": 0,
+        "reporter": {
+          "name": ""
+        },
+        "text": "",
+        "view_state": {
+          "id": 0,
+          "name": "",
+          "label": ""
+        }
+      }
+    ]
+  }
+}
+
+docs {
+  Applies the supplied fields to an existing issue. For optimistic concurrency, first read
+  the issue and send its `ETag` in `If-Match`. A mismatch returns `412 Precondition Failed`.
+}
+
+example {
+  name: 200 Response
+  description: Success
+  
+  request: {
+    url: {{baseUrl}}/api/rest/issues/:id
+    method: PATCH
+    mode: json
+    params:path: {
+      id: 123
+    }
+  
+    headers: {
+      ~X-Mantis-Username: 
+      ~If-Match: 
+    }
+  
+    body:json: {
+      {
+        "id": 0,
+        "project": {
+          "name": "MantisBT"
+        },
+        "reporter": {
+          "name": "John Doe",
+          "email": "john@example.com"
+        },
+        "summary": "",
+        "description": "",
+        "steps_to_reproduce": "",
+        "additional_information": "",
+        "category": {
+          "name": "Authn"
+        },
+        "priority": {
+          "name": ""
+        },
+        "handler": {
+          "name": ""
+        },
+        "status": {
+          "name": ""
+        },
+        "severity": {
+          "id": 0,
+          "name": ""
+        },
+        "reproducibility": {
+          "id": 0,
+          "name": ""
+        },
+        "resolution": {
+          "id": 0,
+          "name": ""
+        },
+        "projection": {
+          "id": 0,
+          "name": ""
+        },
+        "eta": {
+          "id": 0,
+          "name": ""
+        },
+        "view_state": {
+          "id": 0,
+          "name": ""
+        },
+        "version": {
+          "id": 0,
+          "name": ""
+        },
+        "fixed_in_version": {
+          "id": 0,
+          "name": ""
+        },
+        "target_version": {
+          "id": 0,
+          "name": ""
+        },
+        "sticky": false,
+        "due_date": "",
+        "date_submitted": "",
+        "date_updated": "",
+        "profile_id": 0,
+        "os": "",
+        "os_build": "",
+        "build": "",
+        "platform": "",
+        "monitors": [
+          {
+            "name": "John Doe",
+            "email": "john@example.com"
+          }
+        ],
+        "custom_fields": [
+          {
+            "field": {
+              "name": ""
+            },
+            "value": ""
+          }
+        ],
+        "notes": [
+          {
+            "id": 0,
+            "reporter": {
+              "name": ""
+            },
+            "text": "",
+            "view_state": {
+              "id": 0,
+              "name": "",
+              "label": ""
+            }
+          }
+        ]
+      }
+    }
+  }
+  
+  response: {
+    headers: {
+      Content-Type: application/json
+    }
+  
+    status: {
+      code: 200
+      text: OK
+    }
+  
+    body: {
+      type: json
+      content: '''
+  
+      '''
+    }
+  }
+}
+
+example {
+  name: 400 Response
+  description: Bad Request
+  
+  request: {
+    url: {{baseUrl}}/api/rest/issues/:id
+    method: PATCH
+    mode: json
+    params:path: {
+      id: 123
+    }
+  
+    headers: {
+      ~X-Mantis-Username: 
+      ~If-Match: 
+    }
+  
+    body:json: {
+      {
+        "id": 0,
+        "project": {
+          "name": "MantisBT"
+        },
+        "reporter": {
+          "name": "John Doe",
+          "email": "john@example.com"
+        },
+        "summary": "",
+        "description": "",
+        "steps_to_reproduce": "",
+        "additional_information": "",
+        "category": {
+          "name": "Authn"
+        },
+        "priority": {
+          "name": ""
+        },
+        "handler": {
+          "name": ""
+        },
+        "status": {
+          "name": ""
+        },
+        "severity": {
+          "id": 0,
+          "name": ""
+        },
+        "reproducibility": {
+          "id": 0,
+          "name": ""
+        },
+        "resolution": {
+          "id": 0,
+          "name": ""
+        },
+        "projection": {
+          "id": 0,
+          "name": ""
+        },
+        "eta": {
+          "id": 0,
+          "name": ""
+        },
+        "view_state": {
+          "id": 0,
+          "name": ""
+        },
+        "version": {
+          "id": 0,
+          "name": ""
+        },
+        "fixed_in_version": {
+          "id": 0,
+          "name": ""
+        },
+        "target_version": {
+          "id": 0,
+          "name": ""
+        },
+        "sticky": false,
+        "due_date": "",
+        "date_submitted": "",
+        "date_updated": "",
+        "profile_id": 0,
+        "os": "",
+        "os_build": "",
+        "build": "",
+        "platform": "",
+        "monitors": [
+          {
+            "name": "John Doe",
+            "email": "john@example.com"
+          }
+        ],
+        "custom_fields": [
+          {
+            "field": {
+              "name": ""
+            },
+            "value": ""
+          }
+        ],
+        "notes": [
+          {
+            "id": 0,
+            "reporter": {
+              "name": ""
+            },
+            "text": "",
+            "view_state": {
+              "id": 0,
+              "name": "",
+              "label": ""
+            }
+          }
+        ]
+      }
+    }
+  }
+  
+  response: {
+    status: {
+      code: 400
+      text: Bad Request
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}
+
+example {
+  name: 401 Response
+  description: Authentication is required or the supplied API token is invalid.
+  
+  request: {
+    url: {{baseUrl}}/api/rest/issues/:id
+    method: PATCH
+    mode: json
+    params:path: {
+      id: 123
+    }
+  
+    headers: {
+      ~X-Mantis-Username: 
+      ~If-Match: 
+    }
+  
+    body:json: {
+      {
+        "id": 0,
+        "project": {
+          "name": "MantisBT"
+        },
+        "reporter": {
+          "name": "John Doe",
+          "email": "john@example.com"
+        },
+        "summary": "",
+        "description": "",
+        "steps_to_reproduce": "",
+        "additional_information": "",
+        "category": {
+          "name": "Authn"
+        },
+        "priority": {
+          "name": ""
+        },
+        "handler": {
+          "name": ""
+        },
+        "status": {
+          "name": ""
+        },
+        "severity": {
+          "id": 0,
+          "name": ""
+        },
+        "reproducibility": {
+          "id": 0,
+          "name": ""
+        },
+        "resolution": {
+          "id": 0,
+          "name": ""
+        },
+        "projection": {
+          "id": 0,
+          "name": ""
+        },
+        "eta": {
+          "id": 0,
+          "name": ""
+        },
+        "view_state": {
+          "id": 0,
+          "name": ""
+        },
+        "version": {
+          "id": 0,
+          "name": ""
+        },
+        "fixed_in_version": {
+          "id": 0,
+          "name": ""
+        },
+        "target_version": {
+          "id": 0,
+          "name": ""
+        },
+        "sticky": false,
+        "due_date": "",
+        "date_submitted": "",
+        "date_updated": "",
+        "profile_id": 0,
+        "os": "",
+        "os_build": "",
+        "build": "",
+        "platform": "",
+        "monitors": [
+          {
+            "name": "John Doe",
+            "email": "john@example.com"
+          }
+        ],
+        "custom_fields": [
+          {
+            "field": {
+              "name": ""
+            },
+            "value": ""
+          }
+        ],
+        "notes": [
+          {
+            "id": 0,
+            "reporter": {
+              "name": ""
+            },
+            "text": "",
+            "view_state": {
+              "id": 0,
+              "name": "",
+              "label": ""
+            }
+          }
+        ]
+      }
+    }
+  }
+  
+  response: {
+    status: {
+      code: 401
+      text: Unauthorized
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}
+
+example {
+  name: 403 Response
+  description: The authenticated user is not authorized for this operation, impersonation, or API access level.
+  
+  request: {
+    url: {{baseUrl}}/api/rest/issues/:id
+    method: PATCH
+    mode: json
+    params:path: {
+      id: 123
+    }
+  
+    headers: {
+      ~X-Mantis-Username: 
+      ~If-Match: 
+    }
+  
+    body:json: {
+      {
+        "id": 0,
+        "project": {
+          "name": "MantisBT"
+        },
+        "reporter": {
+          "name": "John Doe",
+          "email": "john@example.com"
+        },
+        "summary": "",
+        "description": "",
+        "steps_to_reproduce": "",
+        "additional_information": "",
+        "category": {
+          "name": "Authn"
+        },
+        "priority": {
+          "name": ""
+        },
+        "handler": {
+          "name": ""
+        },
+        "status": {
+          "name": ""
+        },
+        "severity": {
+          "id": 0,
+          "name": ""
+        },
+        "reproducibility": {
+          "id": 0,
+          "name": ""
+        },
+        "resolution": {
+          "id": 0,
+          "name": ""
+        },
+        "projection": {
+          "id": 0,
+          "name": ""
+        },
+        "eta": {
+          "id": 0,
+          "name": ""
+        },
+        "view_state": {
+          "id": 0,
+          "name": ""
+        },
+        "version": {
+          "id": 0,
+          "name": ""
+        },
+        "fixed_in_version": {
+          "id": 0,
+          "name": ""
+        },
+        "target_version": {
+          "id": 0,
+          "name": ""
+        },
+        "sticky": false,
+        "due_date": "",
+        "date_submitted": "",
+        "date_updated": "",
+        "profile_id": 0,
+        "os": "",
+        "os_build": "",
+        "build": "",
+        "platform": "",
+        "monitors": [
+          {
+            "name": "John Doe",
+            "email": "john@example.com"
+          }
+        ],
+        "custom_fields": [
+          {
+            "field": {
+              "name": ""
+            },
+            "value": ""
+          }
+        ],
+        "notes": [
+          {
+            "id": 0,
+            "reporter": {
+              "name": ""
+            },
+            "text": "",
+            "view_state": {
+              "id": 0,
+              "name": "",
+              "label": ""
+            }
+          }
+        ]
+      }
+    }
+  }
+  
+  response: {
+    status: {
+      code: 403
+      text: Forbidden
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}
+
+example {
+  name: 404 Response
+  description: Entity not found
+  
+  request: {
+    url: {{baseUrl}}/api/rest/issues/:id
+    method: PATCH
+    mode: json
+    params:path: {
+      id: 123
+    }
+  
+    headers: {
+      ~X-Mantis-Username: 
+      ~If-Match: 
+    }
+  
+    body:json: {
+      {
+        "id": 0,
+        "project": {
+          "name": "MantisBT"
+        },
+        "reporter": {
+          "name": "John Doe",
+          "email": "john@example.com"
+        },
+        "summary": "",
+        "description": "",
+        "steps_to_reproduce": "",
+        "additional_information": "",
+        "category": {
+          "name": "Authn"
+        },
+        "priority": {
+          "name": ""
+        },
+        "handler": {
+          "name": ""
+        },
+        "status": {
+          "name": ""
+        },
+        "severity": {
+          "id": 0,
+          "name": ""
+        },
+        "reproducibility": {
+          "id": 0,
+          "name": ""
+        },
+        "resolution": {
+          "id": 0,
+          "name": ""
+        },
+        "projection": {
+          "id": 0,
+          "name": ""
+        },
+        "eta": {
+          "id": 0,
+          "name": ""
+        },
+        "view_state": {
+          "id": 0,
+          "name": ""
+        },
+        "version": {
+          "id": 0,
+          "name": ""
+        },
+        "fixed_in_version": {
+          "id": 0,
+          "name": ""
+        },
+        "target_version": {
+          "id": 0,
+          "name": ""
+        },
+        "sticky": false,
+        "due_date": "",
+        "date_submitted": "",
+        "date_updated": "",
+        "profile_id": 0,
+        "os": "",
+        "os_build": "",
+        "build": "",
+        "platform": "",
+        "monitors": [
+          {
+            "name": "John Doe",
+            "email": "john@example.com"
+          }
+        ],
+        "custom_fields": [
+          {
+            "field": {
+              "name": ""
+            },
+            "value": ""
+          }
+        ],
+        "notes": [
+          {
+            "id": 0,
+            "reporter": {
+              "name": ""
+            },
+            "text": "",
+            "view_state": {
+              "id": 0,
+              "name": "",
+              "label": ""
+            }
+          }
+        ]
+      }
+    }
+  }
+  
+  response: {
+    status: {
+      code: 404
+      text: Not Found
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}
+
+example {
+  name: 412 Response
+  description: The supplied If-Match value does not match the current issue ETag.
+  
+  request: {
+    url: {{baseUrl}}/api/rest/issues/:id
+    method: PATCH
+    mode: json
+    params:path: {
+      id: 123
+    }
+  
+    headers: {
+      ~X-Mantis-Username: 
+      ~If-Match: 
+    }
+  
+    body:json: {
+      {
+        "id": 0,
+        "project": {
+          "name": "MantisBT"
+        },
+        "reporter": {
+          "name": "John Doe",
+          "email": "john@example.com"
+        },
+        "summary": "",
+        "description": "",
+        "steps_to_reproduce": "",
+        "additional_information": "",
+        "category": {
+          "name": "Authn"
+        },
+        "priority": {
+          "name": ""
+        },
+        "handler": {
+          "name": ""
+        },
+        "status": {
+          "name": ""
+        },
+        "severity": {
+          "id": 0,
+          "name": ""
+        },
+        "reproducibility": {
+          "id": 0,
+          "name": ""
+        },
+        "resolution": {
+          "id": 0,
+          "name": ""
+        },
+        "projection": {
+          "id": 0,
+          "name": ""
+        },
+        "eta": {
+          "id": 0,
+          "name": ""
+        },
+        "view_state": {
+          "id": 0,
+          "name": ""
+        },
+        "version": {
+          "id": 0,
+          "name": ""
+        },
+        "fixed_in_version": {
+          "id": 0,
+          "name": ""
+        },
+        "target_version": {
+          "id": 0,
+          "name": ""
+        },
+        "sticky": false,
+        "due_date": "",
+        "date_submitted": "",
+        "date_updated": "",
+        "profile_id": 0,
+        "os": "",
+        "os_build": "",
+        "build": "",
+        "platform": "",
+        "monitors": [
+          {
+            "name": "John Doe",
+            "email": "john@example.com"
+          }
+        ],
+        "custom_fields": [
+          {
+            "field": {
+              "name": ""
+            },
+            "value": ""
+          }
+        ],
+        "notes": [
+          {
+            "id": 0,
+            "reporter": {
+              "name": ""
+            },
+            "text": "",
+            "view_state": {
+              "id": 0,
+              "name": "",
+              "label": ""
+            }
+          }
+        ]
+      }
+    }
+  }
+  
+  response: {
+    status: {
+      code: 412
+      text: Precondition Failed
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}
+
+example {
+  name: 503 Response
+  description: MantisBT is in offline mode and cannot process API requests.
+  
+  request: {
+    url: {{baseUrl}}/api/rest/issues/:id
+    method: PATCH
+    mode: json
+    params:path: {
+      id: 123
+    }
+  
+    headers: {
+      ~X-Mantis-Username: 
+      ~If-Match: 
+    }
+  
+    body:json: {
+      {
+        "id": 0,
+        "project": {
+          "name": "MantisBT"
+        },
+        "reporter": {
+          "name": "John Doe",
+          "email": "john@example.com"
+        },
+        "summary": "",
+        "description": "",
+        "steps_to_reproduce": "",
+        "additional_information": "",
+        "category": {
+          "name": "Authn"
+        },
+        "priority": {
+          "name": ""
+        },
+        "handler": {
+          "name": ""
+        },
+        "status": {
+          "name": ""
+        },
+        "severity": {
+          "id": 0,
+          "name": ""
+        },
+        "reproducibility": {
+          "id": 0,
+          "name": ""
+        },
+        "resolution": {
+          "id": 0,
+          "name": ""
+        },
+        "projection": {
+          "id": 0,
+          "name": ""
+        },
+        "eta": {
+          "id": 0,
+          "name": ""
+        },
+        "view_state": {
+          "id": 0,
+          "name": ""
+        },
+        "version": {
+          "id": 0,
+          "name": ""
+        },
+        "fixed_in_version": {
+          "id": 0,
+          "name": ""
+        },
+        "target_version": {
+          "id": 0,
+          "name": ""
+        },
+        "sticky": false,
+        "due_date": "",
+        "date_submitted": "",
+        "date_updated": "",
+        "profile_id": 0,
+        "os": "",
+        "os_build": "",
+        "build": "",
+        "platform": "",
+        "monitors": [
+          {
+            "name": "John Doe",
+            "email": "john@example.com"
+          }
+        ],
+        "custom_fields": [
+          {
+            "field": {
+              "name": ""
+            },
+            "value": ""
+          }
+        ],
+        "notes": [
+          {
+            "id": 0,
+            "reporter": {
+              "name": ""
+            },
+            "text": "",
+            "view_state": {
+              "id": 0,
+              "name": "",
+              "label": ""
+            }
+          }
+        ]
+      }
+    }
+  }
+  
+  response: {
+    status: {
+      code: 503
+      text: Service Unavailable
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}

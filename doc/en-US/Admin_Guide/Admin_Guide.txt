@@ -404,8 +404,8 @@ use (open source). Please refer to the table in Section 2.2.2.1,
 
             * 
 
-              ctype, filter, hash, json, session - Required to run
-              MantisBT in general. These are bundled with PHP, and
+              ctype, filter, hash, json, session, tokenizer - Required to
+              run MantisBT in general. These are bundled with PHP, and
               enabled by default. Note that hash is a core extension
               since PHP 7.4.0, and json is a core extension since PHP
               8.0.0.
@@ -436,13 +436,18 @@ use (open source). Please refer to the table in Section 2.2.2.1,
 
             * 
 
-              SOAP - required to use the SOAP API (see Section 5.38,
+              openssl - required for SMTP servers using SSL/TLS alongside
+              with PHPMailer's SMTP method. (see Section 5.8, “Email”).
+
+            * 
+
+              SOAP - required to use the SOAP API (see Section 5.39,
               “API”).
 
             * 
 
               zlib - required to enable output compression (see Section
-              5.26, “Speed Optimisation”).
+              5.27, “Speed Optimisation”).
 
 
     Note
@@ -550,9 +555,9 @@ PHP
 
 PHP
 
-7.2.5
+8.1
 
-8.0 or later
+8.4 or later
 
 See above for PHP extensions
 
@@ -560,9 +565,9 @@ Web Server
 
 Apache
 
-2.2.x
+2.4.13
 
-2.4.x
+latest 2.4.x release
 
 lighttpd
 
@@ -1656,7 +1661,7 @@ Note
 The workflow needs to have a path from the statuses greater than or equal
 to the 'resolved' state back to the 'feedback' state (see
 $g_bug_resolved_status_threshold and $g_bug_feedback_status under Section
-5.22, “Status Settings”), otherwise, the re-open operation won't work.
+5.23, “Status Settings”), otherwise, the re-open operation won't work.
 
 
 Note
@@ -2191,12 +2196,6 @@ $g_allow_browser_cache
       information is displayed. Note that this will be bypassed (and
       caching is allowed) for the bug report pages.
 
-$g_allow_file_cache
-
-      This will allow the browser to cache downloaded files. Without this
-      set, there may be issues with IE receiving files, and launching
-      support programs.
-
 
 5.5. Configuration Settings
 ---------------------------
@@ -2331,6 +2330,12 @@ $g_system_font_folder
       TrueType-Font files used for the Relationship Graphs, and the
       Workflow Graphs.
 
+
+      Note
+
+      This setting is obsolete, recent versions of GraphViz use the
+      system's fonts.
+
 $g_lost_password_feature
 
       Setting to disable the 'lost your password' feature.
@@ -2344,6 +2349,16 @@ $g_max_lost_password_in_progress_count
 
 5.8. Email
 ----------
+
+MantisBT sends email notifications to users when certain events occur.
+This section includes configuration relating to when to trigger email
+notifications, how to send them, from what addresses to send them, and
+how to format them.
+
+The default implementation uses PHPMailer to send emails which is
+implemented via core/classes/EmailSenderPhpMailer.class.php. Such
+implementation can be overriden by EmailSender plugins, see
+TestEmailSender for an example.
 
 $g_webmaster_email
 
@@ -2381,76 +2396,82 @@ $g_email_notifications_verbose
 
 $g_default_notify_flags
 
-      Associates a default notification flag with each action, to control
-      who should be notified. The default will be used if the action is
-      not defined in $g_notify_flags or if the flag is not included in
-      the specific action definition.
+      Sets the default email notifications values for different user
+      categories.
 
-      The list of actions include: new, assigned, resolved, bugnote,
-      reopened, closed, deleted, feedback.
+      In combination with $g_notify_flags, this config option controls
+      who should get email notifications on different actions/statuses.
+      See Section 7.4, “Email Notifications” for examples of customizing
+      the notification flags.
 
-      The default is:
-
-      $g_default_notify_flags = array(
-              'reporter'      => ON,
-              'handler'       => ON,
-              'monitor'       => ON,
-              'bugnotes'      => ON,
-              'category'      => ON,
-              'explicit'      => ON,
-              'threshold_min' => NOBODY,
-              'threshold_max' => NOBODY
-      );
-
-      threshold_min and threshold_max are used to send messages to all
-      members of the project whose status is
+      The user categories are:
 
         * 
 
-          greater than or equal to threshold_min, and
+          reporter: the Issue's reporter
 
         * 
 
-          less than or equal to threshold_max.
+          handler: the user assigned to the Issue
 
-      Sending messages to everyone would set threshold_min to ANYBODY and
-      threshold_max to NOBODY. To send to all DEVELOPERS and above, use
-      DEVELOPER and NOBODY respectively.
+        * 
+
+          monitor: users who are monitoring the Issue
+
+        * 
+
+          bugnotes: users who have added a bugnote to the Issue
+
+        * 
+
+          category: category owners
+
+        * 
+
+          explicit: users who are explicitly specified by the code based
+          on the action (e.g. user added to monitor list).
+
+        * 
+
+          threshold_min and threshold_max are used to send messages to
+          all members of the project whose access level is
+
+            * 
+
+              greater than or equal to threshold_min, and
+
+            * 
+
+              less than or equal to threshold_max.
+
+          To send notifications to everyone, set threshold_min to ANYBODY
+          and threshold_max to NOBODY. To send to all DEVELOPERS and
+          above, use DEVELOPER and NOBODY respectively.
 
 $g_notify_flags
 
-      Defines the specific notification flags when they are different
-      from the defaults defined in $g_default_notify_flags.
+      Sets notifications overrides for specific actions/statuses.
 
-      For example, the following code overrides the default by disabling
-      notifications to bugnote authors and users monitoring the bug when
-      submitting a new bug:
-
-      $g_notify_flags['new'] = array(
-              'bugnotes' => OFF,
-              'monitor' => OFF,
-      );
-
-      See Section 7.4, “Email Notifications” for further examples of
-      customizing the notification flags.
+      If a user category is not listed for an action, the default defined
+      by$g_default_notify_flags is used.
 
       Available actions include:
 
         * 
 
-          new: a new bug has been added
+          new: a new Issue has been added
 
         * 
 
-          reopened: the bug has been reopened
+          reopened: an Issue has been reopened
 
         * 
 
-          deleted: a bug has been deleted
+          deleted: an Issue has been deleted
 
         * 
 
-          owner: the bug has been assigned a new owner
+          owner: an Issue has been assigned to a new owner
 
         * 
 
@@ -2458,22 +2479,41 @@ $g_notify_flags
 
         * 
 
-          sponsor: the sponsorship for the bug has changed (added,
+          sponsor: the sponsorship for the Issue has changed (added,
           deleted or updated)
 
         * 
 
-          relation: a relationship for the bug has changed (added,
+          relation: a relationship for the Issue has changed (added,
           deleted or updated)
 
         * 
 
           monitor: a user is added to the monitor list.
 
-      In addition, an action can match the bug status in
-      $g_status_enum_string. Note that spaces in the string are replaced
-      with underscores ('_') when creating the action. Thus, using the
-      defaults, 'feedback' would be a valid action.
+        * 
+
+          status: A status code, as defined in $g_status_enum_string,
+          (see Section 5.25, “Misc”). For example: resolved, closed,
+          feedback. acknowledged, etc.
+
+
+          Note
+
+          Spaces in the status code are replaced with underscores ('_')
+          when creating the action.
+
+      For example, the following code overrides the default by disabling
+      notifications to bugnote authors and users monitoring the bug when
+      acknowledging a new bug:
+
+      $g_notify_flags['acknowledged'] = array(
+              'bugnotes' => OFF,
+              'monitor' => OFF,
+      );
+
+      See Section 7.4, “Email Notifications” for further examples of
+      customizing the notification flags.
 
 $g_email_receive_own
 
@@ -2497,8 +2537,8 @@ $g_validate_email
 
       Regardless of how this option is set, validation is never performed
       when using LDAP email (i.e. when $g_use_ldap_email = ON, see
-      Section 5.21.2, “LDAP authentication method parameters”), as we
-      assume that it is handled by the directory.
+      Section 5.22, “LDAP”), as we assume that it is handled by the
+      directory.
 
 $g_check_mx_record
 
@@ -2517,10 +2557,15 @@ $g_allow_blank_email
 
 $g_email_login_enabled
 
-      Enable support for logging in by email and password, in addition to
-      username and password. This will only work as long as there is a
-      single user with the specified email address and the email address
-      is not blank. The default value is OFF.
+      Allow login with email address.
+
+      When this is ON, users can log in with their registered email
+      address, in addition to their username.
+
+      This will only work as long as there is a single user with the
+      specified email address, and the email address is not blank.
+
+      The default value is OFF.
 
 $g_email_ensure_unique
 
@@ -2572,19 +2617,27 @@ $g_phpMailer_method
 
         * 
 
-          PHPMAILER_METHOD_MAIL for use of mail() function,
+          PHPMAILER_METHOD_MAIL for use of PHP built-in mail() function,
 
         * 
 
-          PHPMAILER_METHOD_SENDMAIL for sendmail (or postfix),
+          PHPMAILER_METHOD_SENDMAIL for "sendmail" (or any
+          sendmail-compatible mail transfer agent, e.g. postfix, DMA,
+          etc.),
 
         * 
 
-          PHPMAILER_METHOD_SMTP for SMTP,
+          PHPMAILER_METHOD_SMTP for SMTP.
 
-      Default is PHPMAILER_METHOD_MAIL.
+      Default is PHPMAILER_METHOD_MAIL because, despite of its issues,
+      PHP's mail() function has the advantage of being cross-platform
+      (e.g. no sendmail on Windows) and as long as PHP is configured
+      properly it will generally work out-of-the-box. On UNIX-like
+      operating systems, it is usually better to use a different option.
 
 $g_smtp_host
+
+      This config option is specific to PhpMailer provider.
 
       This option specifies the SMTP server to submit messages to. The
       SMTP server (MTA) then takes on the responsibility of delivering
@@ -2611,6 +2664,8 @@ $g_smtp_host
 
 $g_smtp_port
 
+      This config option is specific to PhpMailer provider.
+
       The default SMTP port to use. This can be overridden individually
       for specific hosts. (see $g_smtp_host).
 
@@ -2619,6 +2674,8 @@ $g_smtp_port
       The default is 25.
 
 $g_smtp_connection_mode
+
+      This config option is specific to PhpMailer provider.
 
       Allow secure connection to the SMTP server. Valid values are:
 
@@ -2636,6 +2693,8 @@ $g_smtp_connection_mode
 
 $g_smtp_username
 
+      This config option is specific to PhpMailer provider.
+
       SMTP Server Authentication user
 
       Allows the use of SMTP Authentication when using a remote SMTP
@@ -2651,6 +2710,8 @@ $g_smtp_username
 
 $g_smtp_password
 
+      This config option is specific to PhpMailer provider.
+
       This is the password that is used in SMTP Authentication. Not used
       when $g_smtp_username = ''
 
@@ -2663,15 +2724,27 @@ $g_email_retry_in_days
 
 $g_email_send_using_cronjob
 
-      Disables sending of emails as soon as an action is performed.
-      Emails are instead queued and must be sent by running
-      scripts/send_emails.php periodically. This script can only be
-      executed from the CLI, not from the web interface, for security
-      reasons.
+      Use a cron job or task scheduler to send emails.
 
-      Enabling this option can help with performance problems if large
-      numbers of emails are generated or mail delivery is slow by not
-      delaying page execution when sending emails.
+      When OFF (default), emails are sent as soon as an action is
+      performed. The user will have to wait for MantisBT to process the
+      email queue after each page load.
+
+      It is recommended to set this to ON. In that case, an external
+      utility, typically a cron job or a scheduler task, must be set up
+      by the system admin to execute the provided script
+      scripts/send_emails.php at regular intervals (e.g. every few
+      minutes). This script can only be run from the CLI, not from the
+      web interface, for security reasons.
+
+
+      Note
+
+      Processing the email queue can take a significant amount of time on
+      systems generating large numbers of notifications, when the queue
+      contains many undeliverable emails or when mail delivery is slow.
+      Enabling this option can significantly improve MantisBT's
+      performance.
 
 $g_email_separator1
 
@@ -2734,6 +2807,8 @@ eliminated:
 
 
 5.8.1. DKIM signature
+
+These config options are specific to PhpMailer provider.
 
 In order to setup DomainKeys Identified Mail (DKIM) Signatures (as
 defined in RFC 6376), you need to enable the feature (see
@@ -2808,6 +2883,8 @@ $g_email_dkim_identity
 
 
 5.8.2. S/MIME signature
+
+These config options are specific to PhpMailer provider.
 
 This sections describes the necessary settings to enable S/MIME signature
 for outgoing MantisBT e-mails.
@@ -2890,7 +2967,7 @@ $g_show_version
 
       Note
 
-      When the REST API is enabled (see Section 5.38, “API”), accessing
+      When the REST API is enabled (see Section 5.39, “API”), accessing
       an endpoint will always return the version number in the
       X-Mantis-Version header, even if the request fails.
 
@@ -2960,8 +3037,12 @@ used instead.
 
 $g_font_family
 
-      Name of the google font family for the browser to use. For all
-      available fonts, see: fonts.google.com .
+      Name of the google font family to use.
+
+      For a list of all available fonts, see fonts.google.com .
+
+      The chosen font should be listed in $g_font_family_choices_local}
+      to ensure correct display even if $g_cdn_enabled option is OFF.
 
 $g_font_family_choices
 
@@ -2970,8 +3051,8 @@ $g_font_family_choices
 
 $g_font_family_choices_local
 
-      This is a small subset of $g_font_family_choices in which font
-      files are part of MantisBT installation.
+      This is a small subset of $g_font_family_choices, that are bundled
+      with MantisBT, to be used when $g_cdn_enabled is OFF.
 
 $g_window_title
 
@@ -2984,6 +3065,9 @@ $g_search_title
       'opensearch_XXX_short' language string, the resulting text is 16
       characters or less, to be compliant with the limit for the
       ShortName element as defined in the OpenSearch specification .
+
+      To disable the use of OpenSearch tags across the site, simply set
+      the title prefix to empty string.
 
       Defaults to the value of $g_window_title.
 
@@ -3070,7 +3154,7 @@ $g_view_issues_page_columns
       enabled features.
 
       For example, the eta column will only be shown if usage of the ETA
-      field is enabled (see $g_enable_eta in Section 5.35, “Field
+      field is enabled (see $g_enable_eta in Section 5.36, “Field
       Visibility”), and the custom_xyz column will be removed if the xyz
       Custom Field is not available in the current Project.
 
@@ -3330,9 +3414,9 @@ $g_private_news_threshold
 
 $g_default_new_account_access_level
 
-      This is the default access level users are given when their account
-      is created by email. The default access level is REPORTER. Look in
-      constant_inc.php for other values.
+      Default access level assigned to new sign-up users. The default
+      access level is REPORTER. Look in constant_inc.php for other
+      values.
 
 $g_default_project_view_status
 
@@ -3421,32 +3505,37 @@ $g_default_category_for_moves
 
 $g_default_limit_view
 
-      Number of bugs to show in the View Bugs page. The default value is
-      50.
+      Number of Issues to show in the View Issues page. The default value
+      is 50.
 
 $g_default_show_changed
 
-      Highlight bugs that have changed during the last N hours. The
+      Highlight Issues that have changed during the last N hours. The
       default value is 6.
 
 $g_hide_status_default
 
-      Controls which issues will be displayed in the View Issues page.
-      Default value is CLOSED, implying that all issues at "closed" or
+      Controls which Issues will be displayed in the View Issues page.
+      Default value is CLOSED, implying that all Issues at "closed" or
       higher state will not be shown.
 
 $g_min_refresh_delay
 
-      This is the delay between automatic refreshes of the View Issues
-      page in minutes. Make sure refresh delay in user preferences isn't
-      too short. If a users set their preferences to be lower then it is
-      bumped back up to this minimum value. The default value is 10
-      minutes.
+      Minimum delay between automatic refreshes of the View Issues page
+      (in minutes).
 
-These settings are used as the default values for preferences for new
-users. Each user can override these settings through the user preferences
-form. Default language is set to default site language
-($g_default_language).
+      Also ensures the refresh delay in user preferences isn't too short.
+      If they set their preferences to be lower, then it will be bumped
+      back up to this minimum value.
+
+      The default value is 10 minutes.
+
+
+5.16.1. User Preferences Defaults
+
+These settings define default values for new users' preferences. Each
+user can override them through the user preferences form. Default
+language is set to default site language ($g_default_language).
 
 $g_default_refresh_delay
 
@@ -3535,7 +3624,12 @@ $g_default_bug_relationship
 
 $g_show_sticky_issues
 
-      TODO
+      Default value for display of Sticky Issues on View Issues page.
+
+      When ON, Sticky Issues are separated from regular ones, and shown
+      grouped together at the top of the first page in the Issues list.
+      When OFF, they are treated just like normal Issues. This value can
+      be overridden by Filter settings.
 
 $g_default_email_on_new
 
@@ -3702,9 +3796,7 @@ $g_file_upload_method
       to the configured upload path (configured in the project) and
       temporary upload path (used by PHP).
 
-      Values: DISK or DATABASE
-
-      Default: DATABASE
+      Values: DISK or DATABASE (default)
 
 $g_dropzone_enabled
 
@@ -3792,12 +3884,12 @@ $g_file_download_xsendfile_header_name
 
 $g_attachments_file_permissions
 
-      When using DISK for storing uploaded files, this setting control
+      When using DISK for storing uploaded files, this setting controls
       the access permissions they will have on the web server: with the
       default value (0400) files will be read-only, and accessible only
       by the user running the apache process (probably "apache" in Linux
       and "Administrator" in Windows). For more details on unix style
-      permissions: http://www.perlfect.com/articles/chmod.shtml
+      permissions: chmod on Wikipedia
 
 $g_absolute_path_default_upload_folder
 
@@ -3842,6 +3934,12 @@ $g_allow_delete_own_attachments
       Allow users to delete attachments uploaded by themselves even if
       their access level is below delete_attachments_threshold.
 
+$g_attachments_to_new_tab
+
+      Controls the target for attachment links. When ON, attachments will
+      be opened in a new tab when clicking on the link; when OFF
+      (default), they will open in the same tab.
+
 
 5.20. HTML
 ----------
@@ -3855,7 +3953,7 @@ $g_html_make_links
 
       The options below can be combined using bitwise operators, though
       not all possible combinations make sense. The default is
-      LINKS_SAME_WINDOW | LINKS_NOOPENER.
+      LINKS_SAME_WINDOW | LINKS_NOOPENER | LINKS_NOFOLLOW_EXTERNAL .
 
         * 
 
@@ -3881,48 +3979,60 @@ $g_html_make_links
           LINKS_NOREFERRER - Links have the noreferrer type, i.e. they
           omit the Referer header. Implies LINKS_NOOPENER.
 
+        * 
+
+          LINKS_NOFOLLOW_EXTERNAL - Links to external sites (i.e. having
+          a different root domain) have the nofollow, instructing search
+          engines not to follow these links.
+
 $g_html_valid_tags
 
-      This is the list of HTML tags that are allowed.Do NOT include href
-      or img tags here.Do NOT include tags that have parameters (eg. )The
-      HTML code is allowed to enter the database as is. The
-      $g_allow_href_tags does not have to be enabled to make URL links.
-      The package will automatically hyperlink properly formatted URLs
-      eg. https://blah.blah/ or mailto://me@more.com/
+      This is the list of HTML tags that are allowed for multi-line
+      fields (e.g. description).
 
-$g_bottom_include_page
 
-      Specifies a file to be included at the bottom of each page. It can
-      be used e.g. for company branding, to include Google Analytics
-      script, etc.
+      Warning
+
+      For security reasons, do NOT include href or img or any tags that
+      have parameters, as the HTML code is stored in the database as-is.
+
+$g_html_valid_tags_single_line
+
+      This is the list of HTML tags that are allowed for single line
+      fields (e.g. issue summary).
+
+
+      Warning
+
+      For security reasons, do NOT include href or img or any tags that
+      have parameters, as the HTML code is stored in the database as-is.
 
 $g_top_include_page
 
-      Specifies a file to be included at the top of each page. It can be
-      used e.g. for company branding.
+      Absolute path to the top include file. It can be used e.g. for
+      company branding.
 
-      If a file is supplied, the logo specified by $g_logo_image (see
-      Section 5.11, “Display”) will not be shown, and the include file
-      will have to handle display of the logo. To do so you can use the
-      html_print_logo() API function, which will display the logo with an
-      URL link if one has been specified in $g_logo_url
+      For example you can use the html_print_logo() API function, which
+      will display the logo specified by $g_logo_image (see Section 5.11,
+      “Display”) with an URL link if one has been specified in
+      $g_logo_url.
 
-      Example top include PHP file with logo and centered page title:
+      Example top include PHP file with a centered page logo:
 
-      <div id="banner" style="display: flex; align-items: center;">
-              <div style="width: 10%;">
-                      <?php html_print_logo(); ?>
-              </div>
-      
-              <div class="center">
-                      <span class="pagetitle">
-                              <?php global $g_window_title; echo $g_window_title; ?>
-                      </span>
-              </div>
-      
-              <div style="width: 10%;">
-              </div>
+      <div class="bg-primary text-center bigger-150 padding-8">
+              <?php html_print_logo() ?>
       </div>
+
+      The element will have a fixed position, so it is desirable to use a
+      solid background for it.
+
+$g_bottom_include_page
+
+      Absolute path to the bottom include file. It can be used e.g. for
+      company branding, to include Google Analytics script, etc.
+
+      The element will also have a fixed position, so it is desirable to
+      use a solid background for it as well.
 
 $g_css_include_file
 
@@ -3973,16 +4083,18 @@ $g_main_menu_custom_options
       is not set. Icon is an optional field, and 'fa-plug' will be used
       if it is not set.
 
-$g_html_valid_tags_single_line
-
-      These are the valid html tags for single line fields (e.g. issue
-      summary). do NOT include a or img tags here. do NOT include tags
-      that require attributes.
-
 $g_max_dropdown_length
 
       Maximum length of the description in a dropdown menu (for search)
       set to 0 to disable truncations
+
+$g_max_textarea_length
+
+      Maximum size for long text fields. Applies to: bug description,
+      steps to reproduce, additional information, bugnotes.
+
+      Reduces the risk of Denial-of-Service (DoS) attacks (see Issue
+      35893).
 
 $g_wrap_in_preformatted_text
 
@@ -4052,10 +4164,8 @@ $g_reauthentication_expiry
       minutes.
 
 
-5.21.2. LDAP authentication method parameters
-
-The parameters below are only used if $g_login_method (see Section
-5.21.1, “Global authentication parameters” above) is set to LDAP.
+5.22. LDAP
+----------
 
 $g_ldap_server
 
@@ -4116,11 +4226,6 @@ $g_ldap_tls_protocol_min
       For example, LDAP_OPT_X_TLS_PROTOCOL_TLS1_2.
 
       Defaults to OFF (protocol version not set).
-
-
-      Note
-
-      Requires PHP 7.1 or later.
 
 
       Warning
@@ -4225,7 +4330,8 @@ $g_use_ldap_email
 $g_ldap_simulation_file_path
 
       This configuration option allows replacing the ldap server with a
-      comma-delimited text file for development or testing purposes.
+      comma-delimited text file, useful for development or testing
+      purposes.
 
       The LDAP simulation file format is as follows:
 
@@ -4268,7 +4374,7 @@ $g_ldap_simulation_file_path
       default).
 
 
-5.22. Status Settings
+5.23. Status Settings
 ---------------------
 
 $g_bug_submit_status
@@ -4446,7 +4552,7 @@ $g_bug_closed_status_threshold
 See also: Section 7.5, “Customizing Status Values”
 
 
-5.23. Filters
+5.24. Filters
 -------------
 
 $g_filter_by_custom_fields
@@ -4513,7 +4619,7 @@ $g_use_dynamic_filters
       bandwidth reduction.
 
 
-5.24. Misc
+5.25. Misc
 ----------
 
 $g_user_login_valid_regex
@@ -5054,7 +5160,7 @@ $g_plugins_force_installed
       consisting of the plugin basename and priority.
 
 
-5.25. Cookies
+5.26. Cookies
 -------------
 
 $g_cookie_path
@@ -5174,7 +5280,7 @@ $g_bug_list_cookie
       TODO
 
 
-5.26. Speed Optimisation
+5.27. Speed Optimisation
 ------------------------
 
 $g_compress_html
@@ -5204,7 +5310,7 @@ $g_use_persistent_connections
       defaulted to OFF.
 
 
-5.27. Reminders
+5.28. Reminders
 ---------------
 
 Sending reminders is a feature where a user can notify / remind other
@@ -5228,6 +5334,14 @@ $g_reminder_recipients_monitor_bug
       Specifies if users who receive reminders about a bug, should be
       automatically added to the monitor list of that bug. Default is ON.
 
+
+      Note
+
+      Users will not be added to the monitoring list if they are the
+      Issue's handler or reporter, since they automatically get notified,
+      if required. If recipients of the reminders are below the monitor
+      threshold, they will not be added either.
+
 $g_mentions_enabled
 
       Enables or disables the @ mentions feature. Default is ON. When a
@@ -5243,7 +5357,7 @@ $g_mentions_tag
       The tag to use for prefixing mentions. Default is '@'.
 
 
-5.28. Bug History
+5.29. Bug History
 -----------------
 
 Bug history is a feature where MantisBT tracks all modifications that are
@@ -5287,7 +5401,7 @@ $g_bug_revision_drop_threshold
       MANAGER.
 
 
-5.29. Sponsorship
+5.30. Sponsorship
 -----------------
 
 $g_enable_sponsorship
@@ -5335,7 +5449,7 @@ $g_assign_sponsored_bugs_threshold
       'handle_sponsored_bugs_threshold'. The default is MANAGER.
 
 
-5.30. Custom Fields
+5.31. Custom Fields
 -------------------
 
 $g_manage_custom_fields_threshold
@@ -5355,7 +5469,7 @@ $g_custom_field_edit_after_create
       The default is ON (edit the custom field after creating).
 
 
-5.31. My View Settings
+5.32. My View Settings
 ----------------------
 
 $g_my_view_boxes
@@ -5394,18 +5508,20 @@ $g_logout_redirect_page
       Specify where the user should be sent after logging out.
 
 
-5.32. Relationship Graphs
+5.33. Relationship Graphs
 -------------------------
 
 MantisBT can display a graphical representation of the relationships
 between issues. Two types of interactive visualizations are available,
 dependencies and a full relationships graph.
 
+It is also possible to visualize the Workflow transitions.
+
 
 Important
 
-This feature relies on the external dot and neato tools from the GraphViz
-library, which must be installed separately.
+This feature relies on the external GraphViz library, which must be
+installed separately.
 
 Most Linux distributions have a GraphViz package available for easy
 download and install.
@@ -5422,11 +5538,38 @@ post-installation steps may be required for proper operations:
     Initialize the graph engine by running dot -c from an Administrator
     command prompt.
 
+The following Graphviz tools are used:
+
+  * 
+
+    Relationship graphs: dot, neato
+
+  * 
+
+    Workflow transitions graph (see Section 4.3.1, “Workflow Transitions”):
+    dot
+
+The webserver must have execute permission to these programs in order to
+generate the graphs.
+
 $g_relationship_graph_enable
 
       This enables the relationship graphs feature where issues are
       represented by nodes and relationships as links between such nodes.
       Possible values are ON or OFF. Default is OFF.
+
+$g_graph_format
+
+      Graphviz output format. Can be svg, png (default) or any other
+      supported format.
+
+
+      Note
+
+      svg produces higher quality images compared to png, but it requires
+      Graphviz >= 2.42.4 due to a bug in earlier versions. The fix will
+      be included in Ubuntu 26.04 LTS; the default can be reconsidered
+      when it is released.
 
 $g_relationship_graph_fontname
 
@@ -5458,19 +5601,25 @@ $g_relationship_graph_view_on_click
       open the bug view page for that issue, otherwise, will navigate to
       the relationship graph for that issue.
 
-$g_dot_tool
+$g_graphviz_path
 
-      The full path for the dot tool. The webserver must have execute
-      permission to this program in order to generate relationship
-      graphs. This configuration option is not relevant for Windows. The
-      default value is '/usr/bin/dot'.
+      Complete path to the Graphviz tools (for details, see the note at
+      the beginning of Section 5.33, “Relationship Graphs”).
 
-$g_neato_tool
+      Requires trailing '/'. The default value is /usr/bin/.
 
-      The full path for the neato tool. The webserver must have execute
-      permission to this program in order to generate relationship
-      graphs. This configuration option is not relevant for Windows. The
-      default value is '/usr/bin/neato'.
+
+      Warning
+
+        * 
+
+          The webserver must have execute permission to these programs in
+          order to generate the graphs.
+
+        * 
+
+          On Windows, the IIS user may require permissions to cmd.exe to
+          be able to use PHP's proc_open()
 
 $g_backward_year_count
 
@@ -5495,7 +5644,7 @@ $g_custom_group_actions
       for details.
 
 
-5.33. Wiki Integration
+5.34. Wiki Integration
 ----------------------
 
 $g_wiki_enable
@@ -5548,7 +5697,7 @@ $g_wiki_engine_url
       wiki URL will be 'http://example.com/dokuwiki/').
 
 
-5.34. Sub-Projects
+5.35. Sub-Projects
 ------------------
 
 $g_subprojects_enabled
@@ -5571,7 +5720,7 @@ $g_subprojects_inherit_categories
       have categories from X, A and B. The default value is ON.
 
 
-5.35. Field Visibility
+5.36. Field Visibility
 ----------------------
 
 $g_enable_eta
@@ -5604,7 +5753,7 @@ $g_bug_report_page_fields
 
       Note that monitors is not an actual field; adding it to the list
       will let authorized reporters (see monitor_add_others_bug_threshold
-      in Section 5.24, “Misc”) select users to add to the issue's
+      in Section 5.25, “Misc”) select users to add to the issue's
       monitoring list. Monitors will only be notified of the submission
       if both their e-mail preferencess and the notify_flags
       configuration (see Section 5.8, “Email”) allows it, i.e.
@@ -5653,7 +5802,7 @@ $g_bug_update_page_fields
       => Configuration administrator page.
 
 
-5.36. System Logging and Debugging
+5.37. System Logging and Debugging
 ----------------------------------
 
 This section describes settings which can be used to troubleshoot
@@ -5674,9 +5823,16 @@ $g_show_memory_usage
 
 $g_debug_email
 
-      Used for debugging e-mail notifications. When it is '', the emails
-      are sent normally. If set to an e-mail address, all messages are
-      sent to it, with the original recipients (To, Cc, Bcc) included in
+      Email address to use for debugging purposes.
+
+      This option is used for debugging problems with the email features
+      in mantis, and can be set to a valid email address.
+
+      This is blank by default, meaning that email notifications are sent
+      to their intended recipients (normal system behavior).
+
+      If set, emails will only be sent to the specified address instead,
+      and the original recipients (To, Cc and Bcc) will be included in
       the message body.
 
       Default is ''.
@@ -5742,9 +5898,11 @@ $g_display_errors
 
 $g_show_detailed_errors
 
-      Shows a list of variables and their values whenever an error is
-      triggered. Only applies to error types configured to
-      DISPLAY_ERROR_HALT in $g_display_errors.
+      Shows a list of variables and their values, as well as an execution
+      stack trace whenever a fatal error is triggered.
+
+      Only applies to error types configured to DISPLAY_ERROR_HALT in
+      $g_display_errors.
 
       Default is OFF.
 
@@ -5752,22 +5910,27 @@ $g_show_detailed_errors
       Warning
 
       Setting this to ON is a potential security hazard, as it can expose
-      sensitive information. Only enable this setting for debugging
-      purposes when you really need it.
+      sensitive system information. Only enable it when needed for
+      debugging purposes.
 
 $g_stop_on_errors
 
-      Debug messages. If this option is turned OFF, page redirects will
-      function if a non-fatal error occurs. For debugging purposes, you
-      can set this to ON so that any non-fatal error will prevent page
-      redirection, allowing you to see the errors.
+      Prevent page redirections when non-fatal errors occur.
+
+      If this option is turned OFF (default) page redirects will function
+      normally, preventing display of non-fatal error messages.
+
+      It should only be set to ON during development or for debugging
+      purposes. This will prevent page redirections, allowing you to see
+      the errors.
 
       Default is OFF.
 
 
       Note
 
-      This should only be turned on when debugging.
+      Non-fatal errors are those configured as DISPLAY_ERROR_INLINE in
+      $g_display_errors.
 
 $g_log_level
 
@@ -5878,7 +6041,9 @@ $g_log_destination
 $g_show_log_threshold
 
       Indicates the access level required for a user to see the log
-      output (if $g_log_destination is 'page').
+      output.
+
+      This is only used when $g_log_destination is 'page'.
 
       Default is ADMINISTRATOR.
 
@@ -5889,7 +6054,7 @@ $g_show_log_threshold
       rather than the one from the currently active project.
 
 
-5.37. Time Tracking
+5.38. Time Tracking
 -------------------
 
 $g_time_tracking_enabled
@@ -5936,7 +6101,7 @@ $g_time_tracking_reporting_threshold
       MANAGER.
 
 
-5.38. API
+5.39. API
 ---------
 
 MantisBT exposes a webservice API which allows remote clients to interact
@@ -5948,8 +6113,11 @@ The SOAP API is enabled by default and available at
 describes the web service is available at
 /api/soap/mantisconnect.php?wsdl below the MantisBT root.
 
-The REST API is enabled by default. A Swagger sandbox and documentation
-for REST API is available at /api/rest/swagger/ below the MantisBT root.
+The REST API is enabled by default. Its OpenAPI definition is distributed
+with MantisBT at api/rest/mantisbt_openapi.yaml. Developers can generate
+static REST API documentation and a Postman collection from that
+definition with npm run api:generate; see the Developer's Guide for the
+workflow.
 
 The following options are used to control the behaviour of the MantisBT
 SOAP API:
@@ -5979,8 +6147,14 @@ $g_webservice_admin_access_level_threshold
 $g_webservice_specify_reporter_on_add_access_level_threshold
 
       Minimum project access level required for caller to be able to
-      specify reporter when adding issues or issue notes. Defaults to
-      DEVELOPER.
+      specify a reporter when adding issues or issue notes.
+
+      Otherwise, the reporter will be the current user. Users who do not
+      have this access level can always update the issue in a second step
+      to specify a different reporter, but in this case user who the
+      originally reported the issue will be recorded in the history.
+
+      Defaults to DEVELOPER.
 
 $g_webservice_priority_enum_default_when_not_found
 
@@ -6036,7 +6210,7 @@ $g_webservice_version_when_not_found
       moment this value does not depend on the project).
 
 
-5.38.1. Disabling the webservice API
+5.39.1. Disabling the webservice API
 
 If you wish to temporarily disable the webservice API it is sufficient to
 set the specific access thresholds to NOBODY:
@@ -6049,13 +6223,15 @@ While the SOAP API will still be accessible, it will not allow users to
 retrieve or modify data.
 
 
-5.39. Anti-Spam Configuration
+5.40. Anti-Spam Configuration
 -----------------------------
 
 $g_antispam_max_event_count
 
       Max number of events to allow for users with default access level
-      (see $g_default_new_account_access_level) when signup is enabled.
+      (see $g_default_new_account_access_level in Section 5.16, “Default
+      Preferences”) when signup is enabled.
+
       Use 0 for no limit. Default is 10.
 
 $g_antispam_time_window_in_seconds
@@ -6064,7 +6240,7 @@ $g_antispam_time_window_in_seconds
       (1 hour).
 
 
-5.40. Due Date
+5.41. Due Date
 --------------
 
 $g_due_date_update_threshold
@@ -6108,7 +6284,7 @@ $g_due_date_warning_levels
       will not be highlighted in the UI.
 
 
-5.41. User Management
+5.42. User Management
 ---------------------
 
 $g_impersonate_user_threshold
@@ -6122,7 +6298,7 @@ $g_manage_user_threshold
       ADMINISTRATOR.
 
 
-5.42. View Page Settings
+5.43. View Page Settings
 ------------------------
 
 $g_issue_activity_note_attachments_seconds_threshold
@@ -6132,14 +6308,14 @@ $g_issue_activity_note_attachments_seconds_threshold
       disabling this feature.
 
 
-5.43. Issues visibility
+5.44. Issues visibility
 -----------------------
 
 By default, all issues are visible to any user within a project. To limit
 the visibility of issues there are several mechanisms.
 
 
-5.43.1. Public/Private view status
+5.44.1. Public/Private view status
 
 A view status flag can be set, for an issue, to be either public or
 private. Private issues are accesible by the user who created it, and by
@@ -6164,7 +6340,7 @@ $g_change_view_status_threshold
       updating an issue.
 
 
-5.43.2. Limited view configuration
+5.44.2. Limited view configuration
 
 The $g_limit_view_unless_threshold option allows the administrator to
 configure access limitations for users, letting them view only those
@@ -6196,7 +6372,7 @@ Note that this visibility does not override other restrictions as private
 issues or pivate projects user assignments.
 
 
-5.43.3. "Limit reporters" configuration (deprecated)
+5.44.3. "Limit reporters" configuration (deprecated)
 
 When the option $g_limit_reporters is enabled, users that are reporters
 in a project, or lower access level, are only allowed to see the issues
@@ -6234,19 +6410,27 @@ Chapter 6. Page descriptions
 Just enter your username and password and hit the login button. There is
 also a Save Login checkbox to have the package remember that you are
 logged in between browser sessions. You will have to have cookies enabled
-to login.If the account doesn't exist, the account is disabled, or the
-password is incorrect then you will remain at the login page. An error
-message will be displayed.The administrator may allow users to sign up
-for their own accounts. If so, a link to Signup for your own account will
-be available.The administrator may also have anonymous login allowed.
-Anonymous users will be logged in under a common account.You will be
-allowed to select a project to work in after logging in. You can make a
-project your default selection from the Select Project screen or from
-your Account Options.SignupHere you can signup for a new account. You
-must supply a valid email address and select a unique username. Your
-randomly generated password will be emailed to your email account. If
-MantisBT is setup so that the email password is not to be emailed, newly
-generated accounts will have an empty password.
+to login.
+
+If the account doesn't exist, the account is disabled, or the password is
+incorrect then you will remain at the login page. An error message will
+be displayed.
+
+The administrator may allow users to sign up for their own accounts. If
+so, a link to Signup for your own account will be available.
+
+The administrator may also have anonymous login allowed. Anonymous users
+will be logged in under a common account.
+
+You will be allowed to select a project to work in after logging in. You
+can make a project your default selection from the Select Project screen
+or from your Account Options.
+
+SignupHere you can signup for a new account. You must supply a valid
+email address and select a unique username. Your randomly generated
+password will be emailed to your email account. If MantisBT is setup so
+that the email password is not to be emailed, newly generated accounts
+will have an empty password.
 
 
 6.2. Main page
@@ -6257,131 +6441,207 @@ news updates for the bugtracker. This is a simple news module (based off
 of work by Scott Roberts) and is to keep users abreast of changes in the
 bugtracker or project. Some news postings are specific to projects and
 others are global across the entire bugtracker. This is set at the time
-of posting in the Edit News section.The number of news posts is
-controlled by a global variable. When the number of posts is more than
-the limit, a link to show "older news" is displayed at the bottom.
-Similarly a "newer news" is displayed when you have clicked on "older
-news".There is an Archives option at the bottom of the page to view all
-listings.ArchivesA title/date/poster listing of ALL past news articles
-will be listed here. Clicking on the link will bring up the specified
-article. This listing will also only display items that are either global
-or specific to the selected project.
+of posting in the Edit News section.
+
+The number of news posts is controlled by a global variable. When the
+number of posts is more than the limit, a link to show "older news" is
+displayed at the bottom. Similarly a "newer news" is displayed when you
+have clicked on "older news".There is an Archives option at the bottom of
+the page to view all listings.
+
+ArchivesA title/date/poster listing of ALL past news articles will be
+listed here. Clicking on the link will bring up the specified article.
+This listing will also only display items that are either global or
+specific to the selected project.
 
 
 6.3. View Issues page
 ---------------------
 
 Here we can view the issue listings. The page has a set of viewing
-filters at the top and the issues are listed below.FiltersThe filters
-control the behavior of the issues list. The filters are saved between
-browsing sessions but do not currently save sort order or direction.If
-the number of issues exceeds the "Show" count in the filter a set of
+filters at the top and the issues are listed below.
+
+The filters control the behavior of the issues list. The filters are
+saved between browsing sessions but do not currently save sort order or
+direction.
+
+If the number of issues exceeds the "Show" count in the filter a set of
 navigation to go to "First", "Last", "Previous", "Next" and specific page
-numbers are added.The Search field will look for simple keyword matches
-in the summary, description, steps to reproduce, additional information,
-issue id, or issue text id fields. It does not search through issue
-notes. Issue List - The issues are listed in a table and the attributes
-are listed in the following order: priority, id, number of issue notes,
-category, severity, status, last updated, and summary. Each (except for
-number of issue notes) can be clicked on to sort by that column. Clicking
-again will reverse the direction of the sort. The default is to sort by
-last modification time, where the last modified issue appears at the top.
-The issue id is a link that leads to a more detailed report about the
-issue. You can also add issue notes here. The number in the issue note
-count column will be bold if an issue note has been added in the
-specified time frame. The addition of an issue note will make the issue
-note link of the issue appear in the unvisited state. The text in the
-"Severity" column will be bold if the severity is major, crash, or block
-and the issue not resolved. The text in the "Updated" column will be bold
-if the issue has changed in the last "Changed(hrs)" field which is
-specified in the viewing filters. Each table row is color coded according
-to the issue status. The colors can be customised through MantisBT
-configuration pages (see Chapter 5, Configuration for details).
-Severities block - prevents further work/progress from being made crash -
-crashes the application or blocking, major - major issue, minor - minor
-issue, tweak - needs tweaking, text - error in the text, trivial - being
-nit picky, feature - requesting new feature - Status new - new issue,
-feedback - issue requires more information from reporter, acknowledged -
-issue has been looked at but not confirmed or assigned, confirmed -
-confirmed and reproducible (typically set by an Updater or other
-Developer), assigned - assigned to a Developer, resolved - issue should
-be fixed, waiting on confirmation of fix, closed - issue is closed,
-Moving the mouse over the status text will show the resolution as a
-title. This is rendered by some browsers as a bubble and in others as a
-status line text.
+numbers are added.
+
+The Search field will look for simple keyword matches in the summary,
+description, steps to reproduce, additional information, issue id, or
+issue text id fields. It does not search through issue notes. Issue List
+- The issues are listed in a table and the attributes are listed in the
+following order: priority, id, number of issue notes, category, severity,
+status, last updated, and summary. Each (except for number of issue
+notes) can be clicked on to sort by that column. Clicking again will
+reverse the direction of the sort. The default is to sort by last
+modification time, where the last modified issue appears at the top. The
+issue id is a link that leads to a more detailed report about the issue.
+You can also add issue notes here. The number in the issue note count
+column will be bold if an issue note has been added in the specified time
+frame. The addition of an issue note will make the issue note link of the
+issue appear in the unvisited state. The text in the "Severity" column
+will be bold if the severity is major, crash, or block and the issue not
+resolved. The text in the "Updated" column will be bold if the issue has
+changed in the last "Changed(hrs)" field which is specified in the
+viewing filters. Each table row is color coded according to the issue
+status. The colors can be customised through MantisBT configuration pages
+(see Chapter 5, Configuration for details). Severities block - prevents
+further work/progress from being made crash - crashes the application or
+blocking, major - major issue, minor - minor issue, tweak - needs
+tweaking, text - error in the text, trivial - being nit picky, feature -
+requesting new feature - Status new - new issue, feedback - issue
+requires more information from reporter, acknowledged - issue has been
+looked at but not confirmed or assigned, confirmed - confirmed and
+reproducible (typically set by an Updater or other Developer), assigned -
+assigned to a Developer, resolved - issue should be fixed, waiting on
+confirmation of fix, closed - issue is closed, Moving the mouse over the
+status text will show the resolution as a title. This is rendered by some
+browsers as a bubble and in others as a status line text.
 
 
-6.4. Issue View page
---------------------
+6.4. View Issue Details page
+----------------------------
 
-Here is the simple listing of the issue report. Most of the fields are
-self-explanatory. "Assigned To" will contain the developer assigned to
-handle the issue. Priority is fully functional but currently does nothing
-of importance. Duplicate ID is used when an issue is a duplicate of
-another. It links to the duplicate issue which allows users to read up on
-the original issue report. Below the issue report is a set of buttons
-that a user can select to work on the issue.
+This page displays complete information about an Issue.
 
-  * 
+Most of the fields are self-explanatory. Assigned To indicates the
+developer handling the Issue. Priority is fully functional but currently
+does nothing of importance.
 
-    Update Issue - brings up a page to edit all aspects of the issue
+In the main section's footer, just below the fields list, is a set of
+action buttons that a user can leverage to work on the Issue.
 
   * 
 
-    Assign to - in conjunction with the dropdown list next top the
-    button, this is a shortcut to change the assignment of an issue
+    Edit - brings up a page to edit all aspects of the Issue.
 
   * 
 
-    Change Status to - in conjunction with the dropdown list next top the
-    button, this is a shortcut to change the status of an issue. Another
-    page (Change Status) will be presented to allow the user to add notes
-    or change relevant information
+    Assign to - in conjunction with the dropdown list next to the button,
+    provides a shortcut to change an Issue's assignment.
 
   * 
 
-    Monitor / Unmonitor Issue - allows the user to monitor any additions
-    to the issue by email
+    Change Status to - in conjunction with the dropdown list next to the
+    button, allows changing the status of an Issue. This will redirect
+    another page allowing the user to add notes or change relevant
+    information (see Section 6.5, “Issue Change Status page”).
 
   * 
 
-    Create Clone - create a copy of the current issue. This presents the
-    user with a new issue reporting form with all of the information in
-    the current issue filled in. Upon submission, a new issue, related to
-    the current issue, will be created.
+    Monitor / End Monitoring - allows users to subscribe to an Issue;
+    they will receive email notifications whenever it is updated.
+
+    Users who reported or are assigned to the issue typically do not need
+    to monitor it to receive the notifications, because they get them by
+    default unless the administrator changed the configuration.
+
+    When a Reminder is sent to a user, they are added to the monitoring
+    list by default. See Section 5.28, “Reminders”.
 
   * 
 
-    Reopen Issue - Allows the user to re-open a resolved issue
+    Stick / Unstick - Changes the Issue's sticky status. Sticky Issues
+    are listed at the top of the first page in the Issues list (see
+    Section 6.3, “View Issues page”), unless this has been disabled by
+    filter settings.
+
+    The sticky status can also be changed using the Set/Unset Sticky
+    group action.
 
   * 
 
-    Move Issue - allows the user to move the issue to another project
+    Clone - create a copy of the current Issue. This presents the user
+    with a new Issue reporting form, prefilled with all the information
+    from current Issue. Upon submission, a new Issue will be created,
+    with an optional relationship to the current one.
 
   * 
 
-    Delete Issue - Allows the user to delete the issue permanently. It is
-    recommended against deleting issues unless the entry is frivolous.
-    Instead issues should be set to resolved and an appropriate
-    resolution category chosen.
+    Reopen Issue - Allows a user having the appropriate access level to
+    re-open a resolved or closed Issue. This will redirect another page
+    allowing the user to add notes to explain the re-opening reason (see
+    Section 6.5, “Issue Change Status page”). The issue will
+    automatically be put into Feedback status.
 
-A panel is provided to view and update the sponsorship of an
-issue.Another panel is provided to view, delete and add relationships for
-an issue. Issues can have a parent/child relationship, where the user is
-warned about resolving a parent issue before all of the children are
-resolved. A peer relationship is also possible.Below this, there may be a
-form for uploading file attachments. The Administrator needs to configure
-the bugtracker to handle file uploads. If uploading to disk is selected,
-each project needs to set its own upload path. Issue notes are shown at
-the bottom of the issue report. A panel to add issue notes is also shown.
+  * 
+
+    Close - Changes the Issue's status to Closed.
+
+    Depending on configuration, authorized users may be able to close
+    issues without having to resolve them first, or may only be allowed
+    to close resolved issues. This will redirect another page allowing
+    the user to add notes or change relevant information (see Section
+    6.5, “Issue Change Status page”).
+
+  * 
+
+    Move Issue - Lets the user move the Issue to another project.
+
+  * 
+
+    Delete Issue - Allows authorized users (see $g_delete_bug_threshold
+    in Section 5.25, “Misc”) to permanently delete the Issue. A dialog
+    will prompt the user confirm the operation.
+
+
+    Note
+
+    It is generally not recommended to delete issues, unless it is
+    frivolous, test or completely off-topic. Instead, resolve the Issue
+    with an appropriate Resolution code (see $g_resolution_enum_string
+    in).
+
+If the Sponsorship feature is enabled, a section is will allow viewing
+and updating it. See Section 5.30, “Sponsorship”
+
+Another section is provided to view, add and delete relationships. The
+following types are available:
+
+  * 
+
+    related to - horizontal relationship. This is a regular link between
+    two Issues, without any particular meaning.
+
+  * 
+
+    parent / child - hierarchical relationship. The user is warned about
+    resolving a parent Issue before all of its children are resolved.
+
+  * 
+
+    duplicate of / has duplicate - hierarchical relationship. An Issue
+    marked as duplicate of another one is generally resolved with
+    duplicate resolution.
+
+Below this, there will be a form allowing to add notes and/or file
+attachments. Issue notes are shown in a separate section further down the
+page.
+
+If enabled, a Time Tracking section will report the time spent on the
+Issue.
+
+Finally, the History section will show a chronological audit trail of all
+activity on the Issue.
+
+
+Note
+
+Which Fields, buttons and Sections are displayed depends on system
+configuration and the user's access level. Additional sections may be
+inserted by Plugins.
 
 
 6.5. Issue Change Status page
 -----------------------------
 
 This page is used to change the status of an issue. A user can add an
-issue note to describe the reason for change.In addition, the following
-fields may be displayed for update:
+issue note to describe the reason for change.
+
+In addition, the following fields may be displayed for update:
 
   * 
 
@@ -6410,9 +6670,12 @@ fields may be displayed for update:
 The layout of this page resembles the Simple Issue View page, but here
 you can update various issue fields. The Reporter, Category, Severity,
 and Reproducibility fields are editable but shouldn't be unless there is
-a gross mis-categorization.Also modifiable are the Assigned To, Priority,
-Projection, ETA, Resolution, and Duplicate ID fields.As per version
-0.18.0, the user can also add an issue note as part of an issue update.
+a gross mis-categorization.
+
+Also modifiable are the Assigned To, Priority, Projection, ETA,
+Resolution, and Duplicate ID fields.
+
+The user can also add an issue note as part of an issue update.
 
 
 6.7. My Account Page
@@ -6497,23 +6760,28 @@ visible to those who have an appropriate access level.
 
 6.8.1. Users
 
-This page allow an administrator to manage the users in the system.It
-essentially supplies a list of users defined in the system. The user
+This page allow an administrator to manage the users in the system.
+
+It essentially supplies a list of users defined in the system. The user
 names are linked to a page where you can change the user's name, access
 level, and projects to which they are assigned. You can also reset their
-passwords through this page.At the top, there is also a list of new users
-(who have created an account in the last week), and accounts where the
-user has yet to log in.New users are created using the "Create User" link
-above the list of existing users. Note that the username must be unique
-in the system. Further, note that the user's real name (as displayed on
-the screen) cannot match another user's user name.
+passwords through this page.
+
+At the top, there is also a list of new users (who have created an
+account in the last week), and accounts where the user has yet to log in.
+
+New users are created using the "Create User" link above the list of
+existing users. Note that the username must be unique in the system.
+Further, note that the user's real name (as displayed on the screen)
+cannot match another user's user name.
 
 
 6.8.2. Manage Projects Page
 
-This page allows the user to manage the projects listed in the
-system.Each project is listed along with a link to manage that specific
-project. The specific project pages allow the user to change:
+This page allows the user to manage the projects listed in the system.
+
+Each project is listed along with a link to manage that specific project.
+The specific project pages allow the user to change:
 
   * 
 
@@ -6625,12 +6893,14 @@ consisting of Platform, OS and Version.
 
 This set of pages control the configuration of the MantisBT system. Note
 that the configuration items displayed may be on a project by project
-basis.These pages serve two purposes. First, they will display the
-settings for the particular aspects of the system. If authorized, they
-will allow a user to change the parameters. They also have settings for
-what access level is required to change these settings ON A PROJECT
-basis. In general, this should be left alone, but administrators may want
-to delegate some of these settings to managers.
+basis.
+
+These pages serve two purposes. First, they will display the settings for
+the particular aspects of the system. If authorized, they will allow a
+user to change the parameters. They also have settings for what access
+level is required to change these settings ON A PROJECT basis. In
+general, this should be left alone, but administrators may want to
+delegate some of these settings to managers.
 
 6.8.5.1. Workflow Thresholds
 
@@ -6638,8 +6908,9 @@ This page covers the adjustment of the settings for many of the workflow
 related parameters. For most of these, the fields are self explanatory
 and relate to a similarly named setting in the configuration file. At the
 right of each row is a selector that allows the administrator to lower
-the access level required to change the particular parameter.The values
-changeable on this page are:
+the access level required to change the particular parameter.
+
+The values changeable on this page are:
 
 Issues.
 
@@ -6916,7 +7187,9 @@ This page covers the status workflow. For most of these, the fields are
 self explanatory and relate to a similarly named setting in the
 configuration file. At the right of each row is a selector that allows
 the administrator to lower the access level required to change the
-particular parameter.The values changeable on this page are:
+particular parameter.
+
+The values changeable on this page are:
 
 Table 6.1. Issues
 
@@ -6947,12 +7220,13 @@ status issue is set to when reopened
 
 The matrix that follows has checkmarks where the transitions are allowed
 from the status on the left edge to the status listed across the top.
-This corresponds to the $g_enum_workflow array.At the bottom, there is a
-list of access levels that are required to change the status to the value
-listed across the top. This can be used, for instance, to restrict those
-who can close an issue to a specific level, say a manager. This
-corresponds to the $g_set_status_threshold array and the
-$g_report_bug_threshold setting.
+This corresponds to the $g_enum_workflow array.
+
+At the bottom, there is a list of access levels that are required to
+change the status to the value listed across the top. This can be used,
+for instance, to restrict those who can close an issue to a specific
+level, say a manager. This corresponds to the $g_set_status_threshold
+array and the $g_report_bug_threshold setting.
 
 6.8.5.3. Email Notifications
 
@@ -7006,83 +7280,23 @@ access levels defined. Note that because a minimum and maximum threshold
 are used, a discontinuous selection is not allowed.
 
 
-6.9. Monitor Issue
-------------------
-
-The monitor issues feature allows users to subscribe to certain issues
-and hence get copied on all notification emails that are sent for these
-issues.Depending on the configuration, sending a reminder to a user about
-an issue can add this issue to the user's list of monitored issues. Users
-who reported the issue or are assigned the issue typically don't need to
-monitor the issue to get the notifications. This is because by default
-they get notified on changes related to the issue anyway. However,
-administrators can change the configuration to disable notifications to
-reporters or handlers in specific scenarios.
-
-
-6.10. Reopen Issue
-------------------
-
-Re-open issue button is visible in the issue view pages if the user has
-the appropriate access level and the issue is resolved/closed. Re-opening
-a issue will allow users to enter issue notes for the re-opening reason.
-The issue will automatically be put into the Feedback status.
-
-
-6.11. Delete Issue
-------------------
-
-The delete issues button appears on the issue view pages for the users
-who have the appropriate access level. This allows you to delete an
-existing issue. This should only be used on frivolous or test issues. A
-confirmation screen will prompt you if you really want to delete the
-issue. Updaters, Developers, Managers, and Administrators can remove
-issues (you can also configure this).
-
-
-6.12. Close Issue
------------------
-
-This is a button that appears on the issue view pages for users that are
-authorized to close issues. Depending on the configuration, users may be
-able to close issues without having to resolve them first, or may be able
-to only close resolved issues. After the button is clicked, the user is
-redirected to a page where an issue note maybe added.
-
-
-6.13. Assign to Me
-------------------
-
-This button appears in the issue view pages in case of users with access
-level that is equal to handle_bug_threshold or higher. When this button
-is clicked the issue is assigned to the user.
-
-
-6.14. Resolve Issue
--------------------
-
-This option on the View Issues page allows you to resolve the issue. It
-will lead you to a page where you can set the resolution state and a
-duplicate id (if applicable). After choosing that the user can choose to
-enter an issue note detailing the reason for the closure. The issue is
-then set to the Resolved state. The reporter should check off on the
-issue by using the Close Issue button.
-
-
-6.15. News Syndication
-----------------------
+6.9. News Syndication
+---------------------
 
 MantisBT supports news syndication using RSS v2.0 protocol. MantisBT also
 supports authenticated news feeds for private projects or installations
-where anonymous access is not enabled. Authenticated feeds takes a user
-name and a key token that are used to authenticate the user and generate
-the feed results in the context of the user's access rights (i.e. the
-same as what the user would see if they were to logged into MantisBT).To
-get access to the News RSS as anonymous user, visit the following page:
-http://www.example.com/mantisbt/news_rss.php While a user is logged in,
-the RSS links provided in the UI will always provide links to the
-authenticated feeds, if no user is logged in (i.e. anonymous), then
-anonymous links will be provided.
+where anonymous access is not enabled. Authenticated feeds takes a
+username and a key token that are used to authenticate the user and
+generate the feed results in the context of the user's access rights
+(i.e. the same as what the user would see if they were to logged into
+MantisBT).
+
+To get access to the News RSS as anonymous user, visit the following page
+https://example.com/mantisbt/news_rss.php
+
+While a user is logged in, the RSS links provided in the UI will always
+provide links to the authenticated feeds, if no user is logged in (i.e.
+anonymous), then anonymous links will be provided.
 
 
 
@@ -7146,10 +7360,10 @@ functions in it is not recommended, as it could lead to unexpected
 behavior and even errors depending on context.
 
 If you must use API calls, then anything that expects an active database
-connection needs to be protected, e.g.
+connection or a logged-in user needs to be protected, e.g.
 
 <?php
-if( db_is_connected() ) {
+if( auth_is_user_authenticated() ) {
         if( helper_get_current_project() == 1 ) {
                 $s_summary = 'Title';
         }
@@ -8185,13 +8399,17 @@ resolved.
 function custom_function_override_issue_update_validate( $p_issue_id, $p_bug_data, $p_bugnote_text ) {
         if( $p_bug_data->status == RESOLVED ) {
                 if( $p_bug_data->resolution == OPEN ) {
-                        error_parameters( 'the resolution cannot be open to resolve the issue' );
-                        trigger_error( ERROR_VALIDATE_FAILURE, ERROR );
+                        throw new ClientException( "Validation error",
+                                ERROR_VALIDATE_FAILURE,
+                                [ 'The resolution cannot be "open" to resolve the issue' ]
+                        );
                 }
                 $t_version_count = count( version_get_all_rows( $p_bug_data->project_id ) );
                 if( ( $t_version_count > 0 ) && ( $p_bug_data->fixed_in_version == '' ) ) {
-                        error_parameters( 'fixed in version must be set to resolve the issue' );
-                        trigger_error( ERROR_VALIDATE_FAILURE, ERROR );
+                        throw new ClientException( "Validation error",
+                                ERROR_VALIDATE_FAILURE,
+                                [ 'Fixed in version must be set to resolve the issue' ]
+                        );
                 }
         }
 }
@@ -8261,8 +8479,7 @@ Value for $g_login_method: LDAP
 
 Authentication is made against an LDAP or Active Directory server.
 
-The LDAP parameters should be setup as explained in Section 5.21.2, “LDAP
-authentication method parameters”.
+The LDAP parameters should be setup as explained in Section 5.22, “LDAP”.
 
 An MD5 hash of the user's password will be stored in the database upon
 successful login, allowing fall-back to Standard Authentication when the
@@ -8834,6 +9051,30 @@ Appendix A. Revision History
 ============================
 
 Revision History
+
+Revision 2.29-0
+
+Sun Nov 22 2026
+
+Damien Regad
+
+Release 2.29.0
+
+Revision 2.28-0
+
+Tue Dec 30 2025
+
+Damien Regad
+
+Release 2.28.0
+
+Revision 2.27-0
+
+Sun Sep 29 2024
+
+Damien Regad
+
+Release 2.27.0
 
 Revision 2.26-0
 

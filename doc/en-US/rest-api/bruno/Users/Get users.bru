@@ -1,0 +1,224 @@
+meta {
+  name: Get users
+  type: http
+  seq: 2
+  tags: [
+    Users
+  ]
+}
+
+get {
+  url: {{baseUrl}}/api/rest/users
+  body: none
+  auth: inherit
+}
+
+params:query {
+  @description('Comma-separated list of user fields to return.')
+  select: id,name,real_name,email,access_level
+}
+
+headers {
+  @description('Username to impersonate for this request. Requires an authorized API token.')
+  ~X-Mantis-Username: 
+}
+
+docs {
+  Returns users visible to the effective user.
+}
+
+example {
+  name: 200 Response
+  description: Success
+  
+  request: {
+    url: {{baseUrl}}/api/rest/users
+    method: GET
+    mode: none
+    params:query: {
+      select: id,name,real_name,email,access_level
+    }
+  
+    headers: {
+      ~X-Mantis-Username: 
+    }
+  }
+  
+  response: {
+    headers: {
+      Content-Type: application/json
+    }
+  
+    status: {
+      code: 200
+      text: OK
+    }
+  
+    body: {
+      type: json
+      content: '''
+  
+      '''
+    }
+  }
+}
+
+example {
+  name: 400 Response
+  description: Bad Request
+  
+  request: {
+    url: {{baseUrl}}/api/rest/users
+    method: GET
+    mode: none
+    params:query: {
+      select: id,name,real_name,email,access_level
+    }
+  
+    headers: {
+      ~X-Mantis-Username: 
+    }
+  }
+  
+  response: {
+    status: {
+      code: 400
+      text: Bad Request
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}
+
+example {
+  name: 401 Response
+  description: Authentication is required or the supplied API token is invalid.
+  
+  request: {
+    url: {{baseUrl}}/api/rest/users
+    method: GET
+    mode: none
+    params:query: {
+      select: id,name,real_name,email,access_level
+    }
+  
+    headers: {
+      ~X-Mantis-Username: 
+    }
+  }
+  
+  response: {
+    status: {
+      code: 401
+      text: Unauthorized
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}
+
+example {
+  name: 403 Response
+  description: The authenticated user is not authorized for this operation, impersonation, or API access level.
+  
+  request: {
+    url: {{baseUrl}}/api/rest/users
+    method: GET
+    mode: none
+    params:query: {
+      select: id,name,real_name,email,access_level
+    }
+  
+    headers: {
+      ~X-Mantis-Username: 
+    }
+  }
+  
+  response: {
+    status: {
+      code: 403
+      text: Forbidden
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}
+
+example {
+  name: 404 Response
+  description: Entity not found
+  
+  request: {
+    url: {{baseUrl}}/api/rest/users
+    method: GET
+    mode: none
+    params:query: {
+      select: id,name,real_name,email,access_level
+    }
+  
+    headers: {
+      ~X-Mantis-Username: 
+    }
+  }
+  
+  response: {
+    status: {
+      code: 404
+      text: Not Found
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}
+
+example {
+  name: 503 Response
+  description: MantisBT is in offline mode and cannot process API requests.
+  
+  request: {
+    url: {{baseUrl}}/api/rest/users
+    method: GET
+    mode: none
+    params:query: {
+      select: id,name,real_name,email,access_level
+    }
+  
+    headers: {
+      ~X-Mantis-Username: 
+    }
+  }
+  
+  response: {
+    status: {
+      code: 503
+      text: Service Unavailable
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}

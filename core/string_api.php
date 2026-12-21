@@ -177,6 +177,16 @@ function string_display_line_links( $p_string ) {
 }
 
 /**
+ * Prepare a single-line string for display in HTML, like the string_display_line_links()
+ * function does, but exclude any anchor tags to ensure that it can safely be used as a link.
+ * @param string $p_string String to be processed.
+ * @return string
+ */
+function string_display_line_without_links( $p_string ) {
+	return preg_replace( '/<a\s[^>]*>|<\/a>/is', '', string_display_line_links( $p_string ) );
+}
+
+/**
  * Prepare a string for display in rss
  * @param string $p_string String to be processed.
  * @return string
@@ -234,7 +244,16 @@ function string_attribute( $p_string ) {
  * @return string
  */
 function string_url( $p_string ) {
-	return rawurlencode( $p_string );
+	return rawurlencode( (string)$p_string );
+}
+
+/**
+ * Build a URL-encoded query string from an array of key value pairs.
+ * @param  array $p_params Query string parameters.
+ * @return string
+ */
+function string_build_query( array $p_params ): string {
+	return http_build_query( $p_params, '', '&', PHP_QUERY_RFC3986 );
 }
 
 /**
@@ -256,7 +275,7 @@ function string_sanitize_url( $p_url, $p_return_absolute = false ) {
 	if( preg_match( '@^(?P<path>' . preg_quote( $t_path, '@' ) . ')' . $t_pattern . '$@', $t_url, $t_matches ) ) {
 		$t_type = 1;
 	} else if( !empty( $t_short_path )
-			&& preg_match( '@^(?P<path>' . preg_quote( $t_short_path, '@' ) . ')' . $t_pattern . '$@', $t_url, $t_matches )
+			&& preg_match( '@^/*(?P<path>' . preg_quote( $t_short_path, '@' ) . ')' . $t_pattern . '$@', $t_url, $t_matches )
 	) {
 		$t_type = 2;
 	} else if( preg_match( '@^(?P<path>)' . $t_pattern . '$@', $t_url, $t_matches ) ) {
@@ -265,7 +284,7 @@ function string_sanitize_url( $p_url, $p_return_absolute = false ) {
 
 	# Check for URL's pointing to other domains
 	if( 0 == $t_type || empty( $t_matches['script'] ) ||
-		3 == $t_type && preg_match( '@(?:[^:]*)?:/*@', $t_url ) > 0 ) {
+		2 <= $t_type && preg_match( '@(?:[^:]*)?:/*@', $t_url ) > 0 ) {
 
 		return ( $p_return_absolute ? $t_path . '/' : '' ) . 'index.php';
 	}
@@ -286,10 +305,10 @@ function string_sanitize_url( $p_url, $p_return_absolute = false ) {
 		foreach( $t_pairs as $t_key => $t_value ) {
 			if( is_array( $t_value ) ) {
 				foreach( $t_value as $t_value_each ) {
-					$t_clean_pairs[] .= rawurlencode( $t_key ) . '[]=' . rawurlencode( $t_value_each );
+					$t_clean_pairs[] = string_url( $t_key ) . '[]=' . string_url( $t_value_each );
 				}
 			} else {
-				$t_clean_pairs[] = rawurlencode( $t_key ) . '=' . rawurlencode( $t_value );
+				$t_clean_pairs[] = string_url( $t_key ) . '=' . string_url( $t_value );
 			}
 		}
 
@@ -301,14 +320,17 @@ function string_sanitize_url( $p_url, $p_return_absolute = false ) {
 	# encode link anchor
 	$t_anchor = '';
 	if( isset( $t_matches['anchor'] ) ) {
-		$t_anchor = '#' . rawurlencode( $t_matches['anchor'] );
+		$t_anchor = '#' . string_url( $t_matches['anchor'] );
 	}
 
 	# Return an appropriate re-combined URL string
+	$t_result = ( str_starts_with( $p_url, '/' ) ? '/' : '' ) . $t_script . $t_query . $t_anchor;
 	if( $p_return_absolute ) {
-		return $t_path . '/' . $t_script . $t_query . $t_anchor;
+		return $t_path . '/' . ltrim( $t_result, '/' );
+	} elseif( !empty( $t_script_path ) ) {
+		return $t_script_path . '/' . ltrim( $t_result, '/' );
 	} else {
-		return ( !empty( $t_script_path ) ? $t_script_path . '/' : '' ) . $t_script . $t_query . $t_anchor;
+		return $t_result;
 	}
 }
 
@@ -353,8 +375,8 @@ function string_process_bug_link( $p_string, $p_include_anchor = true, $p_detail
 							return $p_array[1] .
 								string_get_bug_view_link(
 									$c_bug_id,
-									(boolean)$p_detail_info,
-									(boolean)$p_fqdn
+									(bool)$p_detail_info,
+									(bool)$p_fqdn
 								);
 						}
 					}
@@ -440,8 +462,8 @@ function string_process_bugnote_link( $p_string, $p_include_anchor = true, $p_de
 										string_get_bugnote_view_link(
 											$t_bug_id,
 											$c_bugnote_id,
-											(boolean)$p_detail_info,
-											(boolean)$p_fqdn
+											(bool)$p_detail_info,
+											(bool)$p_fqdn
 										);
 								}
 							}
@@ -515,15 +537,16 @@ function string_insert_hrefs( $p_string ) {
 		$s_email_regex = substr_replace( email_regex_simple(), '(?:mailto:)?', 1, 0 );
 	}
 
-	# Set the link's target and type according to configuration
-	$t_link_attributes = helper_get_link_attributes( false );
-
 	# Find any URL in a string and replace it with a clickable link
 	$p_string = preg_replace_callback(
 		$s_url_regex,
-		function ( $p_match ) use ( $t_link_attributes ) {
-			$t_url_href = 'href="' . rtrim( $p_match[1], '.' ) . '"';
-			return "<a {$t_url_href}{$t_link_attributes}>{$p_match[1]}</a>";
+		function ( $p_match ) {
+			$t_url = $p_match[1];
+			$t_is_external_link = helper_is_link_external( $t_url );
+			# Set the link's target and type according to configuration
+			$t_link_attributes = helper_get_link_attributes( false, $t_is_external_link );
+			$t_url_href = 'href="' . rtrim( $t_url, '.' ) . '"';
+			return "<a {$t_url_href}{$t_link_attributes}>{$t_url}</a>";
 		},
 		$p_string
 	);
@@ -622,10 +645,13 @@ function string_restore_valid_html_tags( $p_string, $p_multiline = true ) {
 }
 
 /**
- * return the name of a bug page
- * $p_action should be something like 'view', 'update', or 'report'
- * @param string  $p_action  A valid action being performed - currently one of view, update or report.
+ * Return the name of a bug page.
+ *
+ * @param string $p_action A valid action being performed - currently one of
+ *                         'view', 'update' or 'report'.
+ *
  * @return string
+ * @throws Exception
  */
 function string_get_bug_page( $p_action ) {
 	switch( $p_action ) {
@@ -637,7 +663,7 @@ function string_get_bug_page( $p_action ) {
 			return 'bug_report_page.php';
 	}
 
-	trigger_error( ERROR_GENERIC, ERROR );
+	throw new Exception( __FUNCTION__ . ": Invalid action '$p_action'" );
 }
 
 /**
@@ -707,7 +733,7 @@ function string_get_bugnote_view_link( $p_bug_id, $p_bugnote_id, $p_detail_info 
 
 		$t_link .= '>' . bug_format_id( $t_bug_id ) . ':' . bugnote_format_id( $p_bugnote_id ) . '</a>';
 	} else {
-		$t_link = bugnote_format_id( $t_bug_id ) . ':' . bugnote_format_id( $p_bugnote_id );
+		$t_link = bug_format_id( $t_bug_id ) . ':' . bugnote_format_id( $p_bugnote_id );
 	}
 
 	return $t_link;
@@ -800,13 +826,19 @@ function string_get_bug_report_url() {
 }
 
 /**
- * return the complete URL link to the verify page including the confirmation hash
- * @param integer $p_user_id      A valid user identifier.
- * @param string  $p_confirm_hash The confirmation hash value to include in the link.
+ * Return the complete URL link to the verify page including the confirmation hash.
+ *
+ * @param int    $p_user_id      A valid user identifier.
+ * @param string $p_confirm_hash The confirmation hash value to include in the link.
+ * @param string $p_page         Verify Page (defaults to verify.php)
+ *
  * @return string
  */
-function string_get_confirm_hash_url( $p_user_id, $p_confirm_hash ) {
-	return config_get_global( 'path' ) . 'verify.php?id=' . string_url( $p_user_id ) . '&confirm_hash=' . string_url( $p_confirm_hash );
+function string_get_confirm_hash_url( $p_user_id, $p_confirm_hash, $p_page = 'verify.php' ) {
+	return helper_url_combine( config_get_global( 'path' ) . $p_page, [
+		'id' => $p_user_id,
+		'confirm_hash' => $p_confirm_hash
+	] );
 }
 
 /**
@@ -955,14 +987,17 @@ function string_truncate( $p_string, $p_length, $p_marker = '') {
 /**
  * Replacement for str_pad. $padStr may contain multi-byte characters.
  *
- * @author Oliver Saunders <oliver (a) osinternetservices.com>
  * @param string $input
- * @param int $length
+ * @param int    $length
  * @param string $padStr
- * @param int $type ( same constants as str_pad )
+ * @param int    $type ( same constants as str_pad )
+ *
  * @return string
- * @see http://www.php.net/str_pad
- * @see utf8_substr
+ * @throws Exception
+ *
+ * @see    http://www.php.net/str_pad
+ * @see    utf8_substr
+ * @author Oliver Saunders <oliver (a) osinternetservices.com>
  */
 function utf8_str_pad( $input, $length, $padStr = ' ', $type = STR_PAD_RIGHT ) {
 
@@ -997,7 +1032,7 @@ function utf8_str_pad( $input, $length, $padStr = ' ', $type = STR_PAD_RIGHT ) {
         return $paddingLeft . $input . $paddingRight;
     }
 
-    trigger_error('utf8_str_pad: Unknown padding type (' . $type . ')',E_USER_ERROR);
+	throw new Exception( __FUNCTION__ . ": Unknown padding type ($type)" );
 }
 
 /**

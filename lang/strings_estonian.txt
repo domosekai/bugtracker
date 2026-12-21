@@ -2,7 +2,7 @@
 /** MantisBT - a php based bugtracking system
  *
  * Copyright (C) 2000 - 2002  Kenzaburo Ito - kenito@300baud.org
- * Copyright (C) 2002 - 2016  MantisBT Team - mantisbt-dev@lists.sourceforge.net
+ * Copyright (C) 2002 - 2026  MantisBT Team - mantisbt-dev@lists.sourceforge.net
  *
  * MantisBT is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -104,7 +104,8 @@ $s_bug_relationships = 'Seosed';
 $s_empty_password_sure_msg = 'Kasutajal on tühi parool.  Oled kindel, et soovid seda?';
 $s_empty_password_button = 'Kasuta tühja parooli';
 $s_reauthenticate_title = 'Autendi';
-$s_reauthenticate_message = 'Külastad turvalist lehekülge ning turvaline sessioon on aegnud. Palun autendi ennast jätkamiseks.';
+$s_reauthenticate_session_expired = 'Külastad turvalist lehekülge ning turvaline sessioon on aegnud.';
+$s_reauthenticate_message = 'Palun autendi ennast jätkamiseks.';
 $s_no_category = '(Kategooria puudub)';
 $s_global_categories = 'Globaalsed kategooriad';
 $s_inherit = 'Päri kategooriad';
@@ -164,8 +165,6 @@ $s_update_severity_title = 'Uuenda tõsidus';
 $s_update_severity_msg = 'Vali kande tõsidus';
 $s_update_severity_button = 'Uuenda tõsidus';
 $s_hide_button = 'Kuva ainult valitud';
-$s_printing_preferences_title = 'Vali trükitavad väljad';
-$s_printing_options_link = 'Trükise seaded';
 $s_bugnote_title = 'Märkuste haldamine';
 $s_bugnote_date = 'Märkuse kuupäev';
 $s_bugnote_description = 'Märkuse kirjeldus';
@@ -177,7 +176,6 @@ $s_prefix_for_deleted_users = 'kasutaja';
 $s_administrator = 'administraator';
 $s_myself = 'Minule';
 $s_default_access_level = 'Vaikimisi ligipääsuõigused';
-$s_issue_status_percentage = 'Kande staatus protsentides';
 $s_access_levels_enum_string = '10:vaatleja,25:teataja,40:uuendaja,55:arendaja,70:mänedzher,90:administraator';
 $s_project_status_enum_string = '10:arendus,30:väljalase,50:stabiilne,70:aegunud';
 $s_project_view_state_enum_string = '10:avalik,50:privaatne';
@@ -416,7 +414,6 @@ $s_total_queries_executed = '%1$d päringut kokku täidetud.';
 $s_unique_queries_executed = '%1$d unikaalset päringut täidetud.';
 $s_memory_usage = 'mälu kasutus: %1$s KiB';
 $s_please_report = 'Palun teata sellest %1$s -le.';
-$s_warning_plain_password_authentication = '<strong>Hoiatus:</strong> Kasutusel on lihtne parooliga autentimismoodus, sinu parool on nähtav administraatoritele.';
 $s_warning_default_administrator_account_present = '<strong>Hoiatus:</strong> Pead keelama vaikimisi \'administrator\' konto või muutma tema parooli.';
 $s_warning_admin_directory_present = '<strong>Hoiatus:</strong> Admin kaust tuleb eemaldada.';
 $s_error_database_no_schema_version = '<strong>Viga:</strong> Andmebaasi struktuur näib olevat aegunud (config(databaseversion) on 0 ja vanu uuendamise tabeleid pole). Palun kontrolli, et sinu andmebaas töötab - me ei saanud lugeda andmebaasi skeemi versiooni. Config Tabel ei tagastanud lubatud andmebaasi skeemi versiooni - palun küsi abi mantis-help e-kirja loendst kui vajalik.';
@@ -633,9 +630,6 @@ $s_reset_password_button = 'Taasta parooli algseade';
 $s_delete_user_button = 'Kustuta kasutaja';
 $s_reset_password_msg = 'Taasta parool saadab kinnituse URL-i e-posti teel.';
 $s_reset_password_msg2 = 'Parooli algseade taastamine annab kasutajale tühja parooli.';
-$s_show_all_users = 'Kõik';
-$s_users_unused = 'Pole kasutuses';
-$s_users_new = 'Uus';
 $s_account_reset_msg = 'Kinnitusteade on saadetud kasutajakonto e-posti aadressile...';
 $s_account_reset_msg2 = 'Kasutajale on antud tühi parool...';
 $s_manage_user_updated_msg = 'Kasutaja andmed uuendatud...';
@@ -983,10 +977,6 @@ $s_tags = 'Sildid';
 $s_tag_details = 'Sildi detailid: %1$s';
 $s_tag_id = 'Sildi ID';
 $s_tag_name = 'Nimi';
-$s_tag_creator = 'Looja';
-$s_tag_created = 'Loomise kuupäev';
-$s_tag_updated = 'Viimati uuendatud';
-$s_tag_description = 'Sildi kirjeldus';
 $s_tag_statistics = 'Kasutuse statistika';
 $s_tag_update = 'Uuenda silt: %1$s';
 $s_tag_update_return = 'Tagasi sildile';
@@ -1008,9 +998,8 @@ $s_tag_history_detached = 'Silt lahtihaagitud';
 $s_tag_history_renamed = 'Silt ümbernimetatud';
 $s_tag_related = 'Seotud sildid';
 $s_tag_related_issues = 'Jagatud kanded (%1$s)';
-$s_tag_stats_attached = 'Kanded haagitud: %1$s';
+$s_tag_stats_attached = 'Kanded haagitud';
 $s_tag_create = 'Loo silt';
-$s_show_all_tags = 'Kõik';
 $s_time_tracking_billing_link = 'Arveldus';
 $s_time_tracking = 'Aja jälgimine';
 $s_time_tracking_get_info_button = 'Anna ajajälgimise informatsioon';
@@ -1170,3 +1159,7 @@ $s_move = 'Liiguta';
 $s_close = 'Sulge';
 $s_add = 'Lisa';
 $s_login = 'Logi sisse';
+$s_filter_all = 'Kõik';
+$s_filter_new = 'Uus';
+$s_filter_unused_tags = 'Pole kasutuses';
+$s_filter_unused = 'Pole kasutuses';

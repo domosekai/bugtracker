@@ -29,7 +29,7 @@ layout_page_header();
 layout_page_begin( 'summary_page.php' );
 
 $t_filter = summary_get_filter();
-print_summary_menu( 'developer_graph.php', $t_filter );
+print_summary_menu( 'project_graph.php', $t_filter );
 
 # Submenu
 $t_mantisgraph = plugin_get();
@@ -55,7 +55,7 @@ $t_mantisgraph->print_submenu();
 			</div>
 
 <?php
-			$t_metrics = create_developer_resolved_summary( $t_filter );
+			$t_metrics = create_developer_summary( 'resolved', $t_filter );
 			graph_bar( $t_metrics );
 ?>
 		</div>
@@ -69,7 +69,7 @@ $t_mantisgraph->print_submenu();
 			</div>
 
 <?php
-			$t_metrics = create_developer_open_summary( $t_filter );
+			$t_metrics = create_developer_summary( 'open', $t_filter );
 			graph_bar( $t_metrics );
 ?>
 		</div>

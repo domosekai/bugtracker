@@ -2,7 +2,7 @@
 /** MantisBT - a php based bugtracking system
  *
  * Copyright (C) 2000 - 2002  Kenzaburo Ito - kenito@300baud.org
- * Copyright (C) 2002 - 2016  MantisBT Team - mantisbt-dev@lists.sourceforge.net
+ * Copyright (C) 2002 - 2026  MantisBT Team - mantisbt-dev@lists.sourceforge.net
  *
  * MantisBT is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -106,7 +106,8 @@ $s_bug_relationships = 'Beziehige';
 $s_empty_password_sure_msg = 'Dr Benutzer het es läärs Passwort. Wosch einewäg wytermache?';
 $s_empty_password_button = 'Läärs Passwort bruche';
 $s_reauthenticate_title = 'Authentifiziere';
-$s_reauthenticate_message = 'Du chunnsch uf e abgsichereti Syte un Dyy sicheri Session isch abglofe. Bitte tue Di authentifiziere go wytermache.';
+$s_reauthenticate_session_expired = 'Du chunnsch uf e abgsichereti Syte un Dyy sicheri Session isch abglofe.';
+$s_reauthenticate_message = 'Bitte tue Di authentifiziere go wytermache.';
 $s_no_category = '(Kei Kategorii)';
 $s_global_categories = 'Wältwyti Kategorie';
 $s_inherit = 'Kategorien erbe';
@@ -168,8 +169,6 @@ $s_update_severity_title = 'Schwärigrad ändere';
 $s_update_severity_msg = 'Schwärigrad vum Thema uuswehle';
 $s_update_severity_button = 'Schwärigrad ändere';
 $s_hide_button = 'nume uusgwehlti aazeige';
-$s_printing_preferences_title = 'Fälder zum Drucken uuswehle';
-$s_printing_options_link = 'Druckoptione';
 $s_bugnote_title = 'Problämnotiz-Bearbeiter';
 $s_bugnote_date = 'Datum vu dr Problämnotiz';
 $s_bugnote_description = 'Problemnotiz-Bschryybig';
@@ -181,7 +180,6 @@ $s_prefix_for_deleted_users = 'Benutzer';
 $s_administrator = 'Adminischtrator';
 $s_myself = 'Ich';
 $s_default_access_level = 'Standardzuegangsrächt';
-$s_issue_status_percentage = 'Problämstatus in Prozänt';
 $s_access_levels_enum_string = '10:Betrachter,25:Reporter,40:Teschter,55:Entwickler,70:Manager,90:Adminischtrator';
 $s_project_status_enum_string = '10:Entwicklig,30:Frejgab,50:stabil,70:veraltet';
 $s_project_view_state_enum_string = '10:effentlig,50:privat';
@@ -426,7 +424,6 @@ $s_total_queries_executed = '%1$d insgesamt düregfüehrti Abfrage';
 $s_unique_queries_executed = '%1$d einzelni Abfrage düregfüehrt.';
 $s_memory_usage = 'Spycherverbruuch: %1$s KiB';
 $s_please_report = 'Bitte mäld des dr %1$e.';
-$s_warning_plain_password_authentication = '<strong>WARNIG:</strong> Eifachi Passwort-Authentifizierig wird brucht, des zeigt dr Admischtratore s Passwort.';
 $s_warning_default_administrator_account_present = '<strong>WARNUNG:</strong> Du sottsch s Standard-Adminischtrator-Konto uschalte oder s Passwort ändere.';
 $s_warning_admin_directory_present = '<strong>WARNUNG:</strong> Administrator-Verzeichnis sött entfernt wärde.';
 $s_error_database_no_schema_version = '<strong>Error:</strong> Dini Datebank Schema Version isch 0. Das cha passiere, wenn entweder d\'Datebank korrupt isch oder ds Feld "database_version" nit het chönne us der Config-Table usegläse werde oder d\'Datebankstruktur is vore alte Version vo MantisBT (pre 1.0.0).';
@@ -650,9 +647,6 @@ $s_reset_password_button = 'Passwort zrucksetze';
 $s_delete_user_button = 'Benutzer lesche';
 $s_reset_password_msg = 'Passwort zrucksetze schickt e Bstätigungs-URL iber E-Mail.';
 $s_reset_password_msg2 = 'Passwort zrucksetze schickt e läär Passwort.';
-$s_show_all_users = 'ALLI';
-$s_users_unused = 'NIT BRUCHT';
-$s_users_new = 'NEJ';
 $s_account_reset_msg = 'Bstätigungsnochricht isch an Dyy E-Mail-Adräss gschickt wore …';
 $s_account_reset_msg2 = 'Läär Passwort isch gsetzt wore …';
 $s_account_unlock_msg = 'S Benutzerkonto isch entsperrt wore';
@@ -1011,10 +1005,6 @@ $s_tags = 'Tags';
 $s_tag_details = 'Tag-Details: %1$s';
 $s_tag_id = 'Tag-ID';
 $s_tag_name = 'Name';
-$s_tag_creator = 'aagleit vu';
-$s_tag_created = 'aagleit am';
-$s_tag_updated = 'zletscht gänderet';
-$s_tag_description = 'Tag-Bschrybig';
 $s_tag_statistics = 'Verwändigs-Statischtik';
 $s_tag_update = 'Tag aktualisiere: %1$s';
 $s_tag_update_return = 'Zruck zum Tag';
@@ -1037,9 +1027,8 @@ $s_tag_history_detached = 'Tag usegnuu';
 $s_tag_history_renamed = 'Tag umgnännt';
 $s_tag_related = 'Verwandti Tags';
 $s_tag_related_issues = 'Gmeinsami Yyträg (%1$s)';
-$s_tag_stats_attached = 'Zuegordneti Yyträg: %1$s';
+$s_tag_stats_attached = 'Zuegordneti Yyträg';
 $s_tag_create = 'Markierig aalege';
-$s_show_all_tags = 'Alli';
 $s_time_tracking_billing_link = 'Zyterfassig';
 $s_time_tracking = 'Zyterfassig';
 $s_time_tracking_time_spent = 'Inveschtierti Zyt:';
@@ -1146,7 +1135,7 @@ $MANTIS_ERROR[ERROR_CATEGORY_DUPLICATE] = 'E Kategorii mit däm Name git s scho.
 $MANTIS_ERROR[ERROR_NO_COPY_ACTION] = 'Kei Kopiervorgang aagee.';
 $MANTIS_ERROR[ERROR_CATEGORY_NOT_FOUND] = 'Kategorii nit gfunde.';
 $MANTIS_ERROR[ERROR_CATEGORY_NOT_FOUND_FOR_PROJECT] = 'D Kategorii „%1$s“ isch fir s Projäkt „%2$s“ nit gfunde wore.';
-$MANTIS_ERROR[ERROR_CATEGORY_CANNOT_DELETE_DEFAULT] = 'Die Kategori cha nit glescht wäre, wel si as „Standardkategori fir Verschiebige“ definiert isch.';
+$MANTIS_ERROR[ERROR_CATEGORY_CANNOT_UPDATE_DEFAULT] = 'Die Kategori cha nit glescht wäre, wel si as „Standardkategori fir Verschiebige“ definiert isch.';
 $MANTIS_ERROR[ERROR_VERSION_DUPLICATE] = 'E Version mit däm Name git s scho.';
 $MANTIS_ERROR[ERROR_VERSION_NOT_FOUND] = 'Version „%1$s“ nit gfunde.';
 $MANTIS_ERROR[ERROR_USER_NAME_INVALID] = 'Dr Benutzername isch nit giltig. Erlaubt sin nume Buechstabe, Zahle, Läärzeiche, Pluszeiche, Pinkt, Binde- un Unterstrich.';
@@ -1207,3 +1196,7 @@ $s_move = 'Verschiebe';
 $s_close = 'Zuemache';
 $s_add = 'Zuefiege';
 $s_login = 'Aamälde';
+$s_filter_all = 'ALLI';
+$s_filter_new = 'NEJ';
+$s_filter_unused_tags = 'NIT BRUCHT';
+$s_filter_unused = 'NIT BRUCHT';

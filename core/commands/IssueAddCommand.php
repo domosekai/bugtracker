@@ -33,10 +33,12 @@ require_api( 'relationship_api.php' );
 require_api( 'string_api.php' );
 require_api( 'user_api.php' );
 
-require_once( dirname( __FILE__ ) . '/../../api/soap/mc_api.php' );
-require_once( dirname( __FILE__ ) . '/../../api/soap/mc_enum_api.php' );
-require_once( dirname( __FILE__ ) . '/../../api/soap/mc_issue_api.php' );
-require_once( dirname( __FILE__ ) . '/../../api/soap/mc_project_api.php' );
+global $g_absolute_path;
+$t_soap_dir = $g_absolute_path . 'api/soap/';
+require_once( $t_soap_dir . 'mc_api.php' );
+require_once( $t_soap_dir . 'mc_enum_api.php' );
+require_once( $t_soap_dir . 'mc_issue_api.php' );
+require_once( $t_soap_dir . 'mc_project_api.php' );
 
 use Mantis\Exceptions\ClientException;
 
@@ -53,8 +55,9 @@ use Mantis\Exceptions\ClientException;
  *       "master_issue_id": 1234,
  *       "relationship_type": 1,      # BUG_RELATED
  *       "copy_files": true,
- *       "copy_notes": true,
- *     }
+ *       "copy_notes": true
+ *     },
+ *     "skip_moderation": false
  *   }
  * }
  */
@@ -81,6 +84,18 @@ class IssueAddCommand extends Command {
 	private $files = array();
 
 	/**
+	 * Cloning options.
+	 *
+	 * Array keys:
+	 * - master_issue_id (int)
+	 * - relationship_type (int, one of the BUG_* relationship constants)
+	 * - copy_notes (bool)
+	 * - copy_files (bool)
+	 * @var array
+	 */
+	private array $clone_info;
+
+	/**
 	 * Constructor
 	 *
 	 * @param array $p_data The command data.
@@ -95,16 +110,23 @@ class IssueAddCommand extends Command {
 	 */
 	protected function validate() {
 		$this->user_id = auth_get_current_user_id();
-		$t_clone_info = $this->option( 'clone_info', array() );
 
 		$t_issue = $this->payload( 'issue' );
 
-		if( isset( $t_clone_info['master_issue_id'] ) ) {
-			if( bug_is_readonly( $t_clone_info['master_issue_id'] ) ) {
+		# Initialize clone info with default values.
+		$this->clone_info = $this->option( 'clone_info', array() );
+		$this->clone_info['master_issue_id'] ??= 0;
+		if( $this->clone_info['master_issue_id'] ) {
+			settype( $this->clone_info['master_issue_id'], 'int' );
+			$this->clone_info['copy_notes'] ??= false;
+			$this->clone_info['copy_files'] ??= false;
+			$this->clone_info['relationship_type'] ??= BUG_REL_ANY;
+
+			if( bug_is_readonly( $this->clone_info['master_issue_id'] ) ) {
 				throw new ClientException(
-					sprintf( "Master issue '%d' is read-only", $t_clone_info['master_issue_id'] ),
+					sprintf( "Master issue '%d' is read-only", $this->clone_info['master_issue_id'] ),
 					ERROR_BUG_READ_ONLY_ACTION_DENIED,
-					array( $t_clone_info['master_issue_id'] )
+					array( $this->clone_info['master_issue_id'] )
 				);
 			}
 		}
@@ -115,7 +137,6 @@ class IssueAddCommand extends Command {
 				ERROR_EMPTY_FIELD,
 				array( 'summary' ) );
 		}
-
 		$t_summary = $t_issue['summary'];
 
 		if( !isset( $t_issue['description'] ) || is_blank( $t_issue['description'] ) )  {
@@ -124,8 +145,14 @@ class IssueAddCommand extends Command {
 				ERROR_EMPTY_FIELD,
 				array( 'description' ) );
 		}
-
 		$t_description = $t_issue['description'];
+		helper_ensure_longtext_length_valid( $t_description, 'description' );
+
+		$t_steps_to_reproduce = $t_issue['steps_to_reproduce'] ?? '';
+		helper_ensure_longtext_length_valid( $t_steps_to_reproduce, 'steps_to_reproduce' );
+
+		$t_additional_information = $t_issue['additional_information'] ?? '';
+		helper_ensure_longtext_length_valid( $t_additional_information, 'additional_information' );
 
 		if( !isset( $t_issue['project'] ) )  {
 			throw new ClientException(
@@ -232,7 +259,7 @@ class IssueAddCommand extends Command {
 			}
 		}
 
-		$t_category = isset( $t_issue['category'] ) ? $t_issue['category'] : null;
+		$t_category = $t_issue['category'] ?? null;
 		$t_category_id = mci_get_category_id( $t_category, $t_project_id );
 
 		$this->issue = new BugData;
@@ -240,8 +267,8 @@ class IssueAddCommand extends Command {
 		$this->issue->reporter_id = $t_reporter_id;
 		$this->issue->summary = $t_summary;
 		$this->issue->description = $t_description;
-		$this->issue->steps_to_reproduce = isset( $t_issue['steps_to_reproduce'] ) ? $t_issue['steps_to_reproduce'] : '';
-		$this->issue->additional_information = isset( $t_issue['additional_information'] ) ? $t_issue['additional_information'] : '';
+		$this->issue->steps_to_reproduce = $t_issue['steps_to_reproduce'] ?? '';
+		$this->issue->additional_information = $t_issue['additional_information'] ?? '';
 		$this->issue->handler_id = $t_handler_id;
 		$this->issue->priority = $t_priority_id;
 		$this->issue->severity = $t_severity_id;
@@ -251,16 +278,16 @@ class IssueAddCommand extends Command {
 		$this->issue->projection = $t_projection_id;
 		$this->issue->category_id = $t_category_id;
 		$this->issue->eta = $t_eta_id;
-		$this->issue->os = isset( $t_issue['os'] ) ? $t_issue['os'] : '';
-		$this->issue->os_build = isset( $t_issue['os_build'] ) ? $t_issue['os_build'] : '';
-		$this->issue->platform = isset( $t_issue['platform'] ) ? $t_issue['platform'] : '';
-		$this->issue->build = isset( $t_issue['build'] ) ? $t_issue['build'] : '';
+		$this->issue->os = $t_issue['os'] ?? '';
+		$this->issue->os_build = $t_issue['os_build'] ?? '';
+		$this->issue->platform = $t_issue['platform'] ?? '';
+		$this->issue->build = $t_issue['build'] ?? '';
 		$this->issue->view_state = $t_view_state_id;
-		$this->issue->sponsorship_total = isset( $t_issue['sponsorship_total'] ) ? $t_issue['sponsorship_total'] : 0;
+		$this->issue->sponsorship_total = $t_issue['sponsorship_total'] ?? 0;
 
 		if( isset( $t_issue['profile_id'] ) ) {
 			$t_profile_id = (int)$t_issue['profile_id'];
-		} else if( isset( $t_issue['profile'] ) && isset( $t_issue['profile']['id'] ) ) {
+		} else if( isset( $t_issue['profile']['id'] ) ) {
 			$t_profile_id = (int)$t_issue['profile']['id'];
 		} else {
 			$t_profile_id = 0;
@@ -270,6 +297,14 @@ class IssueAddCommand extends Command {
 
 		$t_version_id = isset( $t_issue['version'] ) ? mci_get_version_id( $t_issue['version'], $t_project_id, 'version' ) : 0;
 		if( $t_version_id != 0 ) {
+			if( !version_is_released( $t_version_id )
+				&& !access_has_project_level( config_get( 'report_issues_for_unreleased_versions_threshold' ) ) ) {
+				throw new ClientException(
+					'User not allowed to assign unreleased versions',
+					ERROR_INVALID_FIELD_VALUE,
+					['version']
+				);
+			}
 			$this->issue->version = version_get_field( $t_version_id, 'version' );
 		}
 
@@ -297,46 +332,45 @@ class IssueAddCommand extends Command {
 
 		# if a profile was selected then let's use that information
 		if( $this->issue->profile_id != 0 ) {
-			if( profile_is_global( $this->issue->profile_id ) ) {
-				$t_row = user_get_profile_row( ALL_USERS, $this->issue->profile_id );
-			} else {
-				$t_row = user_get_profile_row( $this->issue->reporter_id, $this->issue->profile_id );
-			}
+			$t_profile = user_get_profile( $this->issue->reporter_id, $this->issue->profile_id );
 
 			if( is_blank( $this->issue->platform ) ) {
-				$this->issue->platform = $t_row['platform'];
+				$this->issue->platform = $t_profile->platform;
 			}
 
 			if( is_blank( $this->issue->os ) ) {
-				$this->issue->os = $t_row['os'];
+				$this->issue->os = $t_profile->os;
 			}
 
 			if( is_blank( $this->issue->os_build ) ) {
-				$this->issue->os_build = $t_row['os_build'];
+				$this->issue->os_build = $t_profile->os_build;
 			}
 		}
 
 		mci_project_custom_fields_validate( $t_project_id, $t_issue['custom_fields'] );
 
-		if( isset( $t_issue['files'] ) && !empty( $t_issue['files'] ) ) {
+		if( !empty( $t_issue['files'] ) ) {
 			if( !file_allow_bug_upload( /* issue id */ null, /* user id */ null, $t_project_id ) ) {
 				throw new ClientException(
 					'User not allowed to attach files.',
 					ERROR_ACCESS_DENIED );
 			}
 
-			foreach( $t_issue['files'] as $t_file ) {
-				$t_name = $t_file['name'];
-				if( strlen( $t_name ) > DB_FIELD_SIZE_FILENAME ) {
+			if( !$this->option( 'skip_moderation', false ) ) {
+				# Check if issue will be moderated - files not allowed if so
+				$t_will_moderate = event_signal( 'EVENT_REPORT_BUG_MODERATE_CHECK', array() );
+				if( $t_will_moderate ) {
 					throw new ClientException(
-						"File name too long '$t_name'",
-						ERROR_FILE_NAME_TOO_LONG,
-						array( $t_name )
-					);
+						'Files cannot be attached to issues that require moderation.',
+						ERROR_ACCESS_DENIED );
 				}
 			}
 
 			$this->files = $t_issue['files'];
+
+			foreach( $this->files as $t_file ) {
+				file_ensure_uploaded( $t_file );
+			}
 		}
 
 		# Trigger extensibility events to pre-process data before creating issue
@@ -352,6 +386,16 @@ class IssueAddCommand extends Command {
 	 */
 	protected function process() {
 		$t_issue = $this->payload( 'issue' );
+
+		if( !$this->option( 'skip_moderation', false ) ) {
+			# Allow plugins to intercept for moderation
+			# If any plugin returns true, it has queued the issue for moderation
+			$t_moderated = event_signal( 'EVENT_REPORT_BUG_MODERATE', array( $t_issue ) );
+			if( $t_moderated ) {
+				# Plugin handled the issue, return special response
+				return array( 'moderated' => true );
+			}
+		}
 
 		# Create the bug
 		$t_issue_id = $this->issue->create();
@@ -385,9 +429,8 @@ class IssueAddCommand extends Command {
 			mci_issue_set_monitors( $t_issue_id, $this->user_id, $t_issue['monitors'] );
 		}
 
-		$t_clone_info = $this->option( 'clone_info', array() );
-		if( isset( $t_clone_info['master_issue_id'] ) ) {
-			$t_master_issue_id = (int)$t_clone_info['master_issue_id'];
+		if( $this->clone_info['master_issue_id'] ) {
+			$t_master_issue_id = $this->clone_info['master_issue_id'];
 
 			# it's a child generation... let's create the relationship and add some lines in the history
 
@@ -399,47 +442,36 @@ class IssueAddCommand extends Command {
 			history_log_event_special( $t_master_issue_id, BUG_CLONED_TO, '', $t_issue_id );
 
 			# copy notes from parent
-			if( isset( $t_clone_info['copy_notes'] ) &&  $t_clone_info['copy_notes'] ) {
-				$t_parent_bugnotes = bugnote_get_all_bugnotes( $t_master_issue_id );
-
-				foreach ( $t_parent_bugnotes as $t_parent_bugnote ) {
-					$t_private = $t_parent_bugnote->view_state == VS_PRIVATE;
-
-					bugnote_add(
-						$t_issue_id,
-						$t_parent_bugnote->note,
-						$t_parent_bugnote->time_tracking,
-						$t_private,
-						$t_parent_bugnote->note_type,
-						$t_parent_bugnote->note_attr,
-						$t_parent_bugnote->reporter_id,
-						false,
-						0,
-						0,
-						false );
-
-					# Note: we won't trigger mentions in the clone scenario.
+			if( $this->clone_info['copy_notes'] ) {
+				$t_parent_bugnotes = bugnote_get_all_visible_bugnotes(
+					$t_master_issue_id,
+					'ASC',
+					0,
+					$this->user_id
+				);
+				foreach( $t_parent_bugnotes as $t_bug_note ) {
+					bugnote_copy( $t_bug_note->id, $t_issue_id, $this->clone_info['copy_files'] );
 				}
 			}
 
 			# copy attachments from parent
-			if( isset( $t_clone_info['copy_files'] ) &&  $t_clone_info['copy_files'] ) {
+			if( $this->clone_info['copy_files'] ) {
 				file_copy_attachments( $t_master_issue_id, $t_issue_id );
 			}
 
-			if( isset( $t_clone_info['relationship_type'] ) &&  $t_clone_info['relationship_type'] > BUG_REL_ANY ) {
-				relationship_add( $t_issue_id, $t_master_issue_id, $t_clone_info['relationship_type'], /* email for source */ false );
+			if( $this->clone_info['relationship_type'] > BUG_REL_ANY ) {
+				relationship_add( $t_issue_id,
+					$t_master_issue_id,
+					$this->clone_info['relationship_type'],
+					false
+				);
 			}
 		}
 
-		$t_notes = isset( $t_issue['notes'] ) ? $t_issue['notes'] : array();
+		$t_notes = $t_issue['notes'] ?? array();
 		if( isset( $t_notes ) && is_array( $t_notes ) ) {
 			foreach( $t_notes as $t_note ) {
-				if( isset( $t_note['view_state'] ) ) {
-					$t_view_state = $t_note['view_state'];
-				} else {
-					$t_view_state = config_get( 'default_bugnote_view_status' );
-				}
+				$t_view_state = $t_note['view_state'] ?? config_get( 'default_bugnote_view_status' );
 
 				$t_note_type = isset( $t_note['note_type'] ) ? (int)$t_note['note_type'] : BUGNOTE;
 				$t_note_attr = isset( $t_note['note_type'] ) ? $t_note['note_attr'] : '';

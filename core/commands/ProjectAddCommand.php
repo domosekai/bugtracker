@@ -16,8 +16,10 @@
 
 require_api( 'project_api.php' );
 
-require_once( dirname( __FILE__ ) . '/../../api/soap/mc_api.php' );
-require_once( dirname( __FILE__ ) . '/../../api/soap/mc_enum_api.php' );
+global $g_absolute_path;
+$t_soap_dir = $g_absolute_path . 'api/soap/';
+require_once( $t_soap_dir . 'mc_api.php' );
+require_once( $t_soap_dir . 'mc_enum_api.php' );
 
 use Mantis\Exceptions\ClientException;
 

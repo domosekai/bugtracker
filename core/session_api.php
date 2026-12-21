@@ -37,6 +37,8 @@
  * @noinspection PhpUnused
  */
 
+use Mantis\Exceptions\ClientException;
+
 require_api( 'config_api.php' );
 require_api( 'constant_inc.php' );
 require_api( 'error_api.php' );
@@ -113,8 +115,6 @@ class MantisPHPSession extends MantisSession {
 	 * @param integer $p_session_id The session id.
 	 */
 	function __construct( $p_session_id = null ) {
-		global $g_cookie_secure_flag_enabled;
-
 		$this->key = hash( 'whirlpool',
 			$this::SESSION_KEY_PREFIX . config_get_global( 'crypto_master_salt' )
 		);
@@ -130,22 +130,15 @@ class MantisPHPSession extends MantisSession {
 		$t_path = config_get_global( 'cookie_path' );
 		$t_domain = config_get_global( 'cookie_domain' );
 		$t_samesite = config_get_global( 'cookie_samesite' );
-		if (PHP_VERSION_ID < 70300) {
-			# Take advantage of PHP bug #69948 (fixed in PHP 7.3) to inject the
-			# Samesite attribute in the cookie's path
-			$t_path .= '; samesite=' . $t_samesite;
-			session_set_cookie_params( 0, $t_path, $t_domain, $g_cookie_secure_flag_enabled, true );
-		} else {
-			$t_options = array(
-				'lifetime' => 0,
-				'path' => $t_path,
-				'domain' => $t_domain,
-				'samesite' => $t_samesite,
-				'secure' => $g_cookie_secure_flag_enabled,
-				'httponly' => true,
-			);
-			session_set_cookie_params( $t_options );
-		}
+		$t_options = array(
+			'lifetime' => 0,
+			'path' => $t_path,
+			'domain' => $t_domain,
+			'samesite' => $t_samesite,
+			'secure' => http_is_protocol_https(),
+			'httponly' => true,
+		);
+		session_set_cookie_params( $t_options );
 
 		# Handle existent session ID
 		if( !is_null( $p_session_id ) ) {
@@ -169,7 +162,7 @@ class MantisPHPSession extends MantisSession {
 	 * @param mixed  $p_default The value to set.
 	 *
 	 * @return string
-	 * @noinspection PhpInconsistentReturnPointsInspection
+	 * @throws ClientException
 	 */
 	function get( $p_name, $p_default = null ) {
 		if( isset( $_SESSION[$this->key][$p_name] ) ) {
@@ -180,8 +173,11 @@ class MantisPHPSession extends MantisSession {
 			return $p_default;
 		}
 
-		error_parameters( $p_name );
-		trigger_error( ERROR_SESSION_VAR_NOT_FOUND, ERROR );
+		throw new ClientException(
+			"Session variable '$p_name' not found",
+			ERROR_SESSION_VAR_NOT_FOUND,
+			[ $p_name ]
+		);
 	}
 
 	/**

@@ -101,7 +101,7 @@ class VersionData {
 	 *
 	 * @param array|null $p_row
 	 */
-	public function __construct( array $p_row = null ) {
+	public function __construct( ?array $p_row = null ) {
 		if( $p_row !== null ) {
 			$this->set_from_db_row( $p_row );
 		}
@@ -155,6 +155,15 @@ class VersionData {
 				$this->$t_var = $p_row[$t_var];
 			}
 		}
+	}
+
+	/**
+	 * Returns True if version is released.
+	 *
+	 * @return bool
+	 */
+	public function is_released() {
+		return $this->released == VERSION_RELEASED;
 	}
 }
 
@@ -386,6 +395,7 @@ function version_add( $p_project_id, $p_version, $p_released = VERSION_FUTURE, $
 	db_query( $t_query, array( $c_project_id, $p_version, $c_date_order, $p_description, $c_released, $c_obsolete ) );
 
 	$t_version_id = db_insert_id( db_get_table( 'project_version' ) );
+	version_cache_clear();
 
 	event_signal( 'EVENT_MANAGE_VERSION_CREATE', array( $t_version_id ) );
 
@@ -432,6 +442,7 @@ function version_update( VersionData $p_version_info ) {
 					obsolete=' . db_param() . '
 				  WHERE id=' . db_param();
 	db_query( $t_query, array( $c_version_name, $c_description, $c_released, $c_date_order, $c_obsolete, $c_version_id ) );
+	version_cache_clear();
 
 	if( $c_version_name != $c_old_version_name ) {
 		$t_project_list = array( $c_project_id );
@@ -509,7 +520,6 @@ function version_remove( $p_version_id, $p_new_version = '' ) {
 	$t_query = 'UPDATE {bug} SET version=' . db_param() . '
 				  WHERE project_id IN ( ' . $t_project_list . ' ) AND version=' . db_param();
 	db_query( $t_query, array( $p_new_version, $t_old_version ) );
-
 	db_param_push();
 	$t_query = 'UPDATE {bug} SET fixed_in_version=' . db_param() . '
 				  WHERE ( project_id IN ( ' . $t_project_list . ' ) ) AND ( fixed_in_version=' . db_param() . ')';
@@ -519,6 +529,7 @@ function version_remove( $p_version_id, $p_new_version = '' ) {
 	$t_query = 'UPDATE {bug} SET target_version=' . db_param() . '
 				  WHERE ( project_id IN ( ' . $t_project_list . ' ) ) AND ( target_version=' . db_param() . ')';
 	db_query( $t_query, array( $p_new_version, $t_old_version ) );
+	version_cache_clear();
 }
 
 /**
@@ -542,6 +553,7 @@ function version_remove_all( $p_project_id ) {
 	db_param_push();
 	$t_query = 'DELETE FROM {project_version} WHERE project_id=' . db_param();
 	db_query( $t_query, array( $c_project_id ) );
+	version_cache_clear();
 }
 
 /**
@@ -757,4 +769,17 @@ function version_should_show_product_version( $p_project_ids ) {
 	}
 
 	return false;
+}
+
+/**
+ * Return true if the specified version is released.
+ *
+ * @param int $p_version_id
+ *
+ * @return bool
+ * @throws ClientException
+ */
+function version_is_released( int $p_version_id ): bool {
+	$t_version = version_get( $p_version_id );
+	return $t_version->is_released();
 }

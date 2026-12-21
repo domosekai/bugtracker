@@ -329,6 +329,12 @@ automatically picked up by PHPUnit when running the Test Suite. Without
 this suffix, the new script will have to be declared manually with a
 <file> tag in the phpunit.xml file's relevant <testsuite> section.
 
+Since MantisBT 2.28.0 the test suite is namespaced. The main namespace is
+Mantis\tests with global helper classes in Mantis\tests\core and
+subnamespaces for each test suite (Mantis, rest and soap). It is possible
+to further break down the namespace hierarchy, to regroup related test
+cases e.g. Mantis\tests\Mantis\Helper.
+
 
 1.5.1. Initial Setup
 
@@ -341,9 +347,9 @@ PHPUnit
       repository is initialized with composer install, which ensures that
       you have the appropriate version to run the unit tests.
 
-      It is also possible to use another instance of PHPUnit, in which
-      case you should refer to the composer.json file to find out which
-      version to use.
+      It is also possible to use another instance of PHPUnit (PHAR file,
+      global install), in which case you should refer to the
+      composer.json file to find out which version to use.
 
 MantisBT
 
@@ -374,13 +380,17 @@ MantisBT
           1 REST API Token for the Administrator account used to run the
           tests
 
+      Refer to build/ci_post_install.sh script for SQL statements to
+      create the necessary data.
+
 
       Warning
 
       If the MantisBT instance is to be used for other purposes than unit
-      testing, it is strongly recommended to create a dedicated project
-      for the unit tests, to avoid any side-effects as the tests will
-      generate a large number of various types of database records.
+      testing (e.g. local development), it is strongly recommended to
+      create a dedicated project for the unit tests, to avoid any
+      side-effects as the tests will generate a large number of various
+      types of database records.
 
 Configuration
 
@@ -394,7 +404,6 @@ Configuration
       $g_enable_product_build = ON;
       $g_enable_project_documentation = ON;
       $g_time_tracking_enabled = ON;
-      $g_time_tracking_enabled = ON;
       $g_allow_anonymous_login = ON;
       $g_anonymous_account = 'username'; # of the anonymous account created above
 
@@ -405,7 +414,11 @@ PHPUnit Bootstrap file
       tests/boostrap.php.sample file contains the settings you will need
       to adjust to run all the tests.
 
-      At the minimum, you should set the following variables
+      At the minimum, it should include Composer's autoloader
+
+      require_once 'vendor/autoload.php';
+
+      and set the following variables
 
         * 
 
@@ -422,7 +435,7 @@ PHPUnit Bootstrap file
           For the REST API Tests: MANTIS_TESTSUITE_REST_ENABLED,
           MANTIS_TESTSUITE_REST_HOST and MANTIS_TESTSUITE_API_TOKEN
 
-SOAP extension
+PHP extensions
 
       The PHP SOAP extension is required to run the SOAP tests.
 
@@ -434,10 +447,12 @@ repository's root
 
 ./vendor/bin/phpunit
 
-Execution can be limited to a subset or individual test units
+Execution can be limited to a single test suite, individual test units or
+filtered by test case name
 
 ./vendor/bin/phpunit --testsuite rest
 ./vendor/bin/phpunit tests/Mantis/ConfigParserTest.php
+./vendor/bin/phpunit --filter Project
 
 For further details and options, refer to the PHPUnit manual.
 
@@ -906,8 +921,11 @@ identify the plugin everywhere except for what the end-user sees. For our
 Example.
 
 Every plugin must be contained in a single directory, named to match the
-plugin's basename, as well as contain at least a single PHP file, also
-named to match the basename, as such:
+plugin's basename. It must hold a PHP file with the plugin's code, also
+named after the basename, like so:
+
+Example/
+        Example.php
 
 Note that for plugins that require a database schema to operate, the
 basename is also used to build the table names, using the MantisBT table
@@ -917,18 +935,16 @@ table named 'foo', assuming default values for prefixes and suffix in
 MantisBT configuration, the physical table name would be
 mantis_plugin_Example_foo_table.
 
-Example/
-        Example.php
-
 
 Warning
 
-Depending on case sensitivity of the underlying file system, these names
-must exactly match the plugin's base name, i.e. example will not work.
+These names must exactly match the plugin's base name. If the underlying
+file system is case-sensitive, example will not work.
 
-This top-level PHP file must then contain a concrete class deriving from
-the MantisPlugin class, which must be named in the form of
-%Basename%Plugin, which for our purpose becomes ExamplePlugin.
+The PHP file (Example.php in our case) must contain a concrete class
+deriving from the MantisPlugin base class; its name must be the plugin's
+basename with the Plugin suffix appended to it. For our purposes, the
+class' name will therefore be ExamplePlugin.
 
 Because of how MantisPlugin declares the register() method as abstract,
 our plugin must implement that method before PHP will find it
@@ -1154,8 +1170,9 @@ colors in the table, amongst other things.
 
 Adding non-PHP files, such as images or CSS stylesheets, follows a very
 similar pattern as pages. Files should be placed in the plugin's files/
-directory, and can only contain a single period in the name. The file's
-URI is generated with the plugin_file() function.
+directory, the path to this directory can be retrieved by
+plugin_file_path() function. The file's URI is generated with the
+plugin_file() function.
 
 For our Example plugin, we'll create a basic CSS stylesheet, and modify
 the previously shown page to include the stylesheet:
@@ -1167,7 +1184,11 @@ p.foo {
 
 Example/pages/foo.php...
 
-<link rel="stylesheet" type="text/css" href="<?php echo plugin_file( 'foo.css' ) ?>" />
+<link
+        rel="stylesheet"
+        type="text/css"
+        href="<?php echo plugin_file( 'foo.css' ) ?>"
+/>
 <p class="foo">
     Our custom stylesheet paints this text red.
 </p>
@@ -1333,14 +1354,19 @@ option name as the key, and the default option as the array value. Our
 Example plugin will declare an option "foo_or_bar", with a default value
 of "foo":
 
+It is recommended to declare configuration options as constants in the
+Plugin's class, and use them instead of hardcoded strings throughout the
+code.
+
 Example/Example.php
 <?php
 class ExamplePlugin extends MantisPlugin {
+    const CONFIG_FOO_OR_BAR = 'foo_or_bar';
     ...
 
     function config() {
         return array(
-            'foo_or_bar' => 'foo',
+            ExamplePlugin::CONFIG_FOO_OR_BAR => 'foo',
         );
     }
 }
@@ -1367,7 +1393,7 @@ and styling.
 
 Example/pages/config.php
 <?php
-$t_foo_or_bar = plugin_config_get( 'foo_or_bar' );
+$t_foo_or_bar = plugin_config_get( ExamplePlugin::CONFIG_FOO_OR_BAR );
 ?>
 
 <form action="<?php echo plugin_page( 'config_update' )?>" method="post">
@@ -1388,6 +1414,9 @@ $t_foo_or_bar = plugin_config_get( 'foo_or_bar' );
 
 Example/pages/config_update.php
 <?php
+
+use Mantis\Exceptions\ClientException;
+
 form_security_validate( 'plugin_Example_config_update' );
 
 $f_foo_or_bar = gpc_get_string( 'foo_or_bar' );
@@ -1396,12 +1425,14 @@ $f_reset = gpc_get_bool( 'reset', false );
 form_security_purge( 'plugin_Example_config_update' );
 
 if( $f_reset ) {
-    plugin_config_delete( 'foo_or_bar' );
+    plugin_config_delete( ExamplePlugin::CONFIG_FOO_OR_BAR );
 } elseif( $f_foo_or_bar == 'foo' || $f_foo_or_bar == 'bar' ) {
-    plugin_config_set( 'foo_or_bar', $f_foo_or_bar );
+    plugin_config_set( ExamplePlugin::CONFIG_FOO_OR_BAR, $f_foo_or_bar );
 } else {
-    error_parameters( 'foo_or_bar', string_attribute( $f_foo_or_bar ) );
-    trigger_error( ERROR_CONFIG_OPT_INVALID, ERROR );
+    throw new ClientException( "Invalid config",
+        ERROR_CONFIG_OPT_INVALID,
+        [ string_attribute( $f_foo_or_bar ) ]
+    );
 }
 
 print_header_redirect( plugin_page( 'config', true ) );
@@ -1427,7 +1458,7 @@ Example/Example.php
 4.2.6. Language and Localization
 
 MantisBT has a very advanced set of localization tools, which allow all
-parts of of the application to be localized to the user's preferred
+parts of the application to be localized to the user's preferred
 language. This feature has been extended for use by plugins as well, so
 that a plugin can be localized in much the same method as used for the
 core system. Localizing a plugin involves creating a language file for
@@ -1478,13 +1509,13 @@ Example/pages/config.php
 layout_page_header( plugin_lang_get( 'title' ) );
 layout_page_begin();
 
-$t_foo_or_bar = plugin_config_get( 'foo_or_bar' );
+$t_foo_or_bar = plugin_config_get( 'ExamplePlugin::CONFIG_FOO_OR_BAR );
 ?>
 
 <form action="<?php echo plugin_page( 'config_update' )?>" method="post">
     <?php echo form_security_field( 'plugin_Example_config_update' ) ?>
     <label>
-        <?php echo plugin_lang_get( 'foo_or_bar' ) ?>
+        <?php echo plugin_lang_get( ExamplePlugin::CONFIG_FOO_OR_BAR ) ?>
         <input name="foo_or_bar" value="<?php echo string_attribute( $t_foo_or_bar ) ?>" />
     </label>
     <br>
@@ -1515,7 +1546,7 @@ Example/pages/config.php
 layout_page_header( plugin_lang_get( 'title' ) );
 layout_page_begin();
 
-$t_foo_or_bar = plugin_config_get( 'foo_or_bar' );
+$t_foo_or_bar = plugin_config_get( ExamplePlugin::CONFIG_FOO_OR_BAR );
 ?>
 
 <div class="col-md-12 col-xs-12">
@@ -1542,7 +1573,7 @@ $t_foo_or_bar = plugin_config_get( 'foo_or_bar' );
                         <tr>
                             <th class="category">
                                 <label for="foo_or_bar">
-                                    <?php echo plugin_lang_get( 'foo_or_bar' ) ?>
+                                    <?php echo plugin_lang_get( ExamplePlugin::CONFIG_FOO_OR_BAR ) ?>
                                 </label>
                             </th>
                             <td>
@@ -1741,11 +1772,32 @@ functionality to simplify plugin development.
 
     Checkout SampleAuth plugin for more details.
 
-    EVENT_CRONJOB (Execute)
+  EVENT_CRONJOB (Execute)
 
-      This is an event that is triggered by the scripts/cronjob.php
-      on some recurring schedule (once an hour is recommended).
-      Plugins handle this event to execute recurring tasks.
+    This is an event that is triggered by the scripts/cronjob.php on
+    some recurring schedule (once an hour is recommended). Plugins
+    handle this event to execute recurring tasks.
+
+  EVENT_LDAP_CACHE_ATTRS (Default)
+
+    An event that enables plugins to return a set of additional LDAP
+    attribute names to be cached on the very first read of the user
+    attributes from the LDAP server. The attributes defined by the
+    $g_ldap_email_field and $g_ldap_realname_field options are always
+    read. Later cached attributes can be accessed using the
+    ldap_get_field_from_username() function.
+
+    Parameters
+
+      * 
+
+        <Array>: The user name
+
+    Return Value
+
+      * 
+
+        <Array>: LDAP attribute names
 
 
 5.3. Output Modifier Events
@@ -2363,6 +2415,45 @@ execution.
 
         <Complex>: Bug data structure
 
+  EVENT_REPORT_BUG_MODERATE_CHECK (First)
+
+    This event checks whether a new issue will require moderation.
+
+    Parameters
+
+      * 
+
+        <Array>: Empty array (no parameters)
+
+    Return Value
+
+      * 
+
+        <Boolean>: Return true if the issue will require moderation,
+        false otherwise
+
+  EVENT_REPORT_BUG_MODERATE (First)
+
+    This event allows plugins to intercept submitted issues for
+    moderation. The plugin will queue the issue data for moderation
+    approval. If moderation is required, the issue is not created in
+    the database until it is approved.
+
+    Parameters
+
+      * 
+
+        <Array>: Issue data array from the request payload (command
+        format)
+
+    Return Value
+
+      * 
+
+        <Boolean>: Return true to indicate the issue was queued for
+        moderation (prevents normal creation), false to allow normal
+        processing
+
   EVENT_REPORT_BUG (Execute)
 
     This event allows plugins to perform post-processing of the bug
@@ -2476,6 +2567,31 @@ execution.
       * 
 
         <Complex>: Updated bug data structure (see core/bug_api.php)
+
+  EVENT_MOVE_BUG (Execute)
+
+    This event allows plugins to perform post-processing after an
+    issue has been moved to another project. It is triggered after
+    the issue and its attachments have been moved and after the
+    optional move note is added.
+
+    Parameters
+
+      * 
+
+        <Integer>: Issue ID
+
+      * 
+
+        <Integer>: Source project ID
+
+      * 
+
+        <Integer>: Target project ID
+
+      * 
+
+        <Integer>: Move note ID, or 0 when no note was added
 
   EVENT_BUG_ACTIONGROUP_FORM (Execute)
 
@@ -2629,6 +2745,52 @@ execution.
 
         <Integer>: Bug ID
 
+  EVENT_BUGNOTE_ADD_MODERATE_CHECK (First)
+
+    This event checks whether a new issue note will require
+    moderation.
+
+    Parameters
+
+      * 
+
+        <Integer>: Bug ID
+
+    Return Value
+
+      * 
+
+        <Boolean>: Return true if the issue note will require
+        moderation, false otherwise
+
+  EVENT_BUGNOTE_ADD_MODERATE (First)
+
+    This event allows plugins to intercept submitted issue notes for
+    moderation. It is triggered before the issue note is saved to the
+    database, allowing the plugin to queue the note data for
+    moderation. If moderation is required, the note is not created in
+    the database until it is approved. The queued data is stored in a
+    separate moderation queue table.
+
+    Parameters
+
+      * 
+
+        <Integer>: Issue ID to add the note to
+
+      * 
+
+        <Array>: Note data array from the request payload (command
+        format)
+
+    Return Value
+
+      * 
+
+        <Boolean>: Return true to indicate the bugnote was queued for
+        moderation (prevents normal creation), false to allow normal
+        processing
+
   EVENT_BUGNOTE_DATA (Chained)
 
     This event allows plugins to preprocess bugnote contents.
@@ -2749,7 +2911,24 @@ execution.
 ------------------------
 
 
-5.6.1. Recipient Selection
+5.6.1. Email Send Provider
+
+  EVENT_EMAIL_CREATE_SEND_PROVIDER (First)
+
+    This event allows a plugin to provide an instance of an email
+    send provider which overrides the default implementation packaged
+    with MantisBT. The first plugin response is used. If null, then
+    the default provider will be used.
+
+    Return Value
+
+      * 
+
+        <EmailSender>: The email provider to use or null to use the
+        standard provider.
+
+
+5.6.2. Recipient Selection
 
   EVENT_NOTIFY_USER_INCLUDE (Default)
 
@@ -3136,30 +3315,155 @@ the bundled REST API, which is accessible at
 https://server.com/mantis/api/rest/.
 
 
-6.1. Postman
+6.1. Authentication
+-------------------
+
+REST API calls can be authenticated using one of the following methods:
+
+API Token
+
+      This is the primary authentication method.
+
+      Create an API token for your user account and pass it in the
+      Authorization HTTP request header using the RFC 6750 bearer scheme
+      (Authorization: Bearer <token>).
+
+
+      Warning
+
+      The legacy, bare token form (Authorization: <token>) has been
+      deprecated in 2.29.0. It is still accepted for backwards
+      compatibility, but will be removed in a future release. The API
+      will issue an HTTP Deprecation header in responses to requests
+      using it.
+
+      API token authentication is required when using impersonation.
+
+      When a request requires authentication but none is provided (and
+      anonymous access is not available), the API responds with 401
+      Unauthorized and a WWW-Authenticate: Bearer header advertising the
+      expected scheme.
+
+Anonymous
+
+      When anonymous access is enabled and an anonymous account is
+      configured, the API can be accessed without authentication for
+      read-only operations.
+
+Cookie (Web UI)
+
+      Used internally by the MantisBT Web UI when JavaScript calls the
+      API on behalf of an already authenticated user session.
+
+
+6.2. Impersonation
+------------------
+
+Users with sufficient access (controlled by the
+$g_impersonate_user_threshold configuration option, default:
+ADMINISTRATOR) can make REST API calls on behalf of another user. Typical
+use cases include:
+
+  * 
+
+    Reproducing an issue as reported by a specific user
+
+  * 
+
+    Testing a user's access to projects, issues, and fields
+
+  * 
+
+    Performing operations on behalf of a service account
+
+To impersonate a user, include the X-Mantis-Username HTTP request header
+with the username of the target user. The following constraints apply:
+
+  * 
+
+    The caller must authenticate with an API token (the Authorization
+    header). Impersonation is not available with cookie or anonymous
+    authentication.
+
+  * 
+
+    The caller must have the access level defined by
+    $g_impersonate_user_threshold.
+
+  * 
+
+    A user cannot impersonate themselves.
+
+  * 
+
+    A user cannot impersonate another user whose access level is higher
+    than their own.
+
+  * 
+
+    The target user must be a valid, enabled user.
+
+
+6.2.1. Response Headers
+
+Every REST API response includes the following informational headers:
+
+X-Mantis-Username
+
+      The username under which the request was executed. When
+      impersonation is active, this reflects the impersonated user's
+      username rather than the caller's.
+
+X-Mantis-LoginMethod
+
+      The authentication method used for the request. Possible values are
+      api-token, cookie, and anonymous.
+
+
+6.3. Postman
 ------------
 
 Postman is a tool to enable REST API development and collaboration. It is
 used by MantisBT team to share the API definitions and enables the
 community to experiment with the API. Download Postman.
 
-Once Postman is installed, you should be able to bootstrap it with the
-MantisBT API collection via the MantisBT API documentation posted on
-Postman. Download Collection.
+The OpenAPI definition at api/rest/mantisbt_openapi.yaml is the only REST
+API contract. Contributors edit this file when adding or changing REST
+endpoints; the Postman collection and static documentation are generated
+from it.
 
-The MantisBT API Postman collection is also distributed with MantisBT in
-the `api/rest/api.postman_collection.json`. The Postman environment
-template is also available at `api/rest/env.postman_environment.json`.
+Install the pinned generation tools with npm ci, then run npm run
+api:generate. This creates the collection at
+api/rest/generated/mantisbt.postman_collection.json and a static Scalar
+documentation site at api/rest/generated/docs/index.html, as well as a
+Bruno collection at api/rest/generated/bruno/.
+
+Release builds created with build/buildrelease.py --docbook generate the
+same static site and include it at doc/en-US/rest-api/index.html. They
+also publish the Postman collection at
+doc/en-US/rest-api/mantisbt.postman_collection.json, alongside the Bruno
+collection at doc/en-US/rest-api/bruno/, the Administrator's Guide, and
+the Developer's Guide.
+
+Import the generated collection together with the retained environment
+template at api/rest/env.postman_environment.json. The collection uses
+its {{url}} and {{token}} variables, which the environment supplies for a
+local MantisBT installation and user API token.
 
 
-6.2. Exporting Postman Collection
----------------------------------
+6.4. Bruno
+----------
 
-The bundled Postman collection can be updated by clicking on the "..."
-next to "Mantis Bug Tracker REST API" and choosing "Export...". Then
-select "Collection v2.1" and click "Export" and select
-`api/rest/api.postman_collection.json`. Then follow the standard pull
-request and checkin process.
+Bruno is an open-source API client that stores collections as files. The
+generated collection uses Bruno's native classic .bru format and is
+created from the OpenAPI definition with npm run api:bruno at
+api/rest/generated/bruno/. The command installs Bruno's separately pinned
+toolchain from tools/bruno/ when needed.
+
+To use it, open the bruno directory from a release archive in Bruno as a
+collection. Select its Your MantisBT instance environment and set the
+protocol, hostname, port, basePath, and token variables for the target
+installation and user API token.
 
 
 
@@ -3168,6 +3472,16 @@ Chapter 7. MantisBT SOAP API
 
 The now deprecated MantisBT SOAP API is accessible at:
 https://server.com/mantis/api/soap/mantisconnect.php.
+
+The WSDL for a running MantisBT instance is available at
+https://server.com/mantis/api/soap/mantisconnect.php?wsdl. Use this
+instance-specific WSDL when generating client stubs, as MantisBT adjusts
+the service address to match its configured installation URL.
+
+Release archives include a static reference at
+doc/en-US/soap-api/index.html and the corresponding WSDL at
+doc/en-US/soap-api/mantisconnect.wsdl. The reference is generated from
+the same WSDL that defines the SOAP service.
 
 
 7.1. Java integration
@@ -3263,6 +3577,30 @@ Appendix A. Revision History
 ============================
 
 Revision History
+
+Revision 2.29-0
+
+Sun Nov 22 2026
+
+Damien Regad
+
+Release 2.29.0
+
+Revision 2.28-0
+
+Tue Dec 30 2025
+
+Damien Regad
+
+Release 2.28.0
+
+Revision 2.27-0
+
+Sun Sep 29 2024
+
+Damien Regad
+
+Release 2.27.0
 
 Revision 2.26-0
 

@@ -2,7 +2,7 @@
 /** MantisBT - a php based bugtracking system
  *
  * Copyright (C) 2000 - 2002  Kenzaburo Ito - kenito@300baud.org
- * Copyright (C) 2002 - 2016  MantisBT Team - mantisbt-dev@lists.sourceforge.net
+ * Copyright (C) 2002 - 2026  MantisBT Team - mantisbt-dev@lists.sourceforge.net
  *
  * MantisBT is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -30,7 +30,7 @@
  * ** http://www.mantisbt.org/wiki/doku.php/mantisbt:translationshowto **
  * **********************************************************************
  */
-/** Zazaki (Zazaki)
+/** Dimli (Zazaki)
  * 
  * See the qqq 'language' for message documentation incl. usage of parameters
  * To improve a translation please visit https://translatewiki.net
@@ -41,6 +41,7 @@
  * @author Asmen
  * @author Erdemaslancan
  * @author Gambollar
+ * @author GolyatGeri
  * @author Gırd
  * @author Kumkumuk
  * @author Mirzali
@@ -61,14 +62,10 @@ $s_plugin_MantisGraph_graph_imp_priority_title = 'Verorenê Grafiki heta';
 $s_plugin_MantisGraph_graph_imp_severity_title = 'Ciddiyetê Grafiki heta';
 $s_plugin_MantisGraph_graph_imp_category_title = 'Grafikê kategori heta';
 $s_plugin_MantisGraph_graph_imp_resolution_title = 'Grafikê Agozni heta';
+$s_plugin_MantisGraph_graph_project_title = 'Gorey Grafikê Proceyi';
 $s_plugin_MantisGraph_graph_developer_title = 'Hetê vıtaştoğê grafiki ra';
 $s_plugin_MantisGraph_graph_reporter_title = 'Hetê Reporter Graphsi ra';
 $s_plugin_MantisGraph_graph_issues_trend_title = 'Problemi a biy, hal biy u ê mendey';
-$s_plugin_MantisGraph_by_status_pct = 'Seyin weziyeti heta';
-$s_plugin_MantisGraph_by_priority_pct = 'Seyin verori heta';
-$s_plugin_MantisGraph_by_severity_pct = 'Verorin da seyin heta';
-$s_plugin_MantisGraph_by_category_pct = 'Goreyê sed ra kategoriye';
-$s_plugin_MantisGraph_by_resolution_pct = 'Seyina agozgi heta';
 $s_plugin_MantisGraph_by_severity_mix = 'Verori u weziyeti heta';
 $s_plugin_MantisGraph_by_priority_mix = 'Veroroi u weziyeti heta';
 $s_plugin_MantisGraph_by_resolution_mix = 'Agozi u weziyeti heta';
@@ -91,3 +88,4 @@ $s_plugin_MantisGraph_graph_topdev = 'Goreyê mewzuyanê sabitan raverberdoği';
 $s_plugin_MantisGraph_graph_opendev = 'Goreyê mewzuyanê akerdeyan raverberdoği';
 $s_plugin_MantisGraph_graph_topreporter_fixed = 'Goreyê mewzuyanê sabitan raportori';
 $s_plugin_MantisGraph_other_categories = 'kategoriyê bini (%d)';
+$s_plugin_MantisGraph_other_projects = 'Yobina procey (%d)';

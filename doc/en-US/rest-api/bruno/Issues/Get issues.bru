@@ -1,0 +1,299 @@
+meta {
+  name: Get issues
+  type: http
+  seq: 1
+  tags: [
+    Issues
+  ]
+}
+
+get {
+  url: {{baseUrl}}/api/rest/issues
+  body: none
+  auth: inherit
+}
+
+params:query {
+  project_id: 1
+  page: 1
+  select: id,summary,description
+  ~filter_id: 
+  ~page_size: 
+}
+
+headers {
+  @description('Username to impersonate for this request. Requires an authorized API token.')
+  ~X-Mantis-Username: 
+  @description('ETag returned by a prior issue read. A matching value returns 304 without a response body.')
+  ~If-None-Match: 
+}
+
+docs {
+  Returns issues visible to the effective user. Use `project_id` to scope the search and
+  `filter_id` for a built-in or saved filter. Results are paginated; omit `select` to use
+  the default issue fields. The response includes an `ETag`; send it in `If-None-Match`
+  to receive `304 Not Modified` when the result has not changed.
+}
+
+example {
+  name: 200 Response
+  description: Success
+  
+  request: {
+    url: {{baseUrl}}/api/rest/issues
+    method: GET
+    mode: none
+    params:query: {
+      project_id: 1
+      ~filter_id: 
+      ~page_size: 
+      page: 1
+      select: id,summary,description
+    }
+  
+    headers: {
+      ~X-Mantis-Username: 
+      ~If-None-Match: 
+    }
+  }
+  
+  response: {
+    headers: {
+      Content-Type: application/json
+    }
+  
+    status: {
+      code: 200
+      text: OK
+    }
+  
+    body: {
+      type: json
+      content: '''
+  
+      '''
+    }
+  }
+}
+
+example {
+  name: 304 Response
+  description: The requested issue has not changed since the supplied ETag.
+  
+  request: {
+    url: {{baseUrl}}/api/rest/issues
+    method: GET
+    mode: none
+    params:query: {
+      project_id: 1
+      ~filter_id: 
+      ~page_size: 
+      page: 1
+      select: id,summary,description
+    }
+  
+    headers: {
+      ~X-Mantis-Username: 
+      ~If-None-Match: 
+    }
+  }
+  
+  response: {
+    status: {
+      code: 304
+      text: Not Modified
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}
+
+example {
+  name: 400 Response
+  description: Bad Request
+  
+  request: {
+    url: {{baseUrl}}/api/rest/issues
+    method: GET
+    mode: none
+    params:query: {
+      project_id: 1
+      ~filter_id: 
+      ~page_size: 
+      page: 1
+      select: id,summary,description
+    }
+  
+    headers: {
+      ~X-Mantis-Username: 
+      ~If-None-Match: 
+    }
+  }
+  
+  response: {
+    status: {
+      code: 400
+      text: Bad Request
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}
+
+example {
+  name: 401 Response
+  description: Authentication is required or the supplied API token is invalid.
+  
+  request: {
+    url: {{baseUrl}}/api/rest/issues
+    method: GET
+    mode: none
+    params:query: {
+      project_id: 1
+      ~filter_id: 
+      ~page_size: 
+      page: 1
+      select: id,summary,description
+    }
+  
+    headers: {
+      ~X-Mantis-Username: 
+      ~If-None-Match: 
+    }
+  }
+  
+  response: {
+    status: {
+      code: 401
+      text: Unauthorized
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}
+
+example {
+  name: 403 Response
+  description: The authenticated user is not authorized for this operation, impersonation, or API access level.
+  
+  request: {
+    url: {{baseUrl}}/api/rest/issues
+    method: GET
+    mode: none
+    params:query: {
+      project_id: 1
+      ~filter_id: 
+      ~page_size: 
+      page: 1
+      select: id,summary,description
+    }
+  
+    headers: {
+      ~X-Mantis-Username: 
+      ~If-None-Match: 
+    }
+  }
+  
+  response: {
+    status: {
+      code: 403
+      text: Forbidden
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}
+
+example {
+  name: 404 Response
+  description: Entity not found
+  
+  request: {
+    url: {{baseUrl}}/api/rest/issues
+    method: GET
+    mode: none
+    params:query: {
+      project_id: 1
+      ~filter_id: 
+      ~page_size: 
+      page: 1
+      select: id,summary,description
+    }
+  
+    headers: {
+      ~X-Mantis-Username: 
+      ~If-None-Match: 
+    }
+  }
+  
+  response: {
+    status: {
+      code: 404
+      text: Not Found
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}
+
+example {
+  name: 503 Response
+  description: MantisBT is in offline mode and cannot process API requests.
+  
+  request: {
+    url: {{baseUrl}}/api/rest/issues
+    method: GET
+    mode: none
+    params:query: {
+      project_id: 1
+      ~filter_id: 
+      ~page_size: 
+      page: 1
+      select: id,summary,description
+    }
+  
+    headers: {
+      ~X-Mantis-Username: 
+      ~If-None-Match: 
+    }
+  }
+  
+  response: {
+    status: {
+      code: 503
+      text: Service Unavailable
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}

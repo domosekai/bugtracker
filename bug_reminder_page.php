@@ -34,7 +34,12 @@
  * @uses html_api.php
  * @uses lang_api.php
  * @uses print_api.php
+ *
+ * Unhandled exceptions will be caught by the default error handler
+ * @noinspection PhpUnhandledExceptionInspection
  */
+
+use Mantis\Exceptions\ClientException;
 
 require_once( 'core.php' );
 require_api( 'access_api.php' );
@@ -62,7 +67,7 @@ if( $t_bug->project_id != helper_get_current_project() ) {
 
 if( bug_is_readonly( $f_bug_id ) ) {
 	error_parameters( $f_bug_id );
-	trigger_error( ERROR_BUG_READ_ONLY_ACTION_DENIED, ERROR );
+	throw new ClientException( "Bug is read-only", ERROR_BUG_READ_ONLY_ACTION_DENIED );
 }
 
 access_ensure_bug_level( config_get( 'bug_reminder_threshold' ), $f_bug_id );
@@ -144,8 +149,10 @@ layout_page_begin();
 			</select>
 		</td>
 		<td>
-			<textarea name="bugnote_text" cols="65" rows="10"
-					  class="form-control <?php echo $t_bugnote_class; ?>"></textarea>
+			<textarea name="bugnote_text" class="form-control <?php echo $t_bugnote_class; ?>"
+					  cols="65" rows="10"
+					  maxlength="<?php echo config_get_global( 'max_textarea_length' ) ?>"
+			></textarea>
 		</td>
 	</tr>
 </table>
@@ -183,7 +190,7 @@ layout_page_begin();
 $_GET['id'] = $f_bug_id;
 $t_show_page_header = false;
 $t_force_readonly = true;
-$t_mantis_dir = dirname( __FILE__ ) . DIRECTORY_SEPARATOR;
+$t_mantis_dir = __DIR__ . DIRECTORY_SEPARATOR;
 $t_file = __FILE__;
 
 define( 'BUG_VIEW_INC_ALLOW', true );

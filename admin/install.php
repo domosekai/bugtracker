@@ -30,14 +30,14 @@
  */
 
 error_reporting( E_ALL );
-@set_time_limit( 0 );
+set_time_limit( 0 );
 
 # Load the MantisDB core in maintenance mode. This mode will assume that
 # config/config_inc.php hasn't been specified. Thus the database will not be opened
 # and plugins will not be loaded.
 const MANTIS_MAINTENANCE_MODE = true;
 
-require_once( dirname( __FILE__, 2 ) . '/core.php' );
+require_once( dirname( __DIR__ ) . '/core.php' );
 require_api( 'install_helper_functions_api.php' );
 require_api( 'crypto_api.php' );
 $g_error_send_page_header = false; # bypass page headers in error handler
@@ -48,30 +48,33 @@ $g_database_upgrade = false;
 /**
  * Print Test result
  *
- * @param integer $p_result    Result - BAD|GOOD.
- * @param boolean $p_hard_fail Fail installation or soft warning.
- * @param string  $p_message   Message to display to user.
+ * @param int    $p_result    Result - BAD|GOOD.
+ * @param bool   $p_hard_fail Fail installation or soft warning.
+ * @param string $p_message   Message to display to user.
+ *
  * @return void
  */
 function print_test_result( $p_result, $p_hard_fail = true, $p_message = '' ) {
 	global $g_failed;
-	echo '<td ';
 	if( BAD == $p_result ) {
 		if( $p_hard_fail ) {
 			$g_failed = true;
-			echo 'class="danger">BAD';
+			$t_class = 'danger';
+			$t_message = 'BAD';
 		} else {
-			echo 'class="warning">POSSIBLE PROBLEM';
+			$t_class = 'warning';
+			$t_message = 'POSSIBLE PROBLEM';
 		}
-		if( '' != $p_message ) {
-			echo '<br />' . $p_message;
+		if( $p_message ) {
+			$t_message .= '<br>'
+				# Restore <br> tags
+				. str_replace( '&lt;br&gt;', '<br>', string_html_specialchars( $p_message ) );
 		}
+	} else {
+		$t_class = 'success';
+		$t_message = 'GOOD';
 	}
-
-	if( GOOD == $p_result ) {
-		echo 'class="success">GOOD';
-	}
-	echo '</td>';
+	printf( '<td class="%s">%s</td>', $t_class, $t_message );
 }
 
 /**
@@ -327,15 +330,7 @@ if( 0 == $t_install_state ) {
 		true,
 		'Please install or enable the PHP mbstring extension'
 	);
-?>
-<!-- Check Safe Mode -->
-<?php
-print_test( 'Checking if safe mode is enabled for install script',
-	!ini_get( 'SAFE_MODE' ),
-	true,
-	'Disable safe_mode in php.ini before proceeding' ) ?>
 
-<?php
 	# Check for custom config files in obsolete locations
 	$t_config_files = array(
 		'config_inc.php' => 'move',
@@ -348,7 +343,7 @@ print_test( 'Checking if safe mode is enabled for install script',
 	);
 
 	foreach( $t_config_files as $t_file => $t_action ) {
-		$t_dir = dirname( __FILE__, 2 ) . '/';
+		$t_dir = dirname( __DIR__ ) . '/';
 		if( substr( $t_file, 0, 3 ) == 'mc_' ) {
 			$t_dir .= 'api/soap/';
 		}
@@ -479,12 +474,12 @@ if( 2 == $t_install_state ) {
 	</td>
 	<?php
 		$t_url_check = '';
+		$t_hard_fail = false;
 		if( !$f_path ) {
 			# Empty URL - warn admin about security risk
 			$t_url_check = "Using an empty path is a security risk, as MantisBT "
 				. "will dynamically set it based on headers from the HTTP request, "
 				. "exposing your system to Host Header Injection attacks.";
-			$t_hard_fail = false;
 		} else {
 			# Make sure we have a trailing '/'
 			$f_path = rtrim( $f_path, '/' ) . '/';
@@ -492,6 +487,7 @@ if( 2 == $t_install_state ) {
 			# Check that the URL is valid
 			if( !filter_var( $f_path, FILTER_VALIDATE_URL ) ) {
 				$t_url_check = "'$f_path' is not a valid URL.";
+				$t_hard_fail = true;
 			} else {
 				require_api( 'url_api.php' );
 				$t_page_contents = url_get( $f_path );
@@ -500,8 +496,10 @@ if( 2 == $t_install_state ) {
 				} elseif( false === strpos( $t_page_contents, 'MantisBT') ) {
 					$t_url_check = "Web page at '$f_path' does not appear to be a MantisBT site.";
 				}
+				if( $t_url_check ) {
+					$t_url_check .= "<br>The system will not function properly if this URL is not accessible.";
+				}
 			}
-			$t_hard_fail = true;
 		}
 
 		print_test_result( $t_url_check ? BAD : GOOD, $t_hard_fail, $t_url_check );
@@ -549,25 +547,24 @@ if( 2 == $t_install_state ) {
 <?php
 		$t_warning = '';
 		$t_error = '';
-		switch( $f_db_type ) {
-			case 'mysqli':
-				if( version_compare( $t_version_info['version'], DB_MIN_VERSION_MYSQL, '<' ) ) {
-					$t_error = 'MySQL ' . DB_MIN_VERSION_MYSQL . ' or later is required for installation';
-				}
-				break;
-			case 'mssqlnative':
-				if( version_compare( $t_version_info['version'], DB_MIN_VERSION_MSSQL, '<' ) ) {
-					$t_error = 'SQL Server (' . DB_MIN_VERSION_MSSQL . ') or later is required for installation';
-				}
-				break;
-			case 'pgsql':
-			default:
-				break;
-		}
-
 		if( is_null( $t_version_info ) ) {
-			$t_warning = "Unable to determine '$f_db_type' version. ($t_error).";
-			$t_error = '';
+			$t_warning = "Unable to determine '$f_db_type' version.";
+		} else {
+			switch( $f_db_type ) {
+				case 'mysqli':
+					if( version_compare( $t_version_info['version'], DB_MIN_VERSION_MYSQL, '<' ) ) {
+						$t_error = 'MySQL ' . DB_MIN_VERSION_MYSQL . ' or later is required for installation';
+					}
+					break;
+				case 'mssqlnative':
+					if( version_compare( $t_version_info['version'], DB_MIN_VERSION_MSSQL, '<' ) ) {
+						$t_error = 'SQL Server (' . DB_MIN_VERSION_MSSQL . ') or later is required for installation';
+					}
+					break;
+				case 'pgsql':
+				default:
+					break;
+			}
 		}
 		print_test_result(
 			( '' == $t_error ) && ( '' == $t_warning ),
@@ -613,7 +610,7 @@ if( 1 == $t_install_state ) {
 		<h4 class="widget-title lighter">
 			<?php echo
 				( $g_database_upgrade ? 'Upgrade Options' : 'Installation Options' ),
-				( $g_failed ? ': Checks Failed ' : '' )
+				( $g_failed ? ': Checks Failed - fix problems and try again' : '' )
 			?>
 		</h4>
 </div>
@@ -649,7 +646,7 @@ if( !$g_database_upgrade ) {
 ?>
 		</div>
 
-		<select id="db_type" name="db_type" class="input-sm">
+		<select id="db_type" name="db_type">
 <?php
 			# Build selection list of available DB types
 			$t_db_list = array(
@@ -760,10 +757,12 @@ if( !$g_database_upgrade ) {
 		echo "\t</td>\n\t<td>\n\t\t";
 		$t_required = $t_key == 'db_table_plugin_prefix' ? 'required' : '';
 		/** @noinspection HtmlUnknownAttribute */
-		printf( '<input id="%1$s" name="%1$s" type="text" class="table-prefix reset" %2$s value="%3$s">',
+		printf( '<input id="%1$s" name="%1$s" type="text" class="table-prefix reset" %2$s value="%3$s" data-defval="%4$s">',
 			$t_key,
 			$t_key == 'db_table_plugin_prefix' ? 'required' : '',
-			${'f_' . $t_key} // The actual value of the corresponding form variable
+			// The actual value of the corresponding form variable
+			string_html_specialchars( ${'f_' . $t_key} ),
+			string_html_specialchars( $t_value )
 		);
 		echo "\n&nbsp;";
 		printf( '<button id="%s" type="button" class="btn btn-sm btn-primary btn-white btn-round reset">%s</button>',
@@ -970,7 +969,7 @@ if( 3 == $t_install_state ) {
 		config_set_global( 'db_table_plugin_prefix', $f_db_table_plugin_prefix );
 		config_set_global( 'db_table_suffix', $f_db_table_suffix );
 		# database_api references this
-		require_once( dirname( __FILE__ ) . '/schema.php' );
+		require_once( __DIR__ . '/schema.php' );
 		$g_db = ADONewConnection( $f_db_type );
 		$t_result = @$g_db->Connect( $f_hostname, $f_admin_username, $f_admin_password, $f_database_name );
 		if( !$f_log_queries ) {
@@ -1001,7 +1000,12 @@ if( 3 == $t_install_state ) {
 
 		# Make sure we do the upgrades using UTF-8 if needed
 		if( $f_db_type === 'mysqli' ) {
-			$g_db->execute( 'SET NAMES UTF8' );
+			$sql = 'SET NAMES UTF8';
+			if( $f_log_queries ) {
+				echo $sql . ';' . PHP_EOL . PHP_EOL;
+			} else {
+				$g_db->execute( $sql );
+			}
 		}
 
 		/** @var ADODB_DataDict $t_dict */
@@ -1220,7 +1224,7 @@ if( 3 == $t_install_state ) {
 					if( $t_sql ) {
 						foreach( $t_sqlarray as $t_single_sql ) {
 							if( !empty( $t_single_sql ) ) {
-								$t_all_sql .= $t_single_sql . '<br />';
+								$t_all_sql .= $t_single_sql . '<br>';
 							}
 						}
 					}

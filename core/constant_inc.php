@@ -21,7 +21,7 @@
 /**
  * Mantis Version
  */
-define( 'MANTIS_VERSION', '2.26.2' );
+define( 'MANTIS_VERSION', '2.29.0' );
 define( 'FILTER_VERSION', 'v9' );
 
 # --- constants -------------------
@@ -34,8 +34,16 @@ define( 'BAD', 0 );
 define( 'GOOD', 1 );
 define( 'WARN', 2 );
 
-# PHP-related constants
-define( 'PHP_MIN_VERSION', '7.2.5' );
+# PHP version constants. PHP_VERSION:
+# - MUST¹ be >= PHP_MIN_VERSION and < PHP_MAX_VERSION
+# - SHOULD be < PHP_SUPPORTED_VERSION (Later versions have not been tested,
+#   there may be compatibility issues)
+# ¹ Enforced in core.php, MantisBT will halt if condition is not met.
+define( 'PHP_MIN_VERSION', '8.1.0' );
+//define( 'PHP_MAX_VERSION', '8.4.0' ); # Do not define (i.e. comment out) if there are no known restrictions
+define( 'PHP_SUPPORTED_VERSION', '8.5' ); # should be defined as X.Y (not X.Y.Z)
+
+# Other PHP-related constants
 define( 'PHP_CLI', 0 );
 define( 'PHP_CGI', 1 );
 
@@ -48,7 +56,6 @@ define( 'DB_MIN_VERSION_PGSQL', '9.2' );     # Earliest supported version as of 
 define( 'DB_MIN_VERSION_ORACLE', '11.2' );
 
 # error types
-define( 'ERROR', E_USER_ERROR );
 define( 'WARNING', E_USER_WARNING );
 define( 'NOTICE', E_USER_NOTICE );
 define( 'DEPRECATED', E_USER_DEPRECATED );
@@ -128,6 +135,10 @@ define( 'ETA_TWO_TO_THREE_DAYS', 30 );
 define( 'ETA_UNDER_ONE_WEEK', 40 );
 define( 'ETA_UNDER_ONE_MONTH', 50 );
 define( 'ETA_OVER_ONE_MONTH', 60 );
+
+# Category status
+define( 'CATEGORY_STATUS_DISABLED', 0 );
+define( 'CATEGORY_STATUS_ENABLED', 1 );
 
 # project view_state
 define( 'VS_PUBLIC', 10 );
@@ -240,6 +251,7 @@ define( 'PLUGIN_PRIORITY_HIGH', 5 );
 # error messages
 define( 'ERROR_PHP', -1 );
 define( 'ERROR_GENERIC', 0 );
+define( 'ERROR_GENERIC_DETAILS', 32 );
 define( 'ERROR_SQL', 1 );
 define( 'ERROR_REPORT', 3 );
 define( 'ERROR_NO_FILE_SPECIFIED', 4 );
@@ -368,7 +380,7 @@ define( 'ERROR_CATEGORY_DUPLICATE', 1500 );
 define( 'ERROR_NO_COPY_ACTION', 1501 );
 define( 'ERROR_CATEGORY_NOT_FOUND', 1502 );
 define( 'ERROR_CATEGORY_NOT_FOUND_FOR_PROJECT', 1503 );
-define( 'ERROR_CATEGORY_CANNOT_DELETE_DEFAULT', 1504 );
+define( 'ERROR_CATEGORY_CANNOT_UPDATE_DEFAULT', 1504 );
 define( 'ERROR_CATEGORY_CANNOT_DELETE_HAS_ISSUES', 1505 );
 
 # ERROR_VERSION_*
@@ -425,6 +437,8 @@ define( 'ERROR_PLUGIN_INVALID_PAGE', 2507 );
 define( 'ERROR_PLUGIN_INVALID_FILE', 2508 );
 define( 'ERROR_PLUGIN_FILE_NOT_FOUND', 2509 );
 define( 'ERROR_PLUGIN_CLASS_NOT_FOUND', 2510 );
+define( 'ERROR_PLUGIN_ENTITY_NOT_FOUND', 2511 );
+define( 'ERROR_PLUGIN_RUNTIME', 2512 );
 define( 'ERROR_PLUGIN_GENERIC', 2599 );
 
 # ERROR_COLUMNS_*
@@ -443,6 +457,9 @@ define( 'ERROR_CRYPTO_MASTER_SALT_INVALID', 2900 );
 
 # ERROR_API_TOKEN_*
 define( 'ERROR_API_TOKEN_NAME_NOT_UNIQUE', 3000 );
+
+# ERROR_GRAPH_*
+define( 'ERROR_GRAPH_TOOL_NOT_FOUND', 3100 );
 
 # Generic position constants
 define( 'POSITION_NONE', 0 );
@@ -527,6 +544,7 @@ define( 'TOKEN_AUTHENTICATED', 4 );
 define( 'TOKEN_COLLAPSE', 5 );
 define( 'TOKEN_ACCOUNT_VERIFY', 6 );
 define( 'TOKEN_ACCOUNT_ACTIVATION', 7 );
+define( 'TOKEN_ACCOUNT_CHANGE_EMAIL', 8 );
 define( 'TOKEN_USER', 1000 );
 
 # Token expiry durations (in seconds)
@@ -590,10 +608,6 @@ define( 'EVENT_TYPE_OUTPUT', 2 );
 define( 'EVENT_TYPE_CHAIN', 3 );
 define( 'EVENT_TYPE_FIRST', 4 );
 
-# Timeline types
-define( 'TIMELINE_TARGETTED', 1 );
-define( 'TIMELINE_FIXED', 2 );
-
 # PHPMailer Methods
 define( 'PHPMAILER_METHOD_MAIL', 0 );
 define( 'PHPMAILER_METHOD_SENDMAIL', 1 );
@@ -609,10 +623,13 @@ define( 'EMAIL_SHUTDOWN_FORCE', 2 );
 # divided by 4 (bytes per unicode char), see #20431:52209 for details.
 define( 'DB_FIELD_SIZE_USERNAME', 191 );
 define( 'DB_FIELD_SIZE_REALNAME', 255 );
+define( 'DB_FIELD_SIZE_EMAIL', 191 );
 define( 'DB_FIELD_SIZE_PASSWORD', 64 );
+define( 'DB_FIELD_SIZE_BUG_SUMMARY', 128 );
 define( 'DB_FIELD_SIZE_API_TOKEN_NAME', 128 );
 define( 'DB_FIELD_SIZE_HISTORY_VALUE', 255 );
 define( 'DB_FIELD_SIZE_FILENAME', 250 );
+define( 'DB_FIELD_SIZE_CF_DEFAULT_VALUE', 255 );
 
 # Maximum size for the user's password when storing it as a hash
 define( 'PASSWORD_MAX_SIZE_BEFORE_HASH', 1024 );
@@ -624,25 +641,34 @@ define( 'LINKS_SAME_WINDOW', 1 );
 define( 'LINKS_NEW_WINDOW', 2 );
 define( 'LINKS_NOOPENER', 4 );
 define( 'LINKS_NOREFERRER', 8 );
+define( 'LINKS_NOFOLLOW_EXTERNAL', 16);
 
 # Auth Related Constants
 define( 'API_TOKEN_LENGTH', 32 );
 
 # Obsolete / deprecated constants
-# Defined below for backwards-compatibility purposes -- Do not use them
-#        Constant                                   # Replaced by
-define( 'UNABLE_TO_DUPLICATE', 40 );                # UNABLE_TO_REPRODUCE
-define( 'ERROR_BUG_RESOLVED_ACTION_DENIED', 1102 ); # N/A
-define( 'LOG_SOAP', 64 );                           # LOG_WEBSERVICE
-define( 'FTP', 1 );                                 # DISK
-define( 'ERROR_FTP_CONNECT_ERROR', 16 );            # N/A
+# Kept for backwards-compatibility purposes -- Do not use them
+/** @deprecated 1.3.0 Use UNABLE_TO_REPRODUCE instead. */
+define( 'UNABLE_TO_DUPLICATE', 40 );
+/** @deprecated 1.3.0 Should no longer be used (no replacement). */
+define( 'ERROR_BUG_RESOLVED_ACTION_DENIED', 1102 );
+/** @deprecated 1.3.0 Use LOG_WEBSERVICE instead. */
+define( 'LOG_SOAP', 64 );
+/** @deprecated 1.3.0 Attachment storage on FTP is no longer supported, use DISK. */
+define( 'FTP', 1 );
+/** @deprecated 1.3.0 Attachment storage on FTP is no longer supported, use DISK. */
+define( 'ERROR_FTP_CONNECT_ERROR', 16 );
+/** @deprecated 2.11.0 Should no longer be used (no replacement). */
 define( 'ERROR_USER_NOT_FOUND', 801 );
+/** @deprecated 2.16.0 Should no longer be used (no replacement). */
 define( 'ERROR_USER_REAL_MATCH_USER', 807 );
+/** @deprecated 2.29.0 Throw an Exception or use E_USER_ERROR instead. */
+define( 'ERROR', E_USER_ERROR );
 
 # JQuery
 # hashes acquired with command 'cat file.js | openssl dgst -sha256 -binary | openssl enc -base64 -A'
-define( 'JQUERY_VERSION', '2.2.4' );
-define( 'JQUERY_HASH', 'sha256-BbhdlvQf/xTY9gja0Dq3HiwQF8LaCRTXxZKRutelT44=' );
+define( 'JQUERY_VERSION', '3.7.1' );
+define( 'JQUERY_HASH', 'sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=' );
 
 # Bootstrap & FontAwesome
 define( 'BOOTSTRAP_VERSION', '3.4.1' );
@@ -654,9 +680,9 @@ define( 'FONT_AWESOME_HASH', 'sha384-wvfXpqpZZVQGK6TAh5PVlGOfQNHSoD2xbE+QkPxCAFl
 # Moment & DateTimePicker
 define( 'MOMENT_VERSION', '2.29.4' );
 define( 'MOMENT_HASH', 'sha512-42PE0rd+wZ2hNXftlM78BSehIGzezNeQuzihiBCvUEB3CVxHvsShF86wBWwQORNxNINlBPuq7rG4WWhNiTVHFg==' );
-define( 'DATETIME_PICKER_VERSION', '4.17.47' );
-define( 'DATETIME_PICKER_HASH_JS', 'sha256-5YmaxAwMjIpMrVlK84Y/+NjCpKnFYa8bWWBbUHSBGfU=' );
-define( 'DATETIME_PICKER_HASH_CSS', 'sha256-yMjaV542P+q1RnH6XByCPDfUFhmOafWbeLPmqKh11zo=' );
+define( 'DATETIME_PICKER_VERSION', '4.17.49' );
+define( 'DATETIME_PICKER_HASH_JS', 'sha256-dYxUtecag9x4IaB2vUNM34sEso6rWTgEche5J6ahwEQ=' );
+define( 'DATETIME_PICKER_HASH_CSS', 'sha256-9FNpuXEYWYfrusiXLO73oIURKAOVzqzkn69cVqgKMRY=' );
 
 # Tyeahead JS
 define( 'TYPEAHEAD_VERSION', '1.3.4' );
@@ -686,8 +712,10 @@ define( 'DB_MAX_INT', 2147483647 );
 # HTTP Status Codes
 define( 'HTTP_STATUS_SUCCESS', 200 );
 define( 'HTTP_STATUS_CREATED', 201 );
+define( 'HTTP_STATUS_ACCEPTED', 202 );
 define( 'HTTP_STATUS_NO_CONTENT', 204 );
 define( 'HTTP_STATUS_NOT_MODIFIED', 304 );
+define( 'HTTP_STATUS_TEMPORARY_REDIRECT', 307 );
 define( 'HTTP_STATUS_BAD_REQUEST', 400 );
 define( 'HTTP_STATUS_UNAUTHORIZED', 401 );
 define( 'HTTP_STATUS_FORBIDDEN', 403 );
@@ -706,6 +734,9 @@ define( 'HEADER_VERSION', 'X-Mantis-Version' );
 define( 'HEADER_IF_MATCH', 'If-Match' );
 define( 'HEADER_IF_NONE_MATCH', 'If-None-Match' );
 define( 'HEADER_ETAG', 'ETag' );
+define( 'HEADER_WWW_AUTHENTICATE', 'WWW-Authenticate' );
+define( 'HEADER_DEPRECATION', 'Deprecation' );
+define( 'HEADER_LINK', 'Link' );
 
 # LOGIN METHODS
 define( 'LOGIN_METHOD_COOKIE', 'cookie' );

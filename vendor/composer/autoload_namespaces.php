@@ -7,6 +7,6 @@ $baseDir = dirname($vendorDir);
 
 return array(
     'Pimple' => array($vendorDir . '/pimple/pimple/src'),
-    'Parsedown' => array($vendorDir . '/erusev/parsedown'),
+    'Parsedown' => array($vendorDir . '/parsedown/parsedown'),
     'HTMLPurifier' => array($vendorDir . '/ezyang/htmlpurifier/library'),
 );

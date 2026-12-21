@@ -1,0 +1,262 @@
+meta {
+  name: Delete an issue
+  type: http
+  seq: 6
+  tags: [
+    Issues
+  ]
+}
+
+delete {
+  url: {{baseUrl}}/api/rest/issues/:id
+  body: none
+  auth: inherit
+}
+
+params:path {
+  @description('The issue ID')
+  id: 123
+}
+
+headers {
+  @description('Username to impersonate for this request. Requires an authorized API token.')
+  ~X-Mantis-Username: 
+  @description('ETag returned by a prior issue read. The operation fails with 412 if it no longer matches.')
+  ~If-Match: 
+}
+
+docs {
+  Deletes an issue. Supply the current `ETag` in `If-Match` to ensure that the issue was
+  not changed after it was read.
+}
+
+example {
+  name: 204 Response
+  description: Operation completed successfully with no response body
+  
+  request: {
+    url: {{baseUrl}}/api/rest/issues/:id
+    method: DELETE
+    mode: none
+    params:path: {
+      id: 123
+    }
+  
+    headers: {
+      ~X-Mantis-Username: 
+      ~If-Match: 
+    }
+  }
+  
+  response: {
+    status: {
+      code: 204
+      text: No Content
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}
+
+example {
+  name: 400 Response
+  description: Bad Request
+  
+  request: {
+    url: {{baseUrl}}/api/rest/issues/:id
+    method: DELETE
+    mode: none
+    params:path: {
+      id: 123
+    }
+  
+    headers: {
+      ~X-Mantis-Username: 
+      ~If-Match: 
+    }
+  }
+  
+  response: {
+    status: {
+      code: 400
+      text: Bad Request
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}
+
+example {
+  name: 401 Response
+  description: Authentication is required or the supplied API token is invalid.
+  
+  request: {
+    url: {{baseUrl}}/api/rest/issues/:id
+    method: DELETE
+    mode: none
+    params:path: {
+      id: 123
+    }
+  
+    headers: {
+      ~X-Mantis-Username: 
+      ~If-Match: 
+    }
+  }
+  
+  response: {
+    status: {
+      code: 401
+      text: Unauthorized
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}
+
+example {
+  name: 403 Response
+  description: The authenticated user is not authorized for this operation, impersonation, or API access level.
+  
+  request: {
+    url: {{baseUrl}}/api/rest/issues/:id
+    method: DELETE
+    mode: none
+    params:path: {
+      id: 123
+    }
+  
+    headers: {
+      ~X-Mantis-Username: 
+      ~If-Match: 
+    }
+  }
+  
+  response: {
+    status: {
+      code: 403
+      text: Forbidden
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}
+
+example {
+  name: 404 Response
+  description: Entity not found
+  
+  request: {
+    url: {{baseUrl}}/api/rest/issues/:id
+    method: DELETE
+    mode: none
+    params:path: {
+      id: 123
+    }
+  
+    headers: {
+      ~X-Mantis-Username: 
+      ~If-Match: 
+    }
+  }
+  
+  response: {
+    status: {
+      code: 404
+      text: Not Found
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}
+
+example {
+  name: 412 Response
+  description: The supplied If-Match value does not match the current issue ETag.
+  
+  request: {
+    url: {{baseUrl}}/api/rest/issues/:id
+    method: DELETE
+    mode: none
+    params:path: {
+      id: 123
+    }
+  
+    headers: {
+      ~X-Mantis-Username: 
+      ~If-Match: 
+    }
+  }
+  
+  response: {
+    status: {
+      code: 412
+      text: Precondition Failed
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}
+
+example {
+  name: 503 Response
+  description: MantisBT is in offline mode and cannot process API requests.
+  
+  request: {
+    url: {{baseUrl}}/api/rest/issues/:id
+    method: DELETE
+    mode: none
+    params:path: {
+      id: 123
+    }
+  
+    headers: {
+      ~X-Mantis-Username: 
+      ~If-Match: 
+    }
+  }
+  
+  response: {
+    status: {
+      code: 503
+      text: Service Unavailable
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}

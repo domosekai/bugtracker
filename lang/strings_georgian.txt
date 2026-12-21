@@ -2,7 +2,7 @@
 /** MantisBT - a php based bugtracking system
  *
  * Copyright (C) 2000 - 2002  Kenzaburo Ito - kenito@300baud.org
- * Copyright (C) 2002 - 2016  MantisBT Team - mantisbt-dev@lists.sourceforge.net
+ * Copyright (C) 2002 - 2026  MantisBT Team - mantisbt-dev@lists.sourceforge.net
  *
  * MantisBT is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -105,7 +105,8 @@ $s_bug_relationships = 'ურთიერთობები';
 $s_empty_password_sure_msg = 'მომხმარებელს მინიჭებული აქვს ცარიელი პაროლი. დატწმუნებული ხართ თქვენს მოქმედებაში?';
 $s_empty_password_button = 'ცარილელი პაროლის გამოყენება';
 $s_reauthenticate_title = 'ავტორიზირება';
-$s_reauthenticate_message = 'თქვენ იმყოფებით დაცულ გვერდზე და თქვენს სესიას ვადა გაუვიდა. გაგრძელებისთვის გთხოვთ გაიაროთ ავტორიზაცია.';
+$s_reauthenticate_session_expired = 'თქვენ იმყოფებით დაცულ გვერდზე და თქვენს სესიას ვადა გაუვიდა.';
+$s_reauthenticate_message = 'გაგრძელებისთვის გთხოვთ გაიაროთ ავტორიზაცია.';
 $s_no_category = '(კატეგორიის გარეშე)';
 $s_global_categories = 'გლობალური კატეგორიები';
 $s_duplicate_of = 'დუბლიკატი';
@@ -159,8 +160,6 @@ $s_product_version_group_bugs_button = 'პროდუქტის ვერს
 $s_due_date_group_bugs_button = 'დედლაინის განახლება';
 $s_update_severity_button = 'სიმძიმის განახლება';
 $s_hide_button = 'აჩვენე მხოლოდ მონიშნულები';
-$s_printing_preferences_title = 'აირჩიეთ ველები ბეჭდვისთვის';
-$s_printing_options_link = 'ბეჭდვის ოპციები';
 $s_bugnote_date = 'შენიშვნის თარიღი';
 $s_bugnote_description = 'შენიშვნის აღწერა';
 $s_login_error = 'მომხმარებელი შესაძლოა დაბლოკილია ან გათიშული ან მომხმარებლის სახელი/პაროლი არასწორია.';
@@ -169,7 +168,6 @@ $s_prefix_for_deleted_users = 'მომხმარებელი';
 $s_administrator = 'ადმინისტრატორი';
 $s_myself = 'მე თვითონ';
 $s_default_access_level = 'სტანდარტული დაშვების დონე';
-$s_issue_status_percentage = 'მოთხოვნის სტატუსის პროცენტი';
 $s_access_levels_enum_string = '10:მნახველი,25:რეპორტერი,40:გამნახლებელი,55:დეველოპერი,70:მენეჯერი,90:ადმინისტრატორი';
 $s_no_access = 'დაშვება არ არის';
 $s_project_status_enum_string = '10:დეველოპმეტი,30:რელიზი,50:სტაბილური,70:მოძველებული';
@@ -537,9 +535,6 @@ $s_account_unlock_button = 'მომხმარებლის ანგარ
 $s_reset_password_button = 'პაროლის აღდგენა';
 $s_delete_user_button = 'მომხმარებლის წაშლა';
 $s_impersonate_user_button = 'მომხმარებლის ჩატვირთვა';
-$s_show_all_users = 'ყველა';
-$s_users_unused = 'გამოუყენებელი';
-$s_users_new = 'ახალი';
 $s_account_unlock_msg = 'მომხმარებლის ანგარიშს ბლოკი მოიხსნა.';
 $s_manage_user_updated_msg = 'მომხმარებლის ანგარიში წარმატებით განახლდა...';
 $s_email_user_updated_subject = 'მომხმარებლის ანგარიში განახლდა';
@@ -782,16 +777,12 @@ $s_after_date = 'შემდეგ';
 $s_from_date = 'გამომგზავნი';
 $s_wiki = 'Wiki';
 $s_tag_name = 'სახელი';
-$s_tag_creator = 'შემქმნელი';
-$s_tag_created = 'შექმნის თარიღი';
-$s_tag_updated = 'ბოლო განახლება';
 $s_tag_statistics = 'მომხმარებლის სტატისტიკა';
 $s_tag_delete_button = 'ტეგის წაშლა';
 $s_tag_delete_message = 'დარწმუნებული ხართ, რომ გსურთ ამ ტეგის წაშლა?';
 $s_tag_existing = 'არსებული დასათაურებები:';
 $s_tag_attach = 'მიმაგრება';
 $s_tag_attach_long = 'საკვანძო სიტყვების მიმაგრება';
-$s_show_all_tags = 'ყველა';
 $s_time_tracking_cost = 'ღირებულება';
 $s_time_tracking_stopwatch_start = 'დაწყება';
 $s_time_tracking_stopwatch_stop = 'შეჩერება';
@@ -887,3 +878,7 @@ $s_move = 'გადატანა';
 $s_close = 'დახურვა';
 $s_add = 'დამატება';
 $s_login = 'შესვლა';
+$s_filter_all = 'ყველა';
+$s_filter_new = 'ახალი';
+$s_filter_unused_tags = 'გამოუყენებელი';
+$s_filter_unused = 'გამოუყენებელი';

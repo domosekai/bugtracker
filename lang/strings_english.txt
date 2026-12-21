@@ -137,7 +137,8 @@ $s_bug_relationships = 'Relationships';
 $s_empty_password_sure_msg = 'The user has an empty password. Are you sure that is what you want?';
 $s_empty_password_button = 'Use Empty Password';
 $s_reauthenticate_title = 'Authenticate';
-$s_reauthenticate_message = 'You are visiting a secure page, and your secure session has expired. Please authenticate yourself to continue.';
+$s_reauthenticate_session_expired = 'You are visiting a secure page, and your secure session has expired.';
+$s_reauthenticate_message = 'Please authenticate yourself to continue.';
 
 $s_no_category = '(No Category)';
 $s_global_categories = 'Global Categories';
@@ -145,6 +146,7 @@ $s_inherit = 'Inherit Categories';
 $s_inherit_global = 'Inherit Global Categories';
 $s_inherit_parent = 'Inherit Parent Categories';
 $s_update_subproject_inheritance = 'Update Subproject Inheritance';
+$s_category_disabled = 'Category has been disabled, please select another one';
 
 $s_duplicate_of = 'duplicate of';
 $s_has_duplicate = 'has duplicate';
@@ -221,10 +223,6 @@ $s_update_severity_button = 'Update Severity';
 # print_all_bug_page.php : display selected issues
 $s_hide_button = 'Display selected only';
 
-# print_all_bug_options.php : printing preferences
-$s_printing_preferences_title = 'Choose fields to print';
-$s_printing_options_link = 'Printing Options';
-
 # word and excel export
 $s_bugnote_title = 'Note handler';
 $s_bugnote_date = 'Date of note';
@@ -243,7 +241,6 @@ $s_administrator = 'administrator';
 $s_myself = 'Myself';
 $s_default_access_level = 'Default access level';
 
-$s_issue_status_percentage = 'Issue Status Percentage';
 
 # Enum Strings
 $s_access_levels_enum_string = '10:viewer,25:reporter,40:updater,55:developer,70:manager,90:administrator';
@@ -278,6 +275,10 @@ If you requested this verification, visit the following URL to change your passw
 $s_reset_request_admin_msg = 'Your password has been reset. Please visit the following URL to set a new one:';
 
 $s_reset_request_in_progress_msg = 'If you supplied the correct username and e-mail address for your account, we will now have sent a confirmation message to that e-mail address. Once the message has been received, follow the instructions provided to change the password on your account.';
+
+$s_verify_email_msg = 'Someone (presumably you) modified the email address associated with the account mentioned below. The old email address will remain active until you confirm this change.
+
+To validate the new email, please visit the following URL:';
 
 $s_email_notification_title_for_status_bug_new = 'The following issue is now in status NEW (again)';
 $s_email_notification_title_for_status_bug_feedback = 'The following issue requires FEEDBACK.';
@@ -604,7 +605,6 @@ $s_last_edited = 'Last edited:';
 $s_hide_content = 'Hide Content';
 $s_show_content = 'Show Content';
 $s_file_icon_description = '%1$s file icon';
-$s_unknown_file_extension = 'unknown';
 
 # html_api.php
 $s_webmaster_contact_information = 'Contact <a href="mailto:%1$s" title="Contact the webmaster via e-mail.">administrator</a> for assistance';
@@ -615,6 +615,8 @@ $s_page_execution_time = 'Page execution time: %1$s seconds';
 $s_memory_usage = 'Memory usage: %1$s KiB';
 
 # log_api.php
+$s_debug_log = 'Debug Log';
+$s_debug_log_empty = 'The log is empty.';
 $s_log_page_number = 'Number';
 $s_log_page_time = 'Execution time';
 $s_log_page_caller = 'Caller';
@@ -624,13 +626,11 @@ $s_log_page_event = 'Event';
 $s_please_report = 'Please report this to the %1$s.';
 
 # login.php
-$s_warning_plain_password_authentication = '<strong>Warning:</strong> Plain password authentication is used, this will expose your passwords to administrators.';
 $s_warning_default_administrator_account_present = '<strong>Warning:</strong> You should disable the default \'administrator\' account or change its password.';
 $s_warning_admin_directory_present = '<strong>Warning:</strong> "admin" directory should be removed, or access to it restricted.';
 $s_warning_host_header_injection_hazard = '<strong>Warning:</strong> "path" was not defined in config_inc.php. Leaving it empty is a security risk, as the path will be set based on headers from the HTTP request, exposing your system to Host Header Injection attacks.';
 $s_warning_change_setting = '<strong>Warning:</strong> "%1$s" is not set to its default value (%2$s).';
 $s_warning_security_hazard = 'This is a potential security hazard as it can expose sensitive information.';
-$s_warning_integrity_hazard = 'This will cause MantisBT to continue when errors occurs and may lead to system/data integrity issues.';
 $s_warning_debug_email = '<strong>Warning:</strong> "<code>debug_email</code>" is not set to <code>OFF</code>, all notification e-mails will be sent to "%1$s".';
 $s_error_database_no_schema_version = '<strong>Error:</strong> Your Database schema version is 0. This can happen either because the database is corrupt or the value of "database_version" could not be retrieved from the config table or the database structure is from an outdated version of MantisBT (pre 1.0.0).';
 $s_error_database_version_out_of_date_2 = '<strong>Warning:</strong> The database structure may be out of date. Please upgrade <a href="admin/install.php">here</a> before logging in.';
@@ -658,6 +658,12 @@ $s_lost_password_subject = 'Password Reset';
 $s_lost_password_info = 'To reinstate your lost password, please supply the name and e-mail address for the account.<br /><br />If the data corresponds to a valid account, you will be sent a special URL via e-mail that contains a validation code for your account. Please follow this link to change your password.';
 $s_lost_password_confirm_hash_OK = 'Your confirmation has been accepted. Please update your password.';
 
+# verify_email.php
+$s_verify_email_title = 'Verify Email Address';
+$s_verify_email_pending = 'New email address "%1$s" is pending verification.';
+$s_verify_email_warning = 'Your new email address "%1$s" has been verified.';
+$s_verify_email_confirm_msg = 'To validate the change of email address, a confirmation message has been sent to "%1$s". The old address will remain active until the new one has been verified.';
+
 # main_page.php
 $s_open_and_assigned_to_me_label = 'Open and assigned to me:';
 $s_open_and_reported_to_me_label = 'Open and reported by me:';
@@ -683,6 +689,7 @@ $s_create_new_account_title = 'Create New Account';
 $s_verify_password = 'Verify Password';
 $s_enabled = 'Enabled';
 $s_enabled_label = 'Enabled';
+$s_disabled = 'Disabled';
 $s_protected = 'Protected';
 $s_protected_label = 'Protected';
 $s_create_user_button = 'Create User';
@@ -720,6 +727,8 @@ $s_p = 'p';
 $s_date_created = 'Date Created';
 $s_last_visit = 'Last Visit';
 $s_last_visit_label = 'Last Visit:';
+$s_failed_login_count = 'Failed Logins';
+$s_locked = 'Account Locked';
 $s_edit_user_link = 'Edit User';
 $s_search_user_hint = 'Username, Real Name or E-mail';
 
@@ -818,7 +827,7 @@ $s_plugin = 'Plugin';
 $s_plugins_installed = 'Installed Plugins';
 $s_plugins_available = 'Available Plugins';
 $s_plugins_missing = 'Missing or Invalid Plugins';
-$s_plugins_missing_description = 'The Plugins in the list below are registered, but their source code could not be found in, or loaded from "%s".<br>Try reinstalling or removing them.';
+$s_plugins_missing_description = 'The Plugins in the list below are either<ul><li>registered, but their source code could not be found in or loaded from "%s"</li><li>installed, but they could not be initialized.</li></ul>Try reinstalling or removing them.';
 $s_plugin_description = 'Description';
 $s_plugin_problem_description = 'Problem Description';
 $s_plugin_author = 'Author: %1$s';
@@ -844,7 +853,9 @@ $s_plugin_invalid_status_message = 'The following required properties are not de
 $s_plugin_missing_description = 'Missing Plugin';
 $s_plugin_missing_status_message = 'The plugin is installed in the Mantis database, but could not be loaded.';
 $s_plugin_missing_class_description = 'Missing Plugin Base Class';
-$s_plugin_missing_class_status_message = 'A directory for this Plugin was found, but there was no corresponding Plugin code inside of it. Make sure the directory\'s name matches the Plugin\'s base name (case sensitive)';
+$s_plugin_missing_class_status_message = 'A directory for this Plugin was found, but there is no corresponding Plugin code inside of it. Make sure that: the directory\'s name matches the Plugin\'s base name "%1$s" (case sensitive), a PHP file with the same name exists in the directory, and it defines a Class named "%2$s" extending MantisPlugin.';
+$s_plugin_missing_event = 'Missing Events';
+$s_plugin_missing_event_status_message = 'The Plugin is attempting to hook undeclared Events: %s.';
 
 # manage_proj_add.php
 $s_project_added_msg = 'Project has been successfully added...';
@@ -959,20 +970,19 @@ $s_confirm_account_pruning = 'Are you sure you want to delete old accounts that 
 # manage_user_page.php
 $s_edit_user_title = 'Edit User';
 $s_account_unlock_button = 'Unlock Account';
+$s_clear_failed_logins = 'Clear Failed logins';
 $s_reset_password_button = 'Reset Password';
 $s_delete_user_button = 'Delete User';
 $s_impersonate_user_button = 'Impersonate User';
 $s_reset_password_msg = 'Reset Password sends the confirmation URL via e-mail.';
 $s_reset_password_msg2 = 'Reset Password resets the password to be blank.';
-$s_show_all_users = 'All';
-$s_users_unused = 'Unused';
-$s_users_new = 'New';
 $s_email_not_unique = 'Email address is associated with at least one other user account';
 
 # manage_user_reset.php
 $s_account_reset_msg = 'A confirmation request has been sent to the selected user\'s e-mail address. Using this, the user will be able to change their password.';
 $s_account_reset_msg2 = 'Account password has been set to blank...';
 $s_account_unlock_msg = 'The account has been unlocked.';
+$s_clear_failed_logins_msg = 'Failed Logins count has been reset.';
 
 # manage_user_update.php
 $s_manage_user_updated_msg = 'Account successfully updated...';
@@ -1110,6 +1120,7 @@ $s_assign_to = 'Assign To';
 $s_additional_information = 'Additional Information';
 $s_submit_report_button = 'Submit Issue';
 $s_check_report_more_bugs = 'check to report more issues';
+$s_submitted_for_moderation = 'Your action has been submitted for moderation and will appear once it is approved.';
 
 # report_bug_page.php
 $s_report_stay = 'Report Stay';
@@ -1322,6 +1333,7 @@ $s_bytes = 'bytes';
 $s_kib = 'KiB';
 $s_attachment_missing = 'Attachment missing';
 $s_attachment_count = 'Attachment count';
+$s_bugnotes_count = 'Issue Notes count';
 $s_view_attachments_for_issue = 'View %1$d attachment(s) for issue #%2$d';
 $s_warning_update_custom_field_type = '<strong>Warning:</strong> Custom field "%1$s" already has stored values. Changing field type may cause errors and unexpected behaviour if existing values are not consistent with the field\'s new type. To proceed, click the button below';
 
@@ -1482,16 +1494,12 @@ $s_tags = 'Tags';
 $s_tag_details = 'Tag Details: %1$s';
 $s_tag_id = 'Tag ID';
 $s_tag_name = 'Name';
-$s_tag_creator = 'Creator';
-$s_tag_created = 'Date Created';
-$s_tag_updated = 'Last Updated';
-$s_tag_description = 'Tag Description';
 $s_tag_statistics = 'Usage Statistics';
 $s_tag_update = 'Update Tag: %1$s';
 $s_tag_update_return = 'Back to Tag';
 $s_tag_update_button = 'Update Tag';
 $s_tag_delete_button = 'Delete Tag';
-$s_tag_delete_message = 'Are you sure you wish to delete this tag?';
+$s_tag_delete_message = 'Are you sure you wish to delete tag "%1$s"?';
 $s_tag_existing = 'Existing tags';
 $s_tag_none_attached = 'No tags attached.';
 $s_tag_attach = 'Attach';
@@ -1508,9 +1516,8 @@ $s_tag_history_detached = 'Tag Detached';
 $s_tag_history_renamed = 'Tag Renamed';
 $s_tag_related = 'Related Tags';
 $s_tag_related_issues = 'Shared Issues (%1$s)';
-$s_tag_stats_attached = 'Issues attached: %1$s';
+$s_tag_stats_attached = 'Issues attached';
 $s_tag_create = 'Create Tag';
-$s_show_all_tags = 'All';
 
 # Time Tracking
 $s_time_tracking_billing_link = 'Time Tracking';
@@ -1565,6 +1572,7 @@ $s_database_information = 'MantisBT Database Information';
 $s_path_information = 'MantisBT Path Information';
 $s_mantisbt_database_statistics = 'MantisBT Database Statistics';
 $s_php_version = 'PHP Version';
+$s_os_information = 'OS Information';
 $s_adodb_version = 'ADOdb Version';
 $s_database_driver = 'Database Driver';
 $s_database_version_description = 'Database Version, Description';
@@ -1607,7 +1615,8 @@ $s_timeline_more = 'More events...';
  */
 $s_missing_error_string = 'Missing Error String: %1$s';
 
-$MANTIS_ERROR[ERROR_GENERIC] = 'An error occurred during this action. You may wish to report this error to your local administrator.';
+$MANTIS_ERROR[ERROR_GENERIC] = 'An error occurred during this action. You may wish to report it to your local administrator.';
+$MANTIS_ERROR[ERROR_GENERIC_DETAILS] = 'Error details: %s';
 $MANTIS_ERROR[ERROR_SQL] = 'SQL error detected.';
 $MANTIS_ERROR[ERROR_REPORT] = 'There was an error in your report.';
 $MANTIS_ERROR[ERROR_NO_FILE_SPECIFIED] = 'No file specified.';
@@ -1615,7 +1624,7 @@ $MANTIS_ERROR[ERROR_FILE_DISALLOWED] = 'The file type is disallowed.';
 $MANTIS_ERROR[ERROR_NO_DIRECTORY] = 'The directory does not exist. Please check the project settings.';
 $MANTIS_ERROR[ERROR_DUPLICATE_PROJECT] = 'A project with that name already exists.';
 $MANTIS_ERROR[ERROR_EMPTY_FIELD] = 'A necessary field "%1$s" was empty. Please recheck your inputs.';
-$MANTIS_ERROR[ERROR_INVALID_FIELD_VALUE] = 'Invalid value for \'%1$s\'';
+$MANTIS_ERROR[ERROR_INVALID_FIELD_VALUE] = 'Invalid value for "%1$s"';
 $MANTIS_ERROR[ERROR_PROTECTED_ACCOUNT] = 'This account is protected. You are not allowed to perform the requested operation until the account protection is lifted.';
 $MANTIS_ERROR[ERROR_ACCESS_DENIED] = 'Access Denied.';
 $MANTIS_ERROR[ERROR_UPLOAD_FAILURE] = 'File upload failed. File is not readable by MantisBT. Please check the project settings.';
@@ -1625,7 +1634,7 @@ $MANTIS_ERROR[ERROR_GPC_VAR_NOT_FOUND] = 'A required parameter to this page (%1$
 $MANTIS_ERROR[ERROR_USER_NAME_NOT_UNIQUE] = 'That username is already being used. Please go back and select another one.';
 $MANTIS_ERROR[ERROR_USER_EMAIL_NOT_UNIQUE] = 'That email is already being used. Please go back and select another one.';
 $MANTIS_ERROR[ERROR_CONFIG_OPT_NOT_FOUND] = 'Configuration option "%1$s" not found.';
-$MANTIS_ERROR[ERROR_CONFIG_OPT_CANT_BE_SET_IN_DB] = 'Configuration option "%1$s" can not be set in the database. It must be set in config_inc.php.';
+$MANTIS_ERROR[ERROR_CONFIG_OPT_CANT_BE_SET_IN_DB] = 'Configuration option "%1$s" cannot be set in the database. It must be defined in config_inc.php.';
 $MANTIS_ERROR[ERROR_CONFIG_OPT_BAD_SYNTAX] = 'Cannot set configuration option "%1$s": %2$s';
 $MANTIS_ERROR[ERROR_LANG_STRING_NOT_FOUND] = 'String "%1$s" not found.';
 $MANTIS_ERROR[ERROR_BUGNOTE_NOT_FOUND] = 'Note not found.';
@@ -1685,7 +1694,7 @@ $MANTIS_ERROR[ERROR_CATEGORY_DUPLICATE] = 'A category with that name already exi
 $MANTIS_ERROR[ERROR_NO_COPY_ACTION] = 'No copy action was specified.';
 $MANTIS_ERROR[ERROR_CATEGORY_NOT_FOUND] = 'Category not found.';
 $MANTIS_ERROR[ERROR_CATEGORY_NOT_FOUND_FOR_PROJECT] = 'Category "%1$s" not found for project "%2$s".';
-$MANTIS_ERROR[ERROR_CATEGORY_CANNOT_DELETE_DEFAULT] = 'This Category cannot be deleted, because it is defined as "Default Category For Moves".';
+$MANTIS_ERROR[ERROR_CATEGORY_CANNOT_UPDATE_DEFAULT] = 'Operation cannot be completed, because Category "%1$s" is defined as Default For Moves in at least one project or globally.';
 $MANTIS_ERROR[ERROR_CATEGORY_CANNOT_DELETE_HAS_ISSUES] = 'Category "%1$s" cannot be deleted, because it is associated with one or more issues.';
 $MANTIS_ERROR[ERROR_VERSION_DUPLICATE] = 'A version with that name already exists.';
 $MANTIS_ERROR[ERROR_VERSION_NOT_FOUND] = 'Version "%1$s" not found.';
@@ -1708,7 +1717,7 @@ $MANTIS_ERROR[ERROR_SIGNUP_NOT_MATCHING_CAPTCHA] = 'Confirmation hash does not m
 $MANTIS_ERROR[ERROR_LOST_PASSWORD_NOT_ENABLED] = 'The "lost your password" feature is not available.';
 $MANTIS_ERROR[ERROR_LOST_PASSWORD_NO_EMAIL_SPECIFIED] = 'You must provide an e-mail address in order to reset the password.';
 $MANTIS_ERROR[ERROR_LOST_PASSWORD_NOT_MATCHING_DATA] = 'The provided information does not match any registered account!';
-$MANTIS_ERROR[ERROR_LOST_PASSWORD_CONFIRM_HASH_INVALID] = 'The confirmation URL is invalid or has already been used. Please signup again.';
+$MANTIS_ERROR[ERROR_LOST_PASSWORD_CONFIRM_HASH_INVALID] = 'The confirmation URL is invalid or has already been used.';
 $MANTIS_ERROR[ERROR_LOST_PASSWORD_MAX_IN_PROGRESS_ATTEMPTS_REACHED] = 'Maximum number of in-progress requests reached. Please contact the system administrator.';
 $MANTIS_ERROR[ERROR_USER_CHANGE_LAST_ADMIN] = 'You cannot remove or demote the last administrator account. To perform the action you requested, you first need to create another administrator account.';
 $MANTIS_ERROR[ERROR_PAGE_REDIRECTION] = 'Page redirection error, ensure that there are no spaces outside the PHP block (&lt;?php ?&gt;) in config_inc.php or custom_*.php files.';
@@ -1730,9 +1739,11 @@ $MANTIS_ERROR[ERROR_PLUGIN_UPGRADE_FAILED] = 'Upgrading the plugin schema failed
 $MANTIS_ERROR[ERROR_PLUGIN_UPGRADE_NEEDED] = 'The "%1$s" plugin needs to be upgraded before you can access this page.';
 $MANTIS_ERROR[ERROR_PLUGIN_INVALID_PAGE] = 'The format of the specified plugin page "%1$s" is invalid. It must match "Plugin[/path/to]/page".';
 $MANTIS_ERROR[ERROR_PLUGIN_INVALID_FILE] = 'The format of the specified plugin file "%1$s" is invalid. It must match "Plugin[/path/to]/file[.ext]".';
+$MANTIS_ERROR[ERROR_PLUGIN_ENTITY_NOT_FOUND] = 'Plugin entity "%s" not found';
+$MANTIS_ERROR[ERROR_PLUGIN_RUNTIME] = 'The following error occurred during execution of Plugin "%1$s".';
 $MANTIS_ERROR[ERROR_PLUGIN_GENERIC] = 'There was an unknown error "%1$s" during execution of the "%2$s" plugin.';
 $MANTIS_ERROR[ERROR_COLUMNS_DUPLICATE] = 'Field "%1$s" contains duplicate column "%2$s".';
-$MANTIS_ERROR[ERROR_COLUMNS_INVALID] = 'Field "%1$s" contains invalid field "%2$s".';
+$MANTIS_ERROR[ERROR_COLUMNS_INVALID] = 'Field "%1$s" contains invalid column "%2$s".';
 $MANTIS_ERROR[ERROR_SESSION_VAR_NOT_FOUND] = 'Session variable "%1$s" not found.';
 $MANTIS_ERROR[ERROR_SESSION_NOT_VALID] = 'Your session has become invalidated.';
 $MANTIS_ERROR[ERROR_FORM_TOKEN_INVALID] = 'Invalid form security token. This could be caused by a session timeout, or accidentally submitting the form twice.';
@@ -1746,12 +1757,13 @@ $MANTIS_ERROR[ERROR_DEPRECATED_SUPERSEDED] = 'Deprecated functionality: "%1$s", 
 $MANTIS_ERROR[ERROR_DISPLAY_USER_ERROR_INLINE] = 'Warning: The system is configured to display MantisBT errors (E_USER_ERROR) inline. Program execution will continue; this may lead to system/data integrity issues.';
 $MANTIS_ERROR[ERROR_TYPE_MISMATCH] = 'Data Type mismatch. Enable detailed error messages for further information.';
 $MANTIS_ERROR[ERROR_BUG_CONFLICTING_EDIT] = 'This issue has been updated by another user, please return to the issue and submit your changes again.';
-$MANTIS_ERROR[ERROR_SPAM_SUSPECTED] = 'You have reached the allowed activity limit of %d events within the last %d seconds; your action has been blocked to avoid spam, please try again later.';
-$MANTIS_ERROR[ERROR_FIELD_TOO_LONG] = 'Field "%1$s" must be shorter or equal to %2$d characters long.';
+$MANTIS_ERROR[ERROR_SPAM_SUSPECTED] = 'You have reached the allowed activity limit of %1$d events within the last %2$d seconds; your action has been blocked to avoid spam, please try again later.';
+$MANTIS_ERROR[ERROR_FIELD_TOO_LONG] = 'Maximum length for Field "%1$s" is %2$d characters.';
 $MANTIS_ERROR[ERROR_API_TOKEN_NAME_NOT_UNIQUE] = 'API token name "%s" is already being used. Please go back and select another one.';
 $MANTIS_ERROR[ERROR_LOGFILE_NOT_WRITABLE] = 'The file specified in $g_log_destination "%s" is not writable.';
 $MANTIS_ERROR[ERROR_MONITOR_ACCESS_TOO_LOW] = 'Added user does not have sufficient access rights to monitor this issue.';
 $MANTIS_ERROR[ERROR_USER_TOKEN_NOT_FOUND] = 'User API token with id "%d" not found.';
+$MANTIS_ERROR[ERROR_GRAPH_TOOL_NOT_FOUND] = 'Graphviz tool "%s" not found or execution failed. Make sure the library is installed and $g_graphviz_path is correctly set.';
 
 # dropzone.js - placeholders format is defined by the library
 $s_dropzone_default_message = 'Attach files by dragging & dropping, selecting or pasting them.';
@@ -1791,3 +1803,9 @@ $s_move = 'Move';
 $s_close = 'Close';
 $s_add = 'Add';
 $s_login = 'Login';
+$s_filter_all = 'All';
+$s_filter_new = 'New';
+$s_filter_unused_tags = 'Unused';
+$s_filter_unused = 'Unused';
+$s_unknown = 'unknown';
+$s_optional = 'Optional';

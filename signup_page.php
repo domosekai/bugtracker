@@ -48,15 +48,14 @@ require_css( 'login.css' );
 
 require_js( 'login.js' );
 
+$t_form_title = lang_get( 'signup_title' );
+
 # Check for invalid access to signup page
 if( !auth_signup_enabled() || LDAP == config_get_global( 'login_method' ) ) {
 	print_header_redirect( auth_login_page() );
 }
 
-# signup page shouldn't be indexed by search engines
-html_robots_noindex();
-
-layout_login_page_begin( lang_get( 'signup_title' ) );
+layout_login_page_begin( $t_form_title );
 
 $t_public_key = crypto_generate_uri_safe_nonce( 64 );
 ?>
@@ -74,7 +73,7 @@ $t_public_key = crypto_generate_uri_safe_nonce( 64 );
 				<div class="widget-main">
 					<h4 class="header lighter bigger">
 						<?php print_icon( 'fa-pencil', 'ace-icon' ); ?>
-						<?php echo lang_get( 'signup_title' ) ?>
+						<?php echo $t_form_title ?>
 					</h4>
 					<div class="space-10"></div>
 
@@ -93,7 +92,7 @@ $t_public_key = crypto_generate_uri_safe_nonce( 64 );
 			<label for="email-field" class="block clearfix">
 				<span class="block input-icon input-icon-right">
 					<input id="email-field" name="email" type="text" placeholder="<?php echo lang_get( 'email_label' ) ?>"
-						size="32" maxlength="64" class="form-control">
+						size="32" maxlength="<?php echo DB_FIELD_SIZE_EMAIL;?>" class="form-control">
 					<?php print_icon( 'fa-envelope', 'ace-icon' ); ?>
 				</span>
 			</label>
@@ -102,7 +101,10 @@ $t_public_key = crypto_generate_uri_safe_nonce( 64 );
 	$t_allow_passwd_change = helper_call_custom_function( 'auth_can_change_password', array() );
 
 	# captcha image requires GD library and related option to ON
-	if( ON == config_get( 'signup_use_captcha' ) && get_gd_version() > 0 && $t_allow_passwd_change ) {
+	if( ON == config_get( 'signup_use_captcha' )
+		&& get_gd_version()
+		&& $t_allow_passwd_change
+	) {
 		$t_securimage_path = 'vendor/dapphp/securimage';
 		$t_securimage_show = $t_securimage_path . '/securimage_show.php';
 		# Unique id prevents caching issues with audio captcha
@@ -110,7 +112,7 @@ $t_public_key = crypto_generate_uri_safe_nonce( 64 );
 		$t_label_captcha_refresh = lang_get( 'signup_captcha_refresh' );
 		$t_label_captcha_play = lang_get( 'signup_captcha_play' );
 ?>
-				<script type="text/javascript" src="<?php echo $t_securimage_path . '/securimage.js'; ?>"></script>
+				<script src="<?php echo $t_securimage_path . '/securimage.js'; ?>"></script>
 
 				<label for="captcha-field" class="block clearfix">
 					<strong><?php echo lang_get( 'signup_captcha_request_label' ); ?></strong>

@@ -57,11 +57,11 @@ require_api( 'lang_api.php' );
 
 #============ Permissions ============
 auth_ensure_user_authenticated();
-
 current_user_ensure_unprotected();
+auth_reauthenticate();
 
 define( 'ACCOUNT_PREFS_INC_ALLOW', true );
-include( dirname( __FILE__ ) . '/account_prefs_inc.php' );
+include( __DIR__ . '/account_prefs_inc.php' );
 
 layout_page_header( lang_get( 'change_preferences_link' ) );
 

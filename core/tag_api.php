@@ -66,10 +66,31 @@ $g_cache_tags = array();
 $g_cache_bug_tags = array();
 
 /**
- * Loads into cache a set of tag definitions from tag table
- * Non existent ids are cached as 'false'
+ * Clear the tag definition cache (or just the given id if specified).
+ *
  * @global array $g_cache_tags
- * @param array $p_tag_ids	Array of tag ids
+ * @param int|null $p_tag_id Tag id, or null to clear all tag cache entries.
+ *
+ * @return void
+ */
+function tag_clear_cache( $p_tag_id = null ) {
+	global $g_cache_tags;
+
+	if( null === $p_tag_id ) {
+		$g_cache_tags = array();
+	} else {
+		unset( $g_cache_tags[(int)$p_tag_id] );
+	}
+}
+
+/**
+ * Loads into cache a set of tag definitions from tag table.
+ *
+ * Non existent ids are cached as 'false'.
+ *
+ * @global array $g_cache_tags
+ * @param array $p_tag_ids Array of tag ids.
+ *
  * @return void
  */
 function tag_cache_rows( array $p_tag_ids ) {
@@ -107,10 +128,13 @@ function tag_cache_rows( array $p_tag_ids ) {
 }
 
 /**
- * Loads into cache the tags associated to a set of bug ids
- * A bug id that has no tags will be cached as 'false'
+ * Loads into cache the tags associated to a set of bug ids.
+ *
+ * A bug id that has no tags will be cached as 'false'.
+ *
  * @global array $g_cache_bug_tags
- * @param array $p_bug_ids	Array of bug ids
+ * @param array $p_bug_ids Array of bug ids.
+ *
  * @return void
  */
 function tag_cache_bug_tag_rows( array $p_bug_ids ) {
@@ -159,9 +183,11 @@ function tag_cache_bug_tag_rows( array $p_bug_ids ) {
 }
 
 /**
- * Clear the bug tags cache (or just the given bug id if specified)
+ * Clear the bug tags cache (or just the given bug id if specified).
+ *
  * @global array $g_cache_bug_tags
- * @param integer $p_bug_id	Bug id
+ * @param int $p_bug_id Bug id
+ *
  * @return void
  */
 function tag_clear_cache_bug_tags( $p_bug_id = null ) {
@@ -178,8 +204,10 @@ function tag_clear_cache_bug_tags( $p_bug_id = null ) {
 
 /**
  * Determine if a tag exists with the given ID.
- * @param integer $p_tag_id A tag ID to check.
- * @return boolean True if tag exists
+ *
+ * @param int $p_tag_id A tag ID to check.
+ *
+ * @return bool True if tag exists
  */
 function tag_exists( $p_tag_id ) {
 	return ( tag_get( $p_tag_id ) !== false );
@@ -187,8 +215,11 @@ function tag_exists( $p_tag_id ) {
 
 /**
  * Ensure a tag exists with the given ID.
- * @param integer $p_tag_id A tag ID to check.
+ *
+ * @param int $p_tag_id A tag ID to check.
+ *
  * @return void
+ * @throws ClientException
  */
 function tag_ensure_exists( $p_tag_id ) {
 	if( !tag_exists( $p_tag_id ) ) {
@@ -201,9 +232,13 @@ function tag_ensure_exists( $p_tag_id ) {
 
 /**
  * Determine if a given name is unique (not already used).
- * Uses a case-insensitive search of the database for existing tags with the same name.
+ *
+ * Uses a case-insensitive search of the database for existing tags with the
+ * same name.
+ *
  * @param string $p_name The tag name to check.
- * @return boolean True if name is unique
+ *
+ * @return bool True if name is unique
  */
 function tag_is_unique( $p_name ) {
 	$c_name = trim( $p_name );
@@ -219,13 +254,19 @@ function tag_is_unique( $p_name ) {
 
 /**
  * Ensure that a name is unique.
+ *
  * @param string $p_name The tag name to check.
+ *
  * @return void
+ * @throws ClientException
  */
 function tag_ensure_unique( $p_name ) {
 	if( !tag_is_unique( $p_name ) ) {
-		error_parameters( $p_name );
-		trigger_error( ERROR_TAG_DUPLICATE, ERROR );
+		throw new ClientException(
+			"Tag '$p_name' already exists",
+			ERROR_TAG_DUPLICATE,
+			[ $p_name ]
+		);
 	}
 }
 
@@ -238,35 +279,45 @@ function tag_ensure_unique( $p_name ) {
  * which by default only includes the valid tag name itself.
  * The prefix parameter is optional, but allows you to prefix the regex
  * check, which is useful for filters, etc.
+ *
  * @param string $p_name     The tag name to check.
  * @param array  &$p_matches Array reference for regex matches.
  * @param string $p_prefix   The regex pattern to use as a prefix.
- * @return boolean True if the name is valid.
+ *
+ * @return bool True if the name is valid.
  */
 function tag_name_is_valid( $p_name, array &$p_matches, $p_prefix = '' ) {
 	$t_separator = config_get( 'tag_separator' );
-	$t_pattern = '/^' . $p_prefix . '([^\+\-' . $t_separator . '][^' . $t_separator . ']*)$/';
+	$t_pattern = '/^' . $p_prefix . '([^+\-' . $t_separator . '][^' . $t_separator . ']*)$/';
 	return preg_match( $t_pattern, $p_name, $p_matches );
 }
 
 /**
  * Ensure a tag name is valid.
+ *
  * @param string $p_name The tag name to check.
+ *
  * @return void
+ * @throws ClientException
  */
 function tag_ensure_name_is_valid( $p_name ) {
 	$t_matches = array();
 	if( !tag_name_is_valid( $p_name, $t_matches ) ) {
-		error_parameters( $p_name );
-		trigger_error( ERROR_TAG_NAME_INVALID, ERROR );
+		throw new ClientException(
+			"Tag name '$p_name' is invalid",
+			ERROR_TAG_NAME_INVALID,
+			[ $p_name ]
+		);
 	}
 }
 
 /**
  * Compare two tag rows based on tag name.
+ *
  * @param array $p_tag1 The first tag row to compare.
  * @param array $p_tag2 The second tag row to compare.
- * @return int -1 when Tag 1 < Tag 2, 1 when Tag 1 > Tag 2, 0 otherwise
+ *
+ * @return int -1 when Tag 1 < Tag 2, +1 when Tag 1 > Tag 2, 0 otherwise.
  */
 function tag_cmp_name( array $p_tag1, array $p_tag2 ) {
 	return strcasecmp( $p_tag1['name'], $p_tag2['name'] );
@@ -274,12 +325,15 @@ function tag_cmp_name( array $p_tag1, array $p_tag2 ) {
 
 /**
  * Parse a form input string to extract existing and new tags.
+ *
  * When given a string, parses for tag names separated by configured separator,
  * then returns an array of tag rows for each tag.  Existing tags get the full
  * row of information returned.  If the tag does not exist, a row is returned with
  * id = -1 and the tag name, and if the name is invalid, a row is returned with
  * id = -2 and the tag name.  The resulting array is then sorted by tag name.
+ *
  * @param string $p_string Input string to parse.
+ *
  * @return array Rows of tags parsed from input string
  */
 function tag_parse_string( $p_string ) {
@@ -318,8 +372,10 @@ function tag_parse_string( $p_string ) {
  * @param int    $p_bug_id     The bug id.
  * @param string $p_tag_string String of tags separated by configured separator.
  * @param int    $p_tag_id     Tag id to add or 0 to skip.
- * @return array|bool true for success, otherwise array of failures.  The array elements follow the tag_parse_string()
- *                    format.
+ *
+ * @return array|bool True for success, otherwise array of failures.
+ *                    The array elements follow the tag_parse_string() format.
+ * @throws ClientException
  */
 function tag_attach_many( $p_bug_id, $p_tag_string, $p_tag_id = 0 ) {
 	# If no work, then there is no need to do access check.
@@ -376,12 +432,15 @@ function tag_attach_many( $p_bug_id, $p_tag_string, $p_tag_id = 0 ) {
 
 /**
  * Parse a filter string to extract existing and new tags.
+ *
  * When given a string, parses for tag names separated by configured separator,
  * then returns an array of tag rows for each tag.  Existing tags get the full
  * row of information returned.  If the tag does not exist, a row is returned with
  * id = -1 and the tag name, and if the name is invalid, a row is returned with
  * id = -2 and the tag name.  The resulting array is then sorted by tag name.
+ *
  * @param string $p_string Filter string to parse.
+ *
  * @return array Rows of tags parsed from filter string
  */
 function tag_parse_filters( $p_string ) {
@@ -408,8 +467,6 @@ function tag_parse_filters( $p_string ) {
 
 				$t_tags[] = $t_tag_row;
 			}
-		} else {
-			continue;
 		}
 	}
 	usort( $t_tags, 'tag_cmp_name' );
@@ -417,13 +474,13 @@ function tag_parse_filters( $p_string ) {
 }
 
 /**
- * Returns all available tags
+ * Returns all available tags.
  *
- * @param integer $p_name_filter A string to match the beginning of the tag name.
- * @param integer $p_count       The number of tags to return.
- * @param integer $p_offset      The offset of the result.
+ * @param int $p_name_filter A string to match the beginning of the tag name.
+ * @param int $p_count       The number of tags to return.
+ * @param int $p_offset      The offset of the result.
  *
- * @return ADORecordSet|boolean Tags sorted by name, or false if the query failed.
+ * @return ADORecordSet|bool Tags sorted by name, or false if the query failed.
  */
 function tag_get_all( $p_name_filter, $p_count, $p_offset ) {
 	$t_where = '';
@@ -434,17 +491,54 @@ function tag_get_all( $p_name_filter, $p_count, $p_offset ) {
 		$t_where_params[] = $p_name_filter . '%';
 	}
 
-	$t_query = 'SELECT * FROM {tag} ' . $t_where . ' ORDER BY name';
+	$t_query = <<<SQL
+		SELECT t.*, num FROM {tag} t
+		LEFT JOIN (SELECT tag_id, COUNT(1) AS num FROM {bug_tag} GROUP BY tag_id) cnt
+			ON cnt.tag_id = t.id
+		$t_where
+		ORDER BY name
+		SQL;
 
 	return db_query( $t_query, $t_where_params, $p_count, $p_offset );
 }
 
 /**
- * Counts all available tags
- * @param integer $p_name_filter A string to match the beginning of the tag name.
- * @return integer
+ * Returns all unused tags (i.e. not linked to any Issue).
+ *
+ * @param int $p_name_filter A string to match the beginning of the tag name.
+ * @param int $p_count       The number of tags to return.
+ * @param int $p_offset      The offset of the result.
+ *
+ * @return ADORecordSet|bool Tags sorted by name, or false if the query failed.
  */
-function tag_count( $p_name_filter ) {
+function tag_get_unused( $p_name_filter, $p_count, $p_offset ) {
+	$t_where = '';
+	$t_where_params = array();
+
+	if( !is_blank( $p_name_filter ) ) {
+		$t_where = ' AND ' . db_helper_like( 'name' );
+		$t_where_params[] = $p_name_filter . '%';
+	}
+
+	$t_query = <<< SQL
+		SELECT t.*, 0 AS num FROM {tag} t
+		LEFT JOIN {bug_tag} bt ON bt.tag_id = t.id
+		WHERE bt.tag_id IS NULL $t_where 
+		ORDER BY name
+		SQL;
+
+	return db_query( $t_query, $t_where_params, $p_count, $p_offset );
+}
+
+/**
+ * Counts all available tags.
+ *
+ * @param int  $p_name_filter A string to match the beginning of the tag name.
+ * @param bool $p_unused      True to filter on unused tags, False for all tags.
+ *
+ * @return int
+ */
+function tag_count( $p_name_filter, $p_unused = false ) {
 	$t_where = '';
 	$t_where_params = array();
 
@@ -452,19 +546,23 @@ function tag_count( $p_name_filter ) {
 		$t_where = ' WHERE ' . db_helper_like( 'name' );
 		$t_where_params[] = $p_name_filter . '%';
 	}
+	if( $p_unused ) {
+		$t_where .= $t_where ? ' AND ': ' WHERE ';
+		$t_where .= "bt.tag_id IS NULL";
+	}
 
-	$t_query = 'SELECT count(*) FROM {tag}' . $t_where;
+	$t_query = 'SELECT count(DISTINCT t.id) FROM {tag} t LEFT JOIN {bug_tag} bt ON bt.tag_id = t.id' . $t_where;
 
 	$t_result = db_query( $t_query, $t_where_params );
-	$t_row = db_fetch_array( $t_result );
 	return (int)db_result( $t_result );
-
 }
 
 /**
  * Return a tag row for the given ID.
- * @param integer $p_tag_id The tag ID to retrieve from the database.
- * @return boolean|array Tag row, or false if not found
+ *
+ * @param int $p_tag_id The tag ID to retrieve from the database.
+ *
+ * @return bool|array Tag row, or false if not found.
  */
 function tag_get( $p_tag_id ) {
 	global $g_cache_tags;
@@ -484,7 +582,9 @@ function tag_get( $p_tag_id ) {
 
 /**
  * Get tag name by id.
- * @param integer $p_tag_id The tag ID to retrieve from the database.
+ *
+ * @param int $p_tag_id The tag ID to retrieve from the database.
+ *
  * @return string tag name or empty string if not found.
  */
 function tag_get_name( $p_tag_id ) {
@@ -498,7 +598,9 @@ function tag_get_name( $p_tag_id ) {
 
 /**
  * Return a tag row for the given name.
+ *
  * @param string $p_name The tag name to retrieve from the database.
+ *
  * @return array|false Tag row
  */
 function tag_get_by_name( $p_name ) {
@@ -517,9 +619,11 @@ function tag_get_by_name( $p_name ) {
 
 /**
  * Return a single field from a tag row for the given ID.
- * @param integer $p_tag_id     The tag id to lookup.
- * @param string  $p_field_name The field name to retrieve from the tag.
- * @return array Field value
+ *
+ * @param int    $p_tag_id     The tag id to lookup.
+ * @param string $p_field_name The field name to retrieve from the tag.
+ *
+ * @return mixed Field value
  */
 function tag_get_field( $p_tag_id, $p_field_name ) {
 	$t_row = tag_get( $p_tag_id );
@@ -536,7 +640,8 @@ function tag_get_field( $p_tag_id, $p_field_name ) {
 /**
  * Can the specified user create a tag?
  *
- * @param integer $p_user_id The id of the user to check access rights for.
+ * @param int $p_user_id The id of the user to check access rights for.
+ *
  * @return bool true: can create, false: otherwise.
  */
 function tag_can_create( $p_user_id = null ) {
@@ -546,7 +651,8 @@ function tag_can_create( $p_user_id = null ) {
 /**
  * Ensure specified user can create tags.
  *
- * @param integer $p_user_id The id of the user to check access rights for.
+ * @param int $p_user_id The id of the user to check access rights for.
+ *
  * @return void
  */
 function tag_ensure_can_create( $p_user_id = null ) {
@@ -555,11 +661,15 @@ function tag_ensure_can_create( $p_user_id = null ) {
 
 /**
  * Create a tag with the given name, creator, and description.
+ *
  * Defaults to the currently logged in user, and a blank description.
- * @param string  $p_name        The tag name to create.
- * @param integer $p_user_id     The user ID to link the new tag to.
- * @param string  $p_description A Description for the tag.
+ *
+ * @param string $p_name        The tag name to create.
+ * @param int    $p_user_id     The user ID to link the new tag to.
+ * @param string $p_description A Description for the tag.
+ *
  * @return int Tag ID
+ * @throws ClientException
  */
 function tag_create( $p_name, $p_user_id = null, $p_description = '' ) {
 	tag_ensure_can_create( $p_user_id );
@@ -581,18 +691,22 @@ function tag_create( $p_name, $p_user_id = null, $p_description = '' ) {
 				VALUES
 				( ' . db_param() . ',' . db_param() . ',' . db_param() . ',' . db_param() . ',' . db_param() . ')';
 	db_query( $t_query, array( $p_user_id, trim( $p_name ), trim( $p_description ), $c_date_created, $c_date_created ) );
+	$t_tag_id = db_insert_id( db_get_table( 'tag' ) );
+	tag_clear_cache( $t_tag_id );
 
-	return db_insert_id( db_get_table( 'tag' ) );
+	return $t_tag_id;
 }
 
 /**
  * Update a tag with given name, creator, and description.
- * @param integer $p_tag_id      The tag ID which is being updated.
- * @param string  $p_name        The name of the tag.
- * @param integer $p_user_id     The user ID to set when updating the tag.
- *                               Note: This replaces the existing user id.
- * @param string  $p_description An updated description for the tag.
- * @return boolean
+ *
+ * @param int    $p_tag_id      The tag ID which is being updated.
+ * @param string $p_name        The name of the tag.
+ * @param int    $p_user_id     The user ID to set when updating the tag.
+ *                              Note: This replaces the existing user id.
+ * @param string $p_description An updated description for the tag.
+ *
+ * @return bool
  * @throws ClientException
  */
 function tag_update( $p_tag_id, $p_name, $p_user_id, $p_description ) {
@@ -619,7 +733,10 @@ function tag_update( $p_tag_id, $p_name, $p_user_id, $p_description ) {
 
 	# Do not allow assigning a tag to a user who is not allowed to create one
 	if( !access_has_global_level( config_get( 'tag_create_threshold' ), $p_user_id ) ) {
-		trigger_error( ERROR_USER_DOES_NOT_HAVE_REQ_ACCESS, ERROR );
+		throw new ClientException(
+			"Access denied",
+			ERROR_USER_DOES_NOT_HAVE_REQ_ACCESS
+		);
 	}
 
 	$t_rename = false;
@@ -647,13 +764,18 @@ function tag_update( $p_tag_id, $p_name, $p_user_id, $p_description ) {
 		}
 	}
 
+	tag_clear_cache( $p_tag_id );
+
 	return true;
 }
 
 /**
  * Delete a tag with the given ID.
- * @param integer $p_tag_id The tag ID to delete.
- * @return boolean
+ *
+ * @param int $p_tag_id The tag ID to delete.
+ *
+ * @return bool
+ * @throws ClientException
  */
 function tag_delete( $p_tag_id ) {
 	tag_ensure_exists( $p_tag_id );
@@ -668,6 +790,7 @@ function tag_delete( $p_tag_id ) {
 	db_param_push();
 	$t_query = 'DELETE FROM {tag} WHERE id=' . db_param();
 	db_query( $t_query, array( $p_tag_id ) );
+	tag_clear_cache( $p_tag_id );
 
 	return true;
 }
@@ -675,7 +798,7 @@ function tag_delete( $p_tag_id ) {
 /**
  * Gets the tags that are not associated with the specified bug.
  *
- * @param integer $p_bug_id The bug id, if 0 returns all available tags.
+ * @param int $p_bug_id The bug id, if 0 returns all available tags.
  *
  * @return array List of tag rows, each with id, name, and description.
  */
@@ -724,9 +847,11 @@ function tag_get_candidates_for_bug( $p_bug_id ) {
 
 /**
  * Determine if a tag is attached to a bug.
- * @param integer $p_tag_id The tag ID to check.
- * @param integer $p_bug_id The bug ID to check.
- * @return boolean True if the tag is attached
+ *
+ * @param int $p_tag_id The tag ID to check.
+ * @param int $p_bug_id The bug ID to check.
+ *
+ * @return bool True if the tag is attached
  */
 function tag_bug_is_attached( $p_tag_id, $p_bug_id ) {
 	db_param_push();
@@ -737,9 +862,12 @@ function tag_bug_is_attached( $p_tag_id, $p_bug_id ) {
 
 /**
  * Return the tag attachment row.
- * @param integer $p_tag_id The tag ID to check.
- * @param integer $p_bug_id The bug ID to check.
+ *
+ * @param int $p_tag_id The tag ID to check.
+ * @param int $p_bug_id The bug ID to check.
+ *
  * @return array Tag attachment row
+ * @throws ClientException
  */
 function tag_bug_get_row( $p_tag_id, $p_bug_id ) {
 	global $g_cache_bug_tags;
@@ -749,17 +877,22 @@ function tag_bug_get_row( $p_tag_id, $p_bug_id ) {
 		tag_cache_bug_tag_rows( array( $c_bug_id ) );
 	}
 
-	$t_bug_tags = $g_cache_bug_tags[$c_bug_id];
+	$t_bug_tags = $g_cache_bug_tags[$c_bug_id] ?? [];
 	if( !$t_bug_tags || !isset( $t_bug_tags[$p_tag_id] ) ) {
-		trigger_error( ERROR_TAG_NOT_ATTACHED, ERROR );
+		throw new ClientException(
+			"Tag $p_tag_id not attached to Issue $p_bug_id",
+			ERROR_TAG_NOT_ATTACHED
+		);
 	}
 	return $t_bug_tags[$p_tag_id];
 }
 
 /**
  * Return an array of tags attached to a given bug sorted by tag name.
- * @param integer $p_bug_id The bug ID to check.
- * @return array Array of tag rows with attachment information
+ *
+ * @param int $p_bug_id The bug ID to check.
+ *
+ * @return array Array of tag rows with attachment information.
  */
 function tag_bug_get_attached( $p_bug_id ) {
 	global $g_cache_bug_tags;
@@ -769,7 +902,7 @@ function tag_bug_get_attached( $p_bug_id ) {
 		tag_cache_bug_tag_rows( array( $c_bug_id ) );
 	}
 
-	$t_bug_tags = $g_cache_bug_tags[$c_bug_id];
+	$t_bug_tags = $g_cache_bug_tags[$c_bug_id] ?? [];
 	if( !$t_bug_tags ) {
 		return array();
 	}
@@ -787,7 +920,9 @@ function tag_bug_get_attached( $p_bug_id ) {
 
 /**
  * Return an array of bugs that a tag is attached to.
- * @param integer $p_tag_id The tag ID to check.
+ *
+ * @param int $p_tag_id The tag ID to check.
+ *
  * @return array Array of bug ID's.
  */
 function tag_get_bugs_attached( $p_tag_id ) {
@@ -805,10 +940,13 @@ function tag_get_bugs_attached( $p_tag_id ) {
 
 /**
  * Attach a tag to a bug.
- * @param integer $p_tag_id  The tag ID to attach.
- * @param integer $p_bug_id  The bug ID to attach.
- * @param integer $p_user_id The user ID to attach.
- * @return boolean
+ *
+ * @param int $p_tag_id  The tag ID to attach.
+ * @param int $p_bug_id  The bug ID to attach.
+ * @param int $p_user_id The user ID to attach.
+ *
+ * @return bool
+ * @throws ClientException
  */
 function tag_bug_attach( $p_tag_id, $p_bug_id, $p_user_id = null ) {
 	antispam_check();
@@ -818,7 +956,10 @@ function tag_bug_attach( $p_tag_id, $p_bug_id, $p_user_id = null ) {
 	tag_ensure_exists( $p_tag_id );
 
 	if( tag_bug_is_attached( $p_tag_id, $p_bug_id ) ) {
-		trigger_error( ERROR_TAG_ALREADY_ATTACHED, ERROR );
+		throw new ClientException(
+			"Tag $p_tag_id already attached to Issue $p_bug_id",
+			ERROR_TAG_ALREADY_ATTACHED
+		);
 	}
 
 	if( null == $p_user_id ) {
@@ -847,11 +988,14 @@ function tag_bug_attach( $p_tag_id, $p_bug_id, $p_user_id = null ) {
 
 /**
  * Detach a tag from a bug.
- * @param integer $p_tag_id      The tag ID to detach.
- * @param integer $p_bug_id      The bug ID to detach.
- * @param boolean $p_add_history Add history entries to bug.
- * @param integer $p_user_id     User Id (or null for current logged in user).
- * @return boolean
+ *
+ * @param int  $p_tag_id      The tag ID to detach.
+ * @param int  $p_bug_id      The bug ID to detach.
+ * @param bool $p_add_history Add history entries to bug.
+ * @param int  $p_user_id     User Id (or null for current logged in user).
+ *
+ * @return bool
+ * @throws ClientException
  */
 function tag_bug_detach( $p_tag_id, $p_bug_id, $p_add_history = true, $p_user_id = null ) {
 	if( $p_user_id === null ) {
@@ -861,7 +1005,10 @@ function tag_bug_detach( $p_tag_id, $p_bug_id, $p_add_history = true, $p_user_id
 	}
 
 	if( !tag_bug_is_attached( $p_tag_id, $p_bug_id ) ) {
-		trigger_error( ERROR_TAG_NOT_ATTACHED, ERROR );
+		throw new ClientException(
+			"Tag $p_tag_id not attached to Issue $p_bug_id",
+			ERROR_TAG_NOT_ATTACHED
+		);
 	}
 
 	$t_tag_row = tag_bug_get_row( $p_tag_id, $p_bug_id );
@@ -897,10 +1044,13 @@ function tag_bug_detach( $p_tag_id, $p_bug_id, $p_add_history = true, $p_user_id
 
 /**
  * Detach all tags from a given bug.
- * @param integer $p_bug_id      The bug ID to detach.
- * @param boolean $p_add_history Add history entries to bug.
- * @param integer $p_user_id     User Id (or null for current logged in user).
+ *
+ * @param int  $p_bug_id      The bug ID to detach.
+ * @param bool $p_add_history Add history entries to bug.
+ * @param int  $p_user_id     User Id (or null for current logged in user).
+ *
  * @return void
+ * @throws ClientException
  */
 function tag_bug_detach_all( $p_bug_id, $p_add_history = true, $p_user_id = null ) {
 	$t_tags = tag_bug_get_attached( $p_bug_id );
@@ -910,26 +1060,32 @@ function tag_bug_detach_all( $p_bug_id, $p_add_history = true, $p_user_id = null
 }
 
 /**
- * Builds a hyperlink to the Tag Detail page
+ * Builds a hyperlink to the Tag Detail page.
+ *
  * @param array $p_tag_row Tag row.
+ *
  * @return string
  */
 function tag_get_link( array $p_tag_row ) {
+	/** @noinspection HtmlUnknownTarget */
 	return sprintf(
 		'<a class="btn btn-xs btn-primary btn-white btn-round" href="tag_view_page.php?tag_id=%s" title="%s">%s</a>',
 		$p_tag_row['id'],
-		string_display_line( $p_tag_row['description'] ),
-		string_display_line( $p_tag_row['name'] )
+		string_attribute( $p_tag_row['description'] ),
+		string_attribute( $p_tag_row['name'] )
 	);
 }
 
 /**
  * Display a tag hyperlink.
+ *
  * If a bug ID is passed, the tag link will include a detach link if the
  * user has appropriate privileges.
- * @param array   $p_tag_row Tag row.
- * @param integer $p_bug_id  The bug ID to display.
- * @return boolean
+ *
+ * @param array $p_tag_row Tag row.
+ * @param int   $p_bug_id  The bug ID to display.
+ *
+ * @return bool
  */
 function tag_display_link( array $p_tag_row, $p_bug_id = 0 ) {
 	static $s_security_token = null;
@@ -948,7 +1104,7 @@ function tag_display_link( array $p_tag_row, $p_bug_id = 0 ) {
 	}
 
 	if( $p_bug_id > 0 && access_has_bug_level( $t_detach, $p_bug_id ) ) {
-		$t_tooltip = string_html_specialchars( sprintf( lang_get( 'tag_detach' ), string_display_line( $p_tag_row['name'] ) ) );
+		$t_tooltip = string_html_specialchars( sprintf( lang_get( 'tag_detach' ), string_attribute( $p_tag_row['name'] ) ) );
 		$t_href = 'tag_detach.php?bug_id=' . $p_bug_id . '&amp;tag_id=' . $p_tag_row['id'] . $s_security_token;
 		echo ' <a class="btn btn-xs btn-primary btn-white btn-round" title="' . $t_tooltip . '" href="' . $t_href . '">';
 		print_icon( 'fa-times' );
@@ -960,8 +1116,10 @@ function tag_display_link( array $p_tag_row, $p_bug_id = 0 ) {
 
 /**
  * Display a list of attached tag hyperlinks separated by the configured hyperlinks.
- * @param integer $p_bug_id The bug ID to display.
- * @return boolean
+ *
+ * @param int $p_bug_id The bug ID to display.
+ *
+ * @return bool
  */
 function tag_display_attached( $p_bug_id ) {
 	$t_tag_rows = tag_bug_get_attached( $p_bug_id );
@@ -982,8 +1140,10 @@ function tag_display_attached( $p_bug_id ) {
 
 /**
  * Get all attached tags separated by the Tag Separator.
- * @param integer $p_bug_id The bug ID to display.
- * @return string tags separated by the configured Tag Separator
+ *
+ * @param int $p_bug_id The bug ID to display.
+ *
+ * @return string tags separated by the configured Tag Separator.
  */
 function tag_bug_get_all( $p_bug_id ) {
 	$t_tag_rows = tag_bug_get_attached( $p_bug_id );
@@ -1001,8 +1161,10 @@ function tag_bug_get_all( $p_bug_id ) {
 
 /**
  * Get the number of bugs a given tag is attached to.
- * @param integer $p_tag_id The tag ID to retrieve statistics on.
- * @return int Number of attached bugs
+ *
+ * @param int $p_tag_id The tag ID to retrieve statistics on.
+ *
+ * @return int Number of attached bugs.
  */
 function tag_stats_attached( $p_tag_id ) {
 	db_param_push();
@@ -1014,12 +1176,14 @@ function tag_stats_attached( $p_tag_id ) {
 
 /**
  * Get a list of related tags.
+ *
  * Returns a list of tags that are the most related to the given tag,
  * based on the number of times they have been attached to the same bugs.
- * Defaults to a list of five tags.
- * @param integer $p_tag_id The tag ID to retrieve statistics on.
- * @param integer $p_limit  List size.
- * @return array Array of tag rows, with share count added
+ *
+ * @param int $p_tag_id The tag ID to retrieve statistics on.
+ * @param int $p_limit  List size, defaults to 5 (0 = no limit).
+ *
+ * @return array Array of tag rows, with share count added.
  */
 function tag_stats_related( $p_tag_id, $p_limit = 5 ) {
 
@@ -1038,6 +1202,9 @@ function tag_stats_related( $p_tag_id, $p_limit = 5 ) {
 			. ' WHERE bug_id IN :filter AND tag_id <> :tagid'
 			. ' GROUP BY tag_id ORDER BY tag_count DESC';
 	$t_query = new DbQuery( $t_sql );
+	if( $p_limit > 0 ) {
+		$t_query->set_limit( $p_limit );
+	}
 	$t_query->bind( 'filter', $t_filter_subquery );
 	$t_query->bind( 'tagid', (int)$p_tag_id );
 	$t_query->execute();
@@ -1051,4 +1218,3 @@ function tag_stats_related( $p_tag_id, $p_limit = 5 ) {
 
 	return $t_tags;
 }
-

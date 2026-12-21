@@ -2,7 +2,7 @@
 /** MantisBT - a php based bugtracking system
  *
  * Copyright (C) 2000 - 2002  Kenzaburo Ito - kenito@300baud.org
- * Copyright (C) 2002 - 2016  MantisBT Team - mantisbt-dev@lists.sourceforge.net
+ * Copyright (C) 2002 - 2026  MantisBT Team - mantisbt-dev@lists.sourceforge.net
  *
  * MantisBT is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -42,6 +42,7 @@
  * @author Fitoschido
  * @author Tokvo
  * @author Xuacu
+ * @author YoaR
  */
 
 $s_actiongroup_menu_copy = 'Copiar';
@@ -109,7 +110,8 @@ $s_bug_relationships = 'Rellaciones';
 $s_empty_password_sure_msg = 'L\'usuariu tien una contraseña balera. ¿Ta seguru de que ye lo que quier?';
 $s_empty_password_button = 'Usar una contraseña balera';
 $s_reauthenticate_title = 'Autenticar';
-$s_reauthenticate_message = 'Ta visitando una páxina segura, y la so sesión segura caducó. Por favor, identifíquese pa siguir.';
+$s_reauthenticate_session_expired = 'Ta visitando una páxina segura, y la so sesión segura caducó.';
+$s_reauthenticate_message = 'Por favor, identifíquese pa siguir.';
 $s_no_category = '(Ensin categoría)';
 $s_global_categories = 'Categoríes globales';
 $s_inherit = 'Heredar categoríes';
@@ -179,8 +181,6 @@ $s_update_severity_title = 'Anovar la severidá';
 $s_update_severity_msg = 'Escoyer la severidá de la incidencia';
 $s_update_severity_button = 'Anovar la severidá';
 $s_hide_button = 'Ver sólo seleicionaos';
-$s_printing_preferences_title = 'Escoyer los campos a imprimir';
-$s_printing_options_link = 'Opciones d\'impresión';
 $s_bugnote_title = 'Títulu de la nota';
 $s_bugnote_date = 'Data de la nota';
 $s_bugnote_description = 'Descripción de la nota';
@@ -192,7 +192,6 @@ $s_prefix_for_deleted_users = 'usuariu';
 $s_administrator = 'alministrador';
 $s_myself = 'Yo mesmu';
 $s_default_access_level = 'Nivel d\'accesu predetermináu';
-$s_issue_status_percentage = 'Porcentaxe d\'incidencies por estáu';
 $s_access_levels_enum_string = '10:llector,25:informador,40:actualizador,55:desendolcador,70:xestor,90:alministrador';
 $s_no_access = 'ensin accesu';
 $s_project_status_enum_string = '10:desendolcu,30:publicación,50:estable,70:anticuáu';
@@ -218,7 +217,7 @@ $s_new_account_signup_msg = 'Creóse la cuenta siguiente:';
 $s_reset_request_msg = 'Alguién (supuestamente tu) solicitó una cambiu de la contraseña con comprobación per corréu electrónicu. Si nun fuisti tu, inora esti mensaxe y nun asocederá nada.
 
 Si solicitasti esta comprobación, visita la siguiente URL pa cambiar la contraseña:';
-$s_reset_request_in_progress_msg = 'Si disti\'l nome d\'usuariu y direición de corréu electrónicu correutos de la to cuenta, acabamos d\'unviate un mensaxe de confirmación. En recibiendo\'l mensaxe, sigui les instrucciones que contien pa cambiar la contraseña de la cuenta.';
+$s_reset_request_in_progress_msg = 'Si disti\'l nome d\'usuariu y direición de corréu electrónicu correutos de la to cuenta, acabamos d\'unviate un mensaxe de confirmación. En recibiendo\'l mensaxe, sigui les instrucciones que contién pa cambiar la contraseña de la cuenta.';
 $s_email_notification_title_for_status_bug_new = 'La siguiente incidencia agora ta n\'estáu NUEVA (otra vuelta)';
 $s_email_notification_title_for_status_bug_feedback = 'La siguiente incidencia rique MÁS INFORMACIÓN.';
 $s_email_notification_title_for_status_bug_acknowledged = 'La siguiente incidencia ACEUTÓSE.';
@@ -472,12 +471,10 @@ $s_log_page_time = 'Tiempu d\'execución';
 $s_log_page_caller = 'Llamante';
 $s_log_page_event = 'Actividá';
 $s_please_report = 'Por favor, informa d\'esto al %1$s.';
-$s_warning_plain_password_authentication = '<strong>Atención:</strong> Ta utilizándose autenticación por contraseña en testu planu; esto espondrá les contraseñes a los alministradores.';
 $s_warning_default_administrator_account_present = '<strong>Avisu:</strong> Tendríes de desactivar la cuenta "alministrador" predeterminada o cambiar la so contraseña.';
 $s_warning_admin_directory_present = '<strong>Avisu:</strong> El direutoriu «admin» tendría de desaniciase, o torgar l\'accesu al mesmu.';
 $s_warning_change_setting = '<strong>Avisu:</strong> "%1$s" nun ta establecíu al so valor predetermináu (%2$s).';
 $s_warning_security_hazard = 'Esto ye un posible riesgu de seguridá porque puede esponer información sensible.';
-$s_warning_integrity_hazard = 'Esto causará que MantisBT siga cuando asocedan fallos y puede causar problemes d\'integridá del sistema o los datos.';
 $s_warning_debug_email = '<strong>Atención:</strong> "<code>debug_email</code>" nun ta definíu como <code>OFF</code>; tolos correos electrónicos d\'avisu van unviase a "%1$s".';
 $s_error_database_no_schema_version = '<strong>Error:</strong> La versión del esquema de base de datos ye 0. Esto puede asoceder porque la base de datos ta corrompida, o\'l valor de «database_version» nun pudo recuperase dende la tabla de configuración, o la estructura de la base de datos vien d\'una versión anticuada de MantisBT (pre 1.0.0).';
 $s_error_database_version_out_of_date_2 = '<strong>Avisu:</strong> La estructura de la base de datos puede que nun tea actualizada. Anuévala <a href="admin/install.php">equí</a> antes d\'aniciar sesión.';
@@ -496,7 +493,7 @@ $s_select_project_button = 'Seleccionar proyeutu';
 $s_lost_password_title = 'Restaurar contraseña';
 $s_lost_password_done_title = 'Unvióse\'l mensaxe de contraseña';
 $s_lost_password_subject = 'Restaurar contraseña';
-$s_lost_password_info = 'Pa recuperar la contraseña perdida, proporciona\'l nome y direición de corréu electrónicu de la cuenta.<br /><br />Si los datos correspuenden con una cuenta válida, recibirás per corréu electrónicu una direición URL especial que contien un códigu de validación pa la cuenta. Sigui esti enllaz pa cambiar la contraseña.';
+$s_lost_password_info = 'Pa recuperar la contraseña perdida, proporciona\'l nome y direición de corréu electrónicu de la cuenta.<br /><br />Si los datos correspuenden con una cuenta válida, recibirás per corréu electrónicu una direición URL especial que contién un códigu de validación pa la cuenta. Sigui esti enllaz pa cambiar la contraseña.';
 $s_lost_password_confirm_hash_OK = 'Aceutóse la to confirmación. Por favor anueva la contraseña.';
 $s_open_and_assigned_to_me_label = 'Abiertos y atribuíos a min:';
 $s_open_and_reported_to_me_label = 'Abiertos de los qu\'informé yo:';
@@ -715,9 +712,6 @@ $s_delete_user_button = 'Desaniciar usuariu';
 $s_impersonate_user_button = 'Asonsañar identidá d\'usuariu';
 $s_reset_password_msg = 'Reaniciar la contraseña unvia la URL  de confirmación per corréu electrónicu.';
 $s_reset_password_msg2 = 'Reaniciar la contraseña pon la mesma en blancu.';
-$s_show_all_users = 'Toes';
-$s_users_unused = 'Sin usar';
-$s_users_new = 'Nuevu';
 $s_account_reset_msg = 'Unvióse una solicitú de confirmación a les direcciones de corréu electrónicu del usuariu escoyíu. Utilizándolo, l\'usuariu podrá camudar la contraseña.';
 $s_account_reset_msg2 = 'La contraseña de la cuenta púnxose\'n blancu...';
 $s_account_unlock_msg = 'Desbloquióse la cuenta.';
@@ -922,3 +916,7 @@ $s_move = 'Mover';
 $s_close = 'Zarrar';
 $s_add = 'Amestar';
 $s_login = 'Aniciar sesión';
+$s_filter_all = 'Toes';
+$s_filter_new = 'Nuevu';
+$s_filter_unused_tags = 'Sin usar';
+$s_filter_unused = 'Sin usar';

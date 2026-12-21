@@ -29,8 +29,17 @@ use Mantis\Exceptions\ClientException;
 class IssueFileGetCommand extends Command {
 	/**
 	 * The issue id.
+	 *
+	 * @var int
 	 */
 	private $issue_id;
+
+	/**
+	 * The user id.
+	 *
+	 * @var int
+	 */
+	private $user_id;
 
 	/**
 	 * Constructor
@@ -43,19 +52,28 @@ class IssueFileGetCommand extends Command {
 
 	/**
 	 * Validate the data.
+	 *
+	 * @throws ClientException
 	 */
 	function validate() {
 		$this->issue_id = helper_parse_issue_id( $this->query( 'issue_id' ) );
+		$this->user_id = auth_get_current_user_id();
+
+		bug_ensure_exists( $this->issue_id );
+
+		if( !access_has_bug_level( config_get( 'view_bug_threshold' ), $this->issue_id, $this->user_id ) ) {
+			throw new ClientException( 'access denied', ERROR_ACCESS_DENIED );
+		}
 	}
 
 	/**
 	 * Process the command.
 	 *
 	 * @return array Command response
+	 * @throws ClientException
 	 */
 	protected function process() {
 		$t_issue = bug_get( $this->issue_id, true );
-		$this->user_id = auth_get_current_user_id();
 
 		if( $t_issue->project_id != helper_get_current_project() ) {
 			# in case the current project is not the same project of the bug we are
@@ -76,7 +94,7 @@ class IssueFileGetCommand extends Command {
 			$t_result = file_get_content( $t_attachment['id'] );
 			$t_attachment['content_type'] = $t_result['type'];
 			$t_attachment['content'] = $t_result['content'];
-	
+
 			$t_matching_attachments[] = $t_attachment;
 		}
 

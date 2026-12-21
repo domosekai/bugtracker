@@ -2,7 +2,7 @@
 /** MantisBT - a php based bugtracking system
  *
  * Copyright (C) 2000 - 2002  Kenzaburo Ito - kenito@300baud.org
- * Copyright (C) 2002 - 2016  MantisBT Team - mantisbt-dev@lists.sourceforge.net
+ * Copyright (C) 2002 - 2026  MantisBT Team - mantisbt-dev@lists.sourceforge.net
  *
  * MantisBT is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -110,7 +110,8 @@ $s_bug_relationships = 'Tengsl';
 $s_empty_password_sure_msg = 'Notandinn hefur ekkert lykilorð. Ertu viss um að þú viljir það?';
 $s_empty_password_button = 'Ekkert lykilorð notað';
 $s_reauthenticate_title = 'Auðkenna';
-$s_reauthenticate_message = 'Þú ert að skoða örugga síðu og setan þín er útrunnin. Aðkenndu þig aftur til að halda áfram.';
+$s_reauthenticate_session_expired = 'Þú ert að skoða örugga síðu og setan þín er útrunnin.';
+$s_reauthenticate_message = 'Aðkenndu þig aftur til að halda áfram.';
 $s_no_category = '(enginn verkþáttur)';
 $s_global_categories = 'Víðtækir verkþættir';
 $s_inherit = 'Erfa verkþætti';
@@ -180,8 +181,6 @@ $s_update_severity_title = 'Uppfæra mikilvægi';
 $s_update_severity_msg = 'Velja mikilvægi verkbeiðnar';
 $s_update_severity_button = 'Uppfæra mikilvægi';
 $s_hide_button = 'Sýna eingöngu valið';
-$s_printing_preferences_title = 'Veldu svæði til að prenta';
-$s_printing_options_link = 'Valkostir prentunar';
 $s_bugnote_title = 'Meðferð athugasemdar';
 $s_bugnote_date = 'Dagsetning athugasemdar';
 $s_bugnote_description = 'Lýsing athugasemdar';
@@ -193,7 +192,6 @@ $s_prefix_for_deleted_users = 'notandi';
 $s_administrator = 'umsjónarmaður';
 $s_myself = 'Ég sjálfur';
 $s_default_access_level = 'Sjálfgefið aðgangsstig';
-$s_issue_status_percentage = 'Prósentustaða aðgerða';
 $s_access_levels_enum_string = '10:skoðandi,25:skýrslugjafi,40:uppfærslumaður,55:úrlausnaraðili,70:stjórnandi,90:umsjónarmaður';
 $s_no_access = 'enginn aðgangur';
 $s_project_status_enum_string = '10:þróun,30:útgáfa,50:stöðugur,70:úreltur';
@@ -473,12 +471,10 @@ $s_log_page_time = 'Keyrslutími';
 $s_log_page_caller = 'Beiðandi';
 $s_log_page_event = 'Atvik';
 $s_please_report = 'Tilkynntu þetta til %1$s.';
-$s_warning_plain_password_authentication = '<strong>Aðvörun:</strong> Notuð er auðkenning með hreinum texta, þetta gerir lykilorðin þín sýnileg kerfisstjórum.';
 $s_warning_default_administrator_account_present = '<strong>Aðvörun:</strong> Þú ættir að gera sjálfgefinn \'administrator\' aðgang óvirkann eða skipta um lykilorð á honum.';
 $s_warning_admin_directory_present = '<strong>Aðvörun:</strong> "admin" möppuna ætti að fjarlægja, eða takmarka aðgang að henni.';
 $s_warning_change_setting = '<strong>Aðvörun:</strong> "%1$s" er ekki stillt á sjálfgefið gildi sitt (%2$s).';
 $s_warning_security_hazard = 'Þetta er mögulegur öryggisbrestur þar sem þetta gæti lekið viðkvæmum upplýsingum';
-$s_warning_integrity_hazard = 'Þetta mun valda því að MantisBT haldi áfram þegar villur koma upp og gæti leitt til vandamála með heilindi kerfis eða gagna.';
 $s_warning_debug_email = '<strong>Aðvörun:</strong> "<code>debug_email</code>" er ekki stillt á <code>OFF</code>, allir tilkynningatölvupóstar verða sendir á "%1$s".';
 $s_error_database_version_out_of_date_2 = '<strong>Aðvörun:</strong> Uppbygging gagnagrunnsins gæti verið úrelt. Þú ættir að uppfæra <a href="admin/install.php">hér</a> áður en þú skráir þig inn.';
 $s_error_code_version_out_of_date = '<strong>Aðvörun:</strong> Uppbygging gagnagrunnsins er nýrri en uppsetti kóðinn ræður við. Þú ættir að uppfæra forritskóðann.';
@@ -720,9 +716,6 @@ $s_delete_user_button = 'Eyða notanda';
 $s_impersonate_user_button = 'Taka yfir notanda';
 $s_reset_password_msg = 'Endurstilling lykilorðs sendir staðfestingu á sérstakt veffang með tölvupósti.';
 $s_reset_password_msg2 = 'Endurstillt lykilorð er núllstillt.';
-$s_show_all_users = 'Allir';
-$s_users_unused = 'Ónotað';
-$s_users_new = 'Nýtt';
 $s_account_reset_msg = 'Beiðni um staðfestingu hefur verið send í tölvupósti til notandans. Notandinn getur því breytt lykilorði sínu.';
 $s_account_reset_msg2 = 'Aðgangs lykilorðið hefur verið núllstillt...';
 $s_account_unlock_msg = 'Aðgangnum hefur verið aflæst.';
@@ -1107,10 +1100,6 @@ $s_tags = 'Merki';
 $s_tag_details = 'Nánar um merki: %1$s';
 $s_tag_id = 'Auðkenni merkis';
 $s_tag_name = 'Heiti';
-$s_tag_creator = 'Höfundur';
-$s_tag_created = 'Stofndagur';
-$s_tag_updated = 'Síðast uppfært';
-$s_tag_description = 'Lýsing á merki';
 $s_tag_statistics = 'Tölfræði notkunar';
 $s_tag_update = 'Uppfæra merki: %1$s';
 $s_tag_update_return = 'Til baka í merki';
@@ -1133,9 +1122,8 @@ $s_tag_history_detached = 'Merki aftengt';
 $s_tag_history_renamed = 'Merki endurnefnt';
 $s_tag_related = 'Tengd merki';
 $s_tag_related_issues = 'Deildar verkbeiðnir (%1$s)';
-$s_tag_stats_attached = 'Verkbeiðnir hengdar við: %1$s';
+$s_tag_stats_attached = 'Verkbeiðnir hengdar við';
 $s_tag_create = 'Búa til merki';
-$s_show_all_tags = 'Allt';
 $s_time_tracking_billing_link = 'Tímaskráning';
 $s_time_tracking = 'Tímaskráning';
 $s_time_tracking_time_spent = 'Tími í vinnslu:';
@@ -1276,7 +1264,7 @@ $MANTIS_ERROR[ERROR_CATEGORY_DUPLICATE] = 'Verkþáttur með þessu nafni er til
 $MANTIS_ERROR[ERROR_NO_COPY_ACTION] = 'Engin afritunaraðgerð var tilgreind.';
 $MANTIS_ERROR[ERROR_CATEGORY_NOT_FOUND] = 'Verkþáttur fannst ekki.';
 $MANTIS_ERROR[ERROR_CATEGORY_NOT_FOUND_FOR_PROJECT] = 'Verkþátturinn "%1$s" fannst ekki fyrir verkefnið "%2$s".';
-$MANTIS_ERROR[ERROR_CATEGORY_CANNOT_DELETE_DEFAULT] = 'Ekki er hægt að eyða þessum verkþætti, því hann er skilgeindur sem "Sjálfgefinn verkþáttur fyrir tilfærslur".';
+$MANTIS_ERROR[ERROR_CATEGORY_CANNOT_UPDATE_DEFAULT] = 'Ekki er hægt að eyða þessum verkþætti, því hann er skilgeindur sem "Sjálfgefinn verkþáttur fyrir tilfærslur".';
 $MANTIS_ERROR[ERROR_CATEGORY_CANNOT_DELETE_HAS_ISSUES] = 'Ekki er hægt að eyða verkþættinum "%1$s", því hann er tengdur einni eða fleiri verkbeiðnum.';
 $MANTIS_ERROR[ERROR_VERSION_DUPLICATE] = 'Útgáfa með þessu nafni er til staðar.';
 $MANTIS_ERROR[ERROR_VERSION_NOT_FOUND] = 'Útgáfa \'%1$s\' fannst ekki.';
@@ -1351,3 +1339,7 @@ $s_move = 'Færa';
 $s_close = 'Lokað';
 $s_add = 'Bæta við';
 $s_login = 'Innskráning';
+$s_filter_all = 'Allir';
+$s_filter_new = 'Nýtt';
+$s_filter_unused_tags = 'Ónotað';
+$s_filter_unused = 'Ónotað';

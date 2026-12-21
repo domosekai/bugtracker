@@ -2,7 +2,7 @@
 /** MantisBT - a php based bugtracking system
  *
  * Copyright (C) 2000 - 2002  Kenzaburo Ito - kenito@300baud.org
- * Copyright (C) 2002 - 2016  MantisBT Team - mantisbt-dev@lists.sourceforge.net
+ * Copyright (C) 2002 - 2026  MantisBT Team - mantisbt-dev@lists.sourceforge.net
  *
  * MantisBT is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -125,7 +125,8 @@ $s_bug_relationships = 'Relacions';
 $s_empty_password_sure_msg = 'L\'usuari té la contrasenya buida. Segur que és el què desitja?';
 $s_empty_password_button = 'Utilitza contrasenya en blanc';
 $s_reauthenticate_title = 'Autentica';
-$s_reauthenticate_message = 'Està visitant una pàgina segura, però la seva sessió ha expirat. Si su plau, autentiqui\'s per continuar.';
+$s_reauthenticate_session_expired = 'Està visitant una pàgina segura, però la seva sessió ha expirat.';
+$s_reauthenticate_message = 'Si su plau, autentiqui\'s per continuar.';
 $s_no_category = '(Sense Categoria)';
 $s_global_categories = 'Categories Globals';
 $s_inherit = 'Hereta Categories';
@@ -195,8 +196,6 @@ $s_update_severity_title = 'Actualitza la Severitat';
 $s_update_severity_msg = 'Escull la severitat de la incidència';
 $s_update_severity_button = 'Actualitza la severitat';
 $s_hide_button = 'Mostra només els seleccionats';
-$s_printing_preferences_title = 'Seleccioni camps per imprimir';
-$s_printing_options_link = 'Opcions d\'Impressió';
 $s_bugnote_title = 'Editor de notes';
 $s_bugnote_date = 'Data de la nota';
 $s_bugnote_description = 'Descripció de la nota';
@@ -208,7 +207,6 @@ $s_prefix_for_deleted_users = 'usuari';
 $s_administrator = 'administrador';
 $s_myself = 'jo mateix';
 $s_default_access_level = 'Nivell d\'accés per defecte';
-$s_issue_status_percentage = 'Percentatge de incidències per estat';
 $s_access_levels_enum_string = '10:espectador,25:informador,40:actualitzador,55:desenvolupador,70:gestor,90:administrador';
 $s_no_access = 'Cap accés';
 $s_project_status_enum_string = '10:en desenvolupament,30:lliurament,50:estable,70:obsolet';
@@ -467,7 +465,6 @@ $s_total_queries_executed = 'Consultes executades en total: %1$d';
 $s_unique_queries_executed = 'Consultes úniques executades: %1$d';
 $s_memory_usage = 'Utilització de la memòria: %1$s KiB';
 $s_please_report = 'Si us plau reporti això al %1$s.';
-$s_warning_plain_password_authentication = '<strong>ATENCIÓ:</strong> S\'està usant autenticació de contrasenya plana, això exposa les vostres contrasenyes als administradors.';
 $s_warning_default_administrator_account_present = '<strong>ATENCIÓ:</strong> Ha d\'inhabilitar el compte per defecte \'administrator\' o canviar-li el password.';
 $s_warning_admin_directory_present = '<strong>ATENCIÓ:</strong> El directori "admin" s\'ha d\'eliminar, o restringir l\'accés.';
 $s_error_database_no_schema_version = '<strong>Error:</strong> L\'estructura de la base de dades és 0. Això pot ocórrer perquè la base de dades està corrupta o el valor de "database_version" no es va poder recuperar de la taula de configuració o l\'estructura de la base de dades és d\'una versió antiquada de MantisBT (pre 1.0.0).';
@@ -693,9 +690,6 @@ $s_reset_password_button = 'Restableix contrasenya';
 $s_delete_user_button = 'Elimina usuari';
 $s_reset_password_msg = 'Restableix la contrasenya enviant una URL de confirmació per email.';
 $s_reset_password_msg2 = 'Restableix la contrasenya deixant-la en blanc.';
-$s_show_all_users = 'Tots';
-$s_users_unused = 'No usat';
-$s_users_new = 'Nou';
 $s_account_reset_msg = 'S\'ha enviat un correu de confirmació a l\'adreça de correu electrònic...';
 $s_account_reset_msg2 = 'La contrasenya s\'ha establert en blanc...';
 $s_account_unlock_msg = 'El compta ha estat desbloquejat.';
@@ -1070,10 +1064,6 @@ $s_tags = 'Etiquetes';
 $s_tag_details = 'Detalls de l\'Etiqueta: %1$s';
 $s_tag_id = 'ID de l\'Etiqueta';
 $s_tag_name = 'Nom';
-$s_tag_creator = 'Creador';
-$s_tag_created = 'Data de creació';
-$s_tag_updated = 'Última actualització';
-$s_tag_description = 'Descripció de l\'Etiqueta';
 $s_tag_statistics = 'Estadístiques d\'ús';
 $s_tag_update = 'Actualitza l\'Etiqueta: %1$s';
 $s_tag_update_return = 'Torna a l\'Etiqueta';
@@ -1095,9 +1085,8 @@ $s_tag_history_detached = 'Etiqueta separada';
 $s_tag_history_renamed = 'Etiqueta modificada';
 $s_tag_related = 'Etiquetes relacionades';
 $s_tag_related_issues = 'Incidències compartides (%1$s)';
-$s_tag_stats_attached = 'Incidències adjuntades: %1$s';
+$s_tag_stats_attached = 'Incidències adjuntades';
 $s_tag_create = 'Crea l\'etiqueta';
-$s_show_all_tags = 'Totes';
 $s_time_tracking_billing_link = 'Seguiment del temps';
 $s_time_tracking = 'Seguiment de temps';
 $s_time_tracking_time_spent = 'Temps invertit:';
@@ -1208,7 +1197,7 @@ $MANTIS_ERROR[ERROR_CATEGORY_DUPLICATE] = 'Aquesta és una categoria duplicada.'
 $MANTIS_ERROR[ERROR_NO_COPY_ACTION] = 'No s\'ha especificat cap acció de còpia.';
 $MANTIS_ERROR[ERROR_CATEGORY_NOT_FOUND] = 'Categoria no trobada.';
 $MANTIS_ERROR[ERROR_CATEGORY_NOT_FOUND_FOR_PROJECT] = 'Category "%1$s" no trobada pel projecte "%2$s".';
-$MANTIS_ERROR[ERROR_CATEGORY_CANNOT_DELETE_DEFAULT] = 'Aquesta categoria no es pot ser suprimida perquè ha estat definida com a "Categoria predefinida pels desplaçaments".';
+$MANTIS_ERROR[ERROR_CATEGORY_CANNOT_UPDATE_DEFAULT] = 'Aquesta categoria no es pot ser suprimida perquè ha estat definida com a "Categoria predefinida pels desplaçaments".';
 $MANTIS_ERROR[ERROR_VERSION_DUPLICATE] = 'Aquesta és una versió duplicada.';
 $MANTIS_ERROR[ERROR_VERSION_NOT_FOUND] = 'No s\'ha trobat la versió "%1$s".';
 $MANTIS_ERROR[ERROR_USER_NAME_INVALID] = 'El nom d\'usuari no és vàlid. Els noms d\'usuari només poden tenir lletres llatines, números, espais, guions, punts, el signe més i subrallats.';
@@ -1284,3 +1273,7 @@ $s_move = 'Mou';
 $s_close = 'Tanca';
 $s_add = 'Afegeix';
 $s_login = 'Entrada';
+$s_filter_all = 'Tots';
+$s_filter_new = 'Nou';
+$s_filter_unused_tags = 'No usat';
+$s_filter_unused = 'No usat';

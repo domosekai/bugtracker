@@ -2,7 +2,7 @@
 /** MantisBT - a php based bugtracking system
  *
  * Copyright (C) 2000 - 2002  Kenzaburo Ito - kenito@300baud.org
- * Copyright (C) 2002 - 2016  MantisBT Team - mantisbt-dev@lists.sourceforge.net
+ * Copyright (C) 2002 - 2026  MantisBT Team - mantisbt-dev@lists.sourceforge.net
  *
  * MantisBT is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -46,6 +46,7 @@
  * @author FirehawkV17
  * @author Geraki
  * @author Glavkos
+ * @author Jimkats
  * @author Kongr43gpen
  * @author NikosLikomitros
  * @author Nikosgranturismogt
@@ -118,7 +119,8 @@ $s_bug_relationships = 'Σχέσεις';
 $s_empty_password_sure_msg = 'Ο χρήστης έχει κενό κωδικό. Είστε σίγουρος;';
 $s_empty_password_button = 'Χρήση Κενού Κωδικού';
 $s_reauthenticate_title = 'Επικυρώστε';
-$s_reauthenticate_message = 'Μπαίνετε μία ασφαλή σελίδα, και η ασφαλής συνεδρία έχει λήξει. Παρακαλώ συνδεθείτε για να συνεχίσετε.';
+$s_reauthenticate_session_expired = 'Μπαίνετε μία ασφαλή σελίδα, και η ασφαλής συνεδρία έχει λήξει.';
+$s_reauthenticate_message = 'Παρακαλώ συνδεθείτε για να συνεχίσετε.';
 $s_no_category = '(Καμία κατηγορία)';
 $s_global_categories = 'Παγκόσμιες Κατηγορίες';
 $s_inherit = 'Κληρονομία κατηγοριών';
@@ -185,8 +187,6 @@ $s_update_severity_title = 'Ενημέρωση Σοβαρότητας';
 $s_update_severity_msg = 'Επιλέξτε προτεραιότητα σφαλμάτων';
 $s_update_severity_button = 'Ενημέρωση προτεραιότητας';
 $s_hide_button = 'Προβολή επιλεγμένων μόνο';
-$s_printing_preferences_title = 'Επιλογή πεδίων προς εκτύπωση';
-$s_printing_options_link = 'Επιλογές Εκτύπωσης';
 $s_bugnote_date = 'Ημερομηνία σημείωσης';
 $s_bugnote_description = 'Περιγραφή σημείωσης';
 $s_error_no_proceed = 'Παρακαλώ πιέστε το "Πίσω" στον φυλλομετρήτη σας για να επιστρέψετε στην προηγούμενη σελίδα. Εκεί μπορείτε να διορθώσετε τα λάθη που σας υποδεικνύει το μήνυμα λάθους ή να επίλεξετε άλλη σελίδα. Επίσης, μπορείτε να επιλέξετε άλλη σελίδα απευθείας απο τη μενού-μπάρα.';
@@ -335,8 +335,14 @@ $s_timezone = 'Ζώνη ώρας';
 $s_prefs_reset_msg = 'Οι Επιλογές ακυρώθηκαν...';
 $s_prefs_updated_msg = 'Οι Επιλογές ανανεώθηκαν...';
 $s_select_profile = 'Επιλογή Προφίλ';
+$s_add_profile = 'Προσθήκη προφίλ';
 $s_edit_profile = 'Αλλαγή Προφίλ';
+$s_update_profile = 'Ενημέρωση προφίλ';
 $s_delete_profile = 'Διαγραφή Προφίλ';
+$s_delete_profile_confirm_msg = 'Σίγουρα θέλετε να διαγράψετε το προφίλ "%1$s";';
+$s_global_profile = 'Παγκόσμιο προφίλ';
+$s_default_profile = 'Προεπιλεγμένο προφίλ';
+$s_profile_description = 'Περιγραφή συστήματος';
 $s_my_sponsorship = 'Οι χορηγίες μου';
 $s_update_sponsorship_button = 'Αλλαγή κατάστασης πληρωμής';
 $s_sponsor = 'Χορηγός';
@@ -492,17 +498,17 @@ $s_hide_disabled = 'Απόκρυψη Ανενεργών';
 $s_filter_button = 'Εφαρμογή Φίλτρου';
 $s_create_filter_link = 'Δημιουργία σταθερού συνδέσμου';
 $s_create_short_link = 'Δημιουργία σύντομου συνδέσμου';
-$s_manage_users_link = 'Διαχείριση Χρηστών';
+$s_manage_users_link = 'Χρήστες';
 $s_manage_projects_link = 'Διαχείριση Εφαρμογών';
 $s_manage_custom_field_link = 'Διαχείριση Ειδικών Πεδίων';
 $s_manage_global_profiles_link = 'Διαχείριση Ολικών Προφίλ';
-$s_manage_plugin_link = 'Διαχείριση πρόσθετων';
+$s_manage_plugin_link = 'Πρόσθετα';
 $s_permissions_summary_report = 'Αναφορά Αδειών';
 $s_manage_config_link = 'Διαχείριση Ρυθμίσεων';
 $s_manage_threshold_config = 'Κατώτατο Όριο Ροής Εργασίας';
 $s_manage_email_config = 'Email Ειδοποιήσεις';
 $s_manage_workflow_config = 'Μεταβάσεις Ροής Εργασίας';
-$s_manage_tags_link = 'Διαχείριση ετικετών';
+$s_manage_tags_link = 'Ετικέτες';
 $s_create_new_account_link = 'Δημιουργία νέου λογαριασμού';
 $s_projects_link = 'Εφαρμογές';
 $s_documentation_link = 'Τεκμηρίωση';
@@ -646,9 +652,6 @@ $s_reset_password_button = 'Επαναφορά Κωδικού';
 $s_delete_user_button = 'Διαγραφή Χρήστη';
 $s_reset_password_msg = 'Ο Μηδενισμός Κωδικού στέλνει email επιβεβαίωσης.';
 $s_reset_password_msg2 = 'Ο Μηδενισμός Κωδικού δημιουργεί κενό κωδικό.';
-$s_show_all_users = 'ΟΛΟΙ';
-$s_users_unused = 'Αχρησιμοποίητος';
-$s_users_new = 'Νέος';
 $s_account_reset_msg = 'A confirmation request has been sent to the selected user\'s email address. Using this, the user will be able to change their password.';
 $s_account_reset_msg2 = 'Ο κωδικός λογαριασμού ορίστηκε κενός...';
 $s_manage_user_updated_msg = 'Ο λογαριασμός ανανεώθηκε επιτυχώς...';
@@ -991,10 +994,6 @@ $s_tags = 'Ετικέτες';
 $s_tag_details = 'Λεπτομέρειες ετικέτας: %1$s';
 $s_tag_id = 'Αναγνωριστικό ετικέτας';
 $s_tag_name = 'Όνομα';
-$s_tag_creator = 'Δημιουργός';
-$s_tag_created = 'Ημερομηνία δημιουργίας';
-$s_tag_updated = 'Τελευταία ενημέρωση';
-$s_tag_description = 'Περιγραφή ετικέτας';
 $s_tag_statistics = 'Στατιστικά χρήσης';
 $s_tag_update = 'Ενημέρωση ετικέτας: %1$s';
 $s_tag_update_return = 'Επιστροφή στην ετικέτα';
@@ -1012,7 +1011,6 @@ $s_tag_history_attached = 'Η ετικέτα επισυνάφθηκε';
 $s_tag_history_renamed = 'Η ετικέτα μετονομάστηκε';
 $s_tag_related = 'Σχετικές ετικέτες';
 $s_tag_create = 'Δημιουργία ετικέτας';
-$s_show_all_tags = 'Όλα';
 $s_time_tracking_time_spent = 'Χρόνος που ξοδεύτηκε:';
 $s_time_tracking_cost_per_hour = 'Κόστος ανά ώρα';
 $s_time_tracking_cost_per_hour_label = 'Κόστος ανά ώρα:';
@@ -1065,7 +1063,7 @@ $MANTIS_ERROR[ERROR_FILE_DISALLOWED] = 'Αυτός ο τύπος αρχείου 
 $MANTIS_ERROR[ERROR_NO_DIRECTORY] = 'Το αποθετήριο δεν υπάρχει. Παρακαλώ επιλέξτε τις ρυθμίσεις εγχειρήματος.';
 $MANTIS_ERROR[ERROR_DUPLICATE_PROJECT] = 'Εγχείρημα με το ίδιο όνομα υπάρχει ήδη';
 $MANTIS_ERROR[ERROR_EMPTY_FIELD] = 'A necessary field \'%1$s\' was empty.  Please recheck your inputs.';
-$MANTIS_ERROR[ERROR_INVALID_FIELD_VALUE] = 'Μη έγκυρη τιμή για το \'%1$s\'';
+$MANTIS_ERROR[ERROR_INVALID_FIELD_VALUE] = 'Μη έγκυρη τιμή για το "%1$s"';
 $MANTIS_ERROR[ERROR_USER_NAME_NOT_UNIQUE] = 'Το όνομα χρήστη είναι ήδη δεσμευμένο. Παρακαλώ επιστρέψτε στην προηγούμενη σελίδα και επιλέξτε κάποιο άλλο.';
 $MANTIS_ERROR[ERROR_CONFIG_OPT_NOT_FOUND] = 'Configuration option \'%1$s\' not found.';
 $MANTIS_ERROR[ERROR_CONFIG_OPT_CANT_BE_SET_IN_DB] = 'Configuration option \'%1$s\' can not be set in the database.  It must be set in config_inc.php.';
@@ -1119,3 +1117,7 @@ $s_move = 'Μετακίνηση';
 $s_close = 'Κλείσιμο';
 $s_add = 'Προσθήκη';
 $s_login = 'Είσοδος';
+$s_filter_all = 'ΟΛΟΙ';
+$s_filter_new = 'Νέος';
+$s_filter_unused_tags = 'Αχρησιμοποίητος';
+$s_filter_unused = 'Αχρησιμοποίητος';

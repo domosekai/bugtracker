@@ -34,6 +34,7 @@
  * @uses lang_api.php
  * @uses print_api.php
  * @uses project_api.php
+ * @uses string_api.php
  * @uses user_api.php
  * @uses user_pref_api.php
  * @uses utility_api.php
@@ -50,6 +51,7 @@ require_api( 'html_api.php' );
 require_api( 'lang_api.php' );
 require_api( 'print_api.php' );
 require_api( 'project_api.php' );
+require_api( 'string_api.php' );
 require_api( 'user_api.php' );
 require_api( 'user_pref_api.php' );
 require_api( 'utility_api.php' );
@@ -88,14 +90,18 @@ function helper_alternate_class( $p_index = null, $p_odd_class = 'row-1', $p_eve
  * becomes array('k1'=>array('a'=>1,'b'=>3),'k2'=>array('a'=>2,'b'=>4))
  *
  * @param array $p_array The array to transpose.
+ *
  * @return array|mixed transposed array or $p_array if not 2-dimensional array
+ * @throws ClientException
  */
 function helper_array_transpose( array $p_array ) {
 	$t_out = array();
 	foreach( $p_array as $t_key => $t_sub ) {
 		if( !is_array( $t_sub ) ) {
-			# This function can only handle bidimensional arrays
-			trigger_error( ERROR_GENERIC, ERROR );
+			throw new ClientException(
+				__FUNCTION__ . " can only handle bidimensional arrays",
+				ERROR_GENERIC
+			);
 		}
 
 		foreach( $t_sub as $t_subkey => $t_value ) {
@@ -174,21 +180,32 @@ function get_enum_element( $p_enum_name, $p_val, $p_user = null, $p_project = nu
 }
 
 /**
- * Compares the 2 specified variables, returns true if equal, false if not.
- * With strict type checking, will trigger an error if the types of the compared
- * variables don't match.
- * This helper function is used by {@link check_checked()} and {@link check_selected()}
- * @param mixed   $p_var1   The variable to compare.
- * @param mixed   $p_var2   The second variable to compare.
- * @param boolean $p_strict Set to true for strict type checking, false for loose.
- * @return boolean
+ * Compares the 2 specified variables.
+ *
+ * With strict type checking, will throw an Exception if the types of the
+ * compared variables do not match.
+ *
+ * This helper function is used by {@link check_checked()} and
+ * {@link check_selected()}.
+ *
+ * @param mixed $p_var1   The variable to compare.
+ * @param mixed $p_var2   The second variable to compare.
+ * @param bool  $p_strict Set to true for strict type checking, false for loose.
+ *
+ * @return bool True if variables are equal, false if not.
+ * @throws ClientException
  */
 function helper_check_variables_equal( $p_var1, $p_var2, $p_strict ) {
 	if( $p_strict ) {
-		if( gettype( $p_var1 ) !== gettype( $p_var2 ) ) {
+		$t_type1 = gettype( $p_var1 );
+		$t_type2 = gettype( $p_var2 );
+		if( $t_type1 !== $t_type2 ) {
 			# Reaching this point is a a sign that you need to check the types
 			# of the parameters passed to this function. They should match.
-			trigger_error( ERROR_TYPE_MISMATCH, ERROR );
+			throw new ClientException(
+				"Type mismatch: var1 ($t_type1) vs var2 ($t_type2)",
+				ERROR_TYPE_MISMATCH
+			);
 		}
 
 		# We need to be careful when comparing an array of
@@ -295,8 +312,7 @@ function check_disabled( $p_val = true ) {
 function helper_begin_long_process( $p_ignore_abort = false ) {
 	$t_timeout = config_get_global( 'long_process_timeout' );
 
-	# silent errors or warnings reported when safe_mode is ON.
-	@set_time_limit( $t_timeout );
+	set_time_limit( $t_timeout );
 
 	ignore_user_abort( $p_ignore_abort );
 	return $t_timeout;
@@ -621,6 +637,25 @@ function helper_mantis_url( $p_url ) {
 }
 
 /**
+ * Check if URL is external.
+ *
+ * @param string $p_url Url to check.
+ *
+ * @return bool True if URL does not belong to the same root domain as MantisBT
+ *              {@see $g_path}, false if it does.
+ */
+function helper_is_link_external( string $p_url ): bool {
+	$t_link_root_domain = helper_get_root_domain( $p_url );
+	if( !$t_link_root_domain ) {
+		# No domain = relative URL = internal
+		return false;
+	}
+
+	$t_mantis_root_domain = helper_get_root_domain( config_get_global( 'path' ) );
+	return $t_link_root_domain != $t_mantis_root_domain;
+}
+
+/**
  * convert a duration string in "[h]h:mm" to an integer (minutes)
  * @param string $p_hhmm A string in [h]h:mm format to convert.
  * @param string $p_field The field name.
@@ -646,7 +681,7 @@ function helper_duration_to_minutes( $p_hhmm, $p_field = 'hhmm' ) {
 	$t_count = count( $t_a );
 	for( $i = 0;$i < $t_count;$i++ ) {
 		# all time parts should be integers and non-negative.
-		if( !is_numeric( $t_a[$i] ) || ( (integer)$t_a[$i] < 0 ) ) {
+		if( !is_numeric( $t_a[$i] ) || ( (int)$t_a[$i] < 0 ) ) {
 			throw new ClientException(
 				sprintf( "Invalid value '%s' for field '%s'.", $p_hhmm, $p_field ),
 				ERROR_INVALID_FIELD_VALUE,
@@ -666,16 +701,16 @@ function helper_duration_to_minutes( $p_hhmm, $p_field = 'hhmm' ) {
 
 	switch( $t_count ) {
 		case 1:
-			$t_min = (integer)$t_a[0];
+			$t_min = (int)$t_a[0];
 			break;
 		case 2:
-			$t_min = (integer)$t_a[0] * 60 + (integer)$t_a[1];
+			$t_min = (int)$t_a[0] * 60 + (int)$t_a[1];
 			break;
 		case 3:
 			# if seconds included, approximate it to minutes
-			$t_min = (integer)$t_a[0] * 60 + (integer)$t_a[1];
+			$t_min = (int)$t_a[0] * 60 + (int)$t_a[1];
 
-			if( (integer)$t_a[2] >= 30 ) {
+			if( (int)$t_a[2] >= 30 ) {
 				$t_min++;
 			}
 			break;
@@ -710,20 +745,24 @@ function helper_filter_by_prefix( array $p_set, $p_prefix ) {
 }
 
 /**
- * Combine a Mantis page with a query string.  This handles the case where the page is a native
- * page or a plugin page.
- * @param string $p_page The page (relative or full)
- * @param string $p_query_string The query string
+ * Combine a URL with a query string or an array of query parameters.
+ *
+ * @param string       $p_page         The page (relative or full).
+ * @param string|array $p_query_string The query string or array of query parameters.
  * @return string The combined url.
  */
-function helper_url_combine( $p_page, $p_query_string ) {
+function helper_url_combine( string $p_page, $p_query_string ): string {
 	$t_url = $p_page;
+	$t_query_string = is_array( $p_query_string )
+		? string_build_query( $p_query_string )
+		: $p_query_string;
 
-	if( !is_blank( $p_query_string ) ) {
-		if( stripos( $p_page, '?' ) !== false ) {
-			$t_url .= '&' . $p_query_string;
+	if( !is_blank( $t_query_string ) ) {
+		$t_url = rtrim( $t_url, '?' );
+		if( stripos( $t_url, '?' ) !== false ) {
+			$t_url .= '&' . $t_query_string;
 		} else {
-			$t_url .= '?' . $p_query_string;
+			$t_url .= '?' . $t_query_string;
 		}
 	}
 
@@ -731,17 +770,22 @@ function helper_url_combine( $p_page, $p_query_string ) {
 }
 
 /**
- * Generate a hash to be used with dynamically generated content that is expected
- * to be cached by the browser. This hash can be used to differentiate the generated
- * content when it may be different based on some runtime attributes like: current user,
- * project or language.
- * An optional custom string can be provided to be added to the hash, for additional
- * differentiating criteria, but this string must be already prepared by the caller.
+ * Generate a hash to be used with dynamically generated content that is
+ * expected to be cached by the browser.
  *
- * @param array $p_runtime_attrs    Array of attributes to be calculated from current session.
- *                                  possible values: 'user', 'project', 'lang'
- * @param string $p_custom_string   Additional string provided by the caller
- * @return string                   A hashed md5 string
+ * This hash can be used to differentiate the generated content when it may be
+ * different based on some runtime attributes like: current user, project or
+ * language. An optional custom string can be provided to be added to the hash,
+ * for additional differentiating criteria, but this string must be already
+ * prepared by the caller.
+ *
+ * @param array  $p_runtime_attrs   Array of attributes to be calculated from
+ *                                  current session.
+ *                                  Possible values: 'user', 'project', 'lang'.
+ * @param string $p_custom_string   Additional string provided by the caller.
+ *
+ * @return string                   A hashed md5 string.
+ * @throws Exception
  */
 function helper_generate_cache_key( array $p_runtime_attrs = [], $p_custom_string = '' ) {
 	# always add core version, to force reload of resources after an upgrade.
@@ -759,7 +803,7 @@ function helper_generate_cache_key( array $p_runtime_attrs = [], $p_custom_strin
 				$t_key .= '+L' . lang_get_current();
 				break;
 			default:
-				trigger_error( ERROR_GENERIC, ERROR );
+				throw new Exception( "Invalid cache key type '$t_attr'" );
 		}
 	}
 	return md5( $t_key );
@@ -820,35 +864,46 @@ function helper_parse_view_state( $p_view_state ) {
 /**
  * Parse numeric positive id.
  *
- * @param string $p_id The id to parse.
+ * @param mixed  $p_id         The id to parse.
  * @param string $p_field_name The field name.
- * @return integer The parsed id.
+ *
+ * @return int The parsed id.
  * @throws ClientException Id is not specified or invalid.
  */
 function helper_parse_id( $p_id, $p_field_name ) {
-	$t_id = trim( $p_id );
-	if( !is_numeric( $t_id ) ) {
-		if( empty( $t_id ) ) {
-			throw new ClientException( "'$p_field_name' missing", ERROR_GPC_VAR_NOT_FOUND, array( $p_field_name ) );
+	if( !is_numeric( $p_id ) ) {
+		$p_id = trim( (string)$p_id );
+		if( empty( $p_id ) ) {
+			throw new ClientException( "'$p_field_name' missing",
+				ERROR_GPC_VAR_NOT_FOUND,
+				[ $p_field_name ]
+			);
 		}
 
-		throw new ClientException( "'$p_field_name' must be numeric", ERROR_INVALID_FIELD_VALUE, array( $p_field_name ) );
+		throw new ClientException( "'$p_field_name' must be numeric",
+			ERROR_INVALID_FIELD_VALUE,
+			[ $p_field_name ]
+		);
 	}
 
-	$t_id = (int)$t_id;
-	if( $t_id < 1 ) {
-		throw new ClientException( "'$p_field_name' must be >= 1", ERROR_INVALID_FIELD_VALUE, array( $p_field_name ) );
+	$p_id = (int)$p_id;
+	if( $p_id < 1 ) {
+		throw new ClientException( "'$p_field_name' must be >= 1",
+			ERROR_INVALID_FIELD_VALUE,
+			[ $p_field_name ]
+		);
 	}
 
-	return $t_id;
+	return $p_id;
 }
 
 /**
  * Parse issue id.
  *
- * @param string $p_issue_id The id to parse.
+ * @param mixed  $p_issue_id   The id to parse.
  * @param string $p_field_name The field name.
- * @return integer The issue id.
+ *
+ * @return int The issue id.
  * @throws ClientException Issue is not specified or invalid.
  */
 function helper_parse_issue_id( $p_issue_id, $p_field_name = 'issue_id' ) {
@@ -869,7 +924,7 @@ function helper_parse_issue_id( $p_issue_id, $p_field_name = 'issue_id' ) {
  *
  * @see $g_html_make_links
  */
-function helper_get_link_attributes( $p_return_array = true ) {
+function helper_get_link_attributes( $p_return_array = true, $p_is_external_link = false ) {
 	$t_html_make_links = config_get( 'html_make_links' );
 
 	$t_attributes = array();
@@ -889,8 +944,15 @@ function helper_get_link_attributes( $p_return_array = true ) {
 				$t_attributes['rel'] = 'noopener';
 			}
 		}
+		if( $p_is_external_link && ( $t_html_make_links & LINKS_NOFOLLOW_EXTERNAL ) ) {
+			if( isset( $t_attributes['rel'] ) ) {
+				$t_attributes['rel'] .= ',nofollow';
+			}
+			else {
+				$t_attributes['rel'] = 'nofollow';
+			}
+		}
 	}
-
 	if( $p_return_array ) {
 		return $t_attributes;
 	}
@@ -900,4 +962,82 @@ function helper_get_link_attributes( $p_return_array = true ) {
 		$t_string .= " $t_attr=\"$t_value\"";
 	}
 	return $t_string;
+}
+
+/**
+ * Checks that a string's length is within the allowed size.
+ *     
+ * @param string $p_string Text to check
+ *
+ * @return bool True if smaller than or equal to the maximum allowed length
+ *              {@see $g_max_textarea_length}.
+ */
+function helper_is_longtext_length_valid( string $p_string ): bool {
+	return mb_strlen( $p_string ) <= config_get_global( 'max_textarea_length' );
+}
+
+/**
+ * Throws error if a string's length is bigger than the allowed maximum.
+ *
+ * @param string $p_string Text to check.
+ * @param string $p_field  Field name.
+ *
+ * @throws ClientException
+ */
+function helper_ensure_longtext_length_valid( string $p_string, string $p_field ): void {
+	if( !helper_is_longtext_length_valid( $p_string ) ) {
+		$t_max_length = config_get_global( 'max_textarea_length' );
+		throw new ClientException(
+			'Long text field "' . $p_field . '" must be shorter than ' . $t_max_length . ' characters.',
+			ERROR_FIELD_TOO_LONG,
+			array( lang_get( $p_field ), $t_max_length )
+		);
+	}
+}
+
+/**
+ * Returns the root domain plus TLD from a URL.
+ *
+ * Also handles ccTLDs.
+ *
+ * @param string $p_url The URL to parse.
+ *
+ * @return string domain.tld or domain.cctld.tld or IP address.
+ */
+function helper_get_root_domain( $p_url ) {
+	$t_host = parse_url( $p_url, PHP_URL_HOST );
+	if( !$t_host ) {
+		return '';
+	}
+	if ( filter_var( $t_host, FILTER_VALIDATE_IP ) ) {
+		return $t_host; // Return IP address as is
+	}
+	$t_parts = explode( '.', $t_host );
+	$t_numParts = count( $t_parts );
+	if ( $t_numParts >= 2 ) {
+		$t_domain = $t_parts[ $t_numParts - 2 ] . '.' . $t_parts[ $t_numParts - 1 ];
+		if ( strlen( $t_parts[ $t_numParts - 1 ] ) == 2 && $t_numParts > 2 ) {
+			$t_domain = $t_parts[ $t_numParts - 3 ] . '.' . $t_domain; // Handle ccTLDs
+		}
+		return $t_domain;
+	}
+	return $t_host; // Return host if nothing matches
+}
+
+/**
+ * Returns the list of available font families.
+ *
+ * The list depends on whether CDN is enabled.
+ * @see $g_font_family_choices
+ * @see $g_font_family_choices_local
+ *
+ * @return array Font list, 0-based index.
+ */
+function helper_get_font_list(): array {
+	$t_config = config_get_global( 'cdn_enabled' ) == ON
+		? 'font_family_choices'
+		: 'font_family_choices_local';
+	$t_font_list = config_get( $t_config );
+
+	return array_values( $t_font_list );
 }

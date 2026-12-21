@@ -28,23 +28,37 @@
  * @uses database_api.php
  */
 
+use Mantis\Exceptions\ClientException;
+
 require_api( 'constant_inc.php' );
 require_api( 'database_api.php' );
 
+# We may need to build caches for either all projects or enabled projects or both
+$g_cache_project_hierarchy_enabled = null;
+$g_cache_project_hierarchy_all = null;
+$g_cache_project_inheritance_enabled = null;
+$g_cache_show_disabled_all = null;
+# To make it simpler for callers of project_hierarchy_cache(), we provide
+# these two aliases for the correct pair of caches above
 $g_cache_project_hierarchy = null;
 $g_cache_project_inheritance = null;
-$g_cache_show_disabled = null;
 
 /**
- * Add project to project hierarchy
- * @param integer $p_child_id       Child project identifier.
- * @param integer $p_parent_id      Parent project identifier.
- * @param boolean $p_inherit_parent Whether or not the child project inherits from the parent project.
+ * Add project to project hierarchy.
+ *
+ * @param int  $p_child_id       Child project identifier.
+ * @param int  $p_parent_id      Parent project identifier.
+ * @param bool $p_inherit_parent True if the child project inherits from its parent.
+ *
  * @return void
+ * @throws ClientException
  */
 function project_hierarchy_add( $p_child_id, $p_parent_id, $p_inherit_parent = true ) {
 	if( in_array( $p_parent_id, project_hierarchy_get_all_subprojects( $p_child_id ) ) ) {
-		trigger_error( ERROR_PROJECT_RECURSIVE_HIERARCHY, ERROR );
+		throw new ClientException(
+			"Recursive project hierarchy is not supported",
+			ERROR_PROJECT_RECURSIVE_HIERARCHY
+		);
 	}
 
 	db_param_push();
@@ -56,10 +70,12 @@ function project_hierarchy_add( $p_child_id, $p_parent_id, $p_inherit_parent = t
 }
 
 /**
- * Update project hierarchy
- * @param integer $p_child_id       Child project identifier.
- * @param integer $p_parent_id      Parent project identifier.
- * @param boolean $p_inherit_parent Whether or not the child project inherits from the parent project.
+ * Update project hierarchy.
+ *
+ * @param int  $p_child_id       Child project identifier.
+ * @param int  $p_parent_id      Parent project identifier.
+ * @param bool $p_inherit_parent True if the child project inherits from its parent.
+ *
  * @return void
  */
 function project_hierarchy_update( $p_child_id, $p_parent_id, $p_inherit_parent = true ) {
@@ -72,9 +88,11 @@ function project_hierarchy_update( $p_child_id, $p_parent_id, $p_inherit_parent 
 }
 
 /**
- * Remove project from project hierarchy
- * @param integer $p_child_id  Child project identifier.
- * @param integer $p_parent_id Parent project identifier.
+ * Remove project from project hierarchy.
+ *
+ * @param int $p_child_id  Child project identifier.
+ * @param int $p_parent_id Parent project identifier.
+ *
  * @return void
  */
 function project_hierarchy_remove( $p_child_id, $p_parent_id ) {
@@ -86,8 +104,10 @@ function project_hierarchy_remove( $p_child_id, $p_parent_id ) {
 }
 
 /**
- * Remove any project hierarchy entries relating to project_id
- * @param integer $p_project_id Project identifier.
+ * Remove any project hierarchy entries relating to project_id.
+ *
+ * @param int $p_project_id Project identifier.
+ *
  * @return void
  */
 function project_hierarchy_remove_all( $p_project_id ) {
@@ -99,10 +119,12 @@ function project_hierarchy_remove_all( $p_project_id ) {
 }
 
 /**
- * Returns true if project is at top of hierarchy
- * @param integer $p_project_id    Project identifier.
- * @param boolean $p_show_disabled Whether or not to consider projects which are disabled.
- * @return boolean
+ * Returns true if project is at top of hierarchy.
+ *
+ * @param int  $p_project_id    Project identifier.
+ * @param bool $p_show_disabled True to consider disabled projects.
+ *
+ * @return bool
  */
 function project_hierarchy_is_toplevel( $p_project_id, $p_show_disabled = false ) {
 	global $g_cache_project_hierarchy;
@@ -117,10 +139,12 @@ function project_hierarchy_is_toplevel( $p_project_id, $p_show_disabled = false 
 }
 
 /**
- * Returns the id of the project's parent (0 if top-level or not found)
- * @param integer $p_project_id    Project Identifier.
- * @param boolean $p_show_disabled Whether or not to consider projects which are disabled.
- * @return integer
+ * Returns the parent project's id (0 if top-level or not found).
+ *
+ * @param int  $p_project_id    Project Identifier.
+ * @param bool $p_show_disabled True to consider disabled projects.
+ *
+ * @return int
  */
 function project_hierarchy_get_parent( $p_project_id, $p_show_disabled = false ) {
 	global $g_cache_project_hierarchy;
@@ -141,19 +165,34 @@ function project_hierarchy_get_parent( $p_project_id, $p_show_disabled = false )
 }
 
 /**
- * Cache project hierarchy
- * @param boolean $p_show_disabled Whether or not to cache projects which are disabled.
+ * Cache project hierarchy.
+ *
+ * @param bool $p_show_disabled True to cache disabled projects.
+ *
  * @return void
  */
 function project_hierarchy_cache( $p_show_disabled = false ) {
+	global $g_cache_project_hierarchy_enabled, $g_cache_project_inheritance_enabled;
+	global $g_cache_project_hierarchy_all, $g_cache_project_inheritance_all;
 	global $g_cache_project_hierarchy, $g_cache_project_inheritance;
-	global $g_cache_show_disabled;
 
-	if( !is_null( $g_cache_project_hierarchy ) && ( $g_cache_show_disabled == $p_show_disabled ) ) {
+	# Set Cache aliases...
+	if( $p_show_disabled ) {
+		# ... to the whole hierarchy cache
+		$g_cache_project_hierarchy = $g_cache_project_hierarchy_all;
+		$g_cache_project_inheritance = $g_cache_project_inheritance_all;
+	} else {
+		# ... to the enabled hierarchy cache
+		$g_cache_project_hierarchy = $g_cache_project_hierarchy_enabled;
+		$g_cache_project_inheritance = $g_cache_project_inheritance_enabled;
+	}
+
+	# Cache is already built
+	if( !is_null( $g_cache_project_hierarchy ) ) {
 		return;
 	}
-	$g_cache_show_disabled = $p_show_disabled;
 
+	# Build the missing cache
 	db_param_push();
 	$t_enabled_clause = $p_show_disabled ? '1=1' : 'p.enabled = ' . db_param();
 
@@ -187,14 +226,25 @@ function project_hierarchy_cache( $p_show_disabled = false ) {
 			$g_cache_project_inheritance[$t_project_id][$t_parent_id] = $t_parent_id;
 		}
 	}
+
+	# Copy aliases into the right pair of cache variables
+	if( $p_show_disabled ) {
+		$g_cache_project_hierarchy_all = $g_cache_project_hierarchy;
+		$g_cache_project_inheritance_all = $g_cache_project_inheritance;
+	} else {
+		$g_cache_project_hierarchy_enabled = $g_cache_project_hierarchy;
+		$g_cache_project_inheritance_enabled = $g_cache_project_inheritance;
+	}
 }
 
 /**
  * Returns true if the child project inherits categories from the parent.
- * @param integer $p_child_id      Child project identifier.
- * @param integer $p_parent_id     Parent project identifier.
- * @param boolean $p_show_disabled Whether or not to consider projects which are disabled.
- * @return boolean
+ *
+ * @param int  $p_child_id      Child project identifier.
+ * @param int  $p_parent_id     Parent project identifier.
+ * @param bool $p_show_disabled True to consider disabled projects.
+ *
+ * @return bool
  */
 function project_hierarchy_inherit_parent( $p_child_id, $p_parent_id, $p_show_disabled = false ) {
 	global $g_cache_project_inheritance;
@@ -205,10 +255,13 @@ function project_hierarchy_inherit_parent( $p_child_id, $p_parent_id, $p_show_di
 }
 
 /**
- * Generate an array of project's the given project inherits from,
- * including the original project in the result.
- * @param integer $p_project_id    Project identifier.
- * @param boolean $p_show_disabled Whether or not to consider projects which are disabled.
+ * Returns the list projects the given project inherits from.
+ *
+ * The original project is included in the result.
+ *
+ * @param int  $p_project_id    Project identifier.
+ * @param bool $p_show_disabled True to consider disabled projects.
+ *
  * @return array
  */
 function project_hierarchy_inheritance( $p_project_id, $p_show_disabled = false ) {
@@ -241,9 +294,11 @@ function project_hierarchy_inheritance( $p_project_id, $p_show_disabled = false 
 }
 
 /**
- * Get subprojects for a project
- * @param integer $p_project_id    Project identifier.
- * @param boolean $p_show_disabled Whether or not to consider projects which are disabled.
+ * Lists a project's subprojects.
+ *
+ * @param int  $p_project_id    Project identifier.
+ * @param bool $p_show_disabled True to consider disabled projects.
+ *
  * @return array
  */
 function project_hierarchy_get_subprojects( $p_project_id, $p_show_disabled = false ) {
@@ -251,17 +306,15 @@ function project_hierarchy_get_subprojects( $p_project_id, $p_show_disabled = fa
 
 	project_hierarchy_cache( $p_show_disabled );
 
-	if( isset( $g_cache_project_hierarchy[$p_project_id] ) ) {
-		return $g_cache_project_hierarchy[$p_project_id];
-	} else {
-		return array();
-	}
+	return $g_cache_project_hierarchy[$p_project_id] ?? [];
 }
 
 /**
- * Get complete subproject hierarchy for a project
- * @param integer $p_project_id    Project identifier.
- * @param boolean $p_show_disabled Whether or not to consider projects which are disabled.
+ * Get the complete subproject hierarchy for a project.
+ *
+ * @param int  $p_project_id    Project identifier.
+ * @param bool $p_show_disabled True to consider disabled projects.
+ *
  * @return array
  */
 function project_hierarchy_get_all_subprojects( $p_project_id, $p_show_disabled = false ) {
@@ -271,7 +324,7 @@ function project_hierarchy_get_all_subprojects( $p_project_id, $p_show_disabled 
 	while( $t_todo ) {
 		$t_elem = array_shift( $t_todo );
 		if( !in_array( $t_elem, $t_subprojects ) ) {
-			array_push( $t_subprojects, $t_elem );
+			$t_subprojects[] = $t_elem;
 			$t_todo = array_merge( $t_todo, project_hierarchy_get_subprojects( $t_elem, $p_show_disabled ) );
 		}
 	}

@@ -33,6 +33,8 @@
  * @uses print_api.php
  */
 
+use Mantis\Exceptions\ClientException;
+
 require_once( 'core.php' );
 require_api( 'config_api.php' );
 require_api( 'constant_inc.php' );
@@ -48,7 +50,7 @@ if( LDAP == config_get_global( 'login_method' ) ||
 	OFF == config_get( 'lost_password_feature' ) ||
 	OFF == config_get( 'send_reset_password' )  ||
 	OFF == config_get( 'enable_email_notification' ) ) {
-	trigger_error( ERROR_LOST_PASSWORD_NOT_ENABLED, ERROR );
+	throw new ClientException( "Lost password disabled", ERROR_LOST_PASSWORD_NOT_ENABLED );
 }
 
 $f_username = gpc_get_string( 'username', '' );
@@ -62,10 +64,9 @@ if( $t_username ) {
 	$t_email_field_autofocus = 'autofocus';
 }
 
-# don't index lost password page
-html_robots_noindex();
+$t_form_title = lang_get( 'lost_password_title' );
 
-layout_login_page_begin();
+layout_login_page_begin( $t_form_title );
 ?>
 
 <div class="col-md-offset-3 col-md-6 col-sm-10 col-sm-offset-1">
@@ -79,7 +80,7 @@ layout_login_page_begin();
 	<div class="widget-main">
 		<h4 class="header lighter bigger">
 			<?php print_icon( 'fa-key', 'ace-icon' ); ?>
-			<?php echo lang_get( 'lost_password_title' ) ?>
+			<?php echo $t_form_title ?>
 		</h4>
 		<div class="space-10"></div>
 	<form id="lost-password-form" method="post" action="lost_pwd.php">
@@ -102,7 +103,7 @@ layout_login_page_begin();
 				<span class="block input-icon input-icon-right">
 					<input id="email-field" name="email" type="text"
 						   placeholder="<?php echo lang_get( 'email' ) ?>"
-						   size="32" maxlength="64" class="form-control <?php echo $t_email_field_autofocus; ?>">
+						   size="32" maxlength="<?php echo DB_FIELD_SIZE_EMAIL;?>" class="form-control <?php echo $t_email_field_autofocus; ?>">
 					<?php print_icon( 'fa-envelope', 'ace-icon' ); ?>
 				</span>
 				</label>
@@ -130,6 +131,7 @@ layout_login_page_begin();
 	</div>
 	</div>
 	</div>
+</div>
 </div>
 
 <?php

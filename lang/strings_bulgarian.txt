@@ -2,7 +2,7 @@
 /** MantisBT - a php based bugtracking system
  *
  * Copyright (C) 2000 - 2002  Kenzaburo Ito - kenito@300baud.org
- * Copyright (C) 2002 - 2016  MantisBT Team - mantisbt-dev@lists.sourceforge.net
+ * Copyright (C) 2002 - 2026  MantisBT Team - mantisbt-dev@lists.sourceforge.net
  *
  * MantisBT is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -44,6 +44,7 @@
  * @author Desertwaste
  * @author Dregad
  * @author Emostoyanov
+ * @author MTongov
  * @author Macofe
  * @author RealEnder
  * @author ShockD
@@ -98,6 +99,7 @@ $s_unassigned_projects_label = 'Невъзложени проекти';
 $s_copy_users = 'Копиране на потребители';
 $s_copy_categories_from = 'Копиране на категории от';
 $s_copy_categories_to = 'Копиране на категории в';
+$s_copy_categories_exclude_inherited = 'Изключване на наследени категории';
 $s_copy_versions_from = 'Копиране на версии от';
 $s_copy_versions_to = 'Копиране на версии в';
 $s_copy_users_from = 'Копиране на потребители от';
@@ -120,13 +122,15 @@ $s_bug_relationships = 'Релации';
 $s_empty_password_sure_msg = 'Потребителят има празна парола. Потвърждаване на празна парола?';
 $s_empty_password_button = 'Използване на празна парола';
 $s_reauthenticate_title = 'Оторизация';
-$s_reauthenticate_message = 'Вие сте в защитена страница и Вашата сесия е изтекла. Моля оторизирайте се отново, за да продължите.';
+$s_reauthenticate_session_expired = 'Вие сте в защитена страница и Вашата сесия е изтекла.';
+$s_reauthenticate_message = 'Моля оторизирайте се отново, за да продължите.';
 $s_no_category = '(няма категория)';
 $s_global_categories = 'Глобални категории';
 $s_inherit = 'Наследени категории';
 $s_inherit_global = 'Онаследи глобалните категории';
 $s_inherit_parent = 'Онаследи ,родителските категории';
 $s_update_subproject_inheritance = 'Обновяване на  структурата на подпроекта';
+$s_category_disabled = 'Категорията е деактивирана, моля изберете друга';
 $s_duplicate_of = 'дубликат на';
 $s_has_duplicate = 'съществува дубликат';
 $s_related_to = 'отнася се до';
@@ -190,8 +194,6 @@ $s_update_severity_title = 'Обновяване на значимостта';
 $s_update_severity_msg = 'Избери значимост на проблема';
 $s_update_severity_button = 'Обновяване на значимостта';
 $s_hide_button = 'Визуализация само на избраните';
-$s_printing_preferences_title = 'Избор на полета за печат';
-$s_printing_options_link = 'Настройки за печат';
 $s_bugnote_title = 'Заглавие на бележката';
 $s_bugnote_date = 'Дата';
 $s_bugnote_description = 'Описание';
@@ -203,7 +205,6 @@ $s_prefix_for_deleted_users = 'потребител';
 $s_administrator = 'администратор';
 $s_myself = 'Себе си';
 $s_default_access_level = 'Ниво на достъп по подразбиране';
-$s_issue_status_percentage = 'Статус на проблем (%)';
 $s_access_levels_enum_string = '10:наблюдател,25:кореспондент,40:updater,55:разработчик,70:мениджър,90:администратор';
 $s_no_access = 'няма достъп';
 $s_project_status_enum_string = '10:в развитие,30:краен продукт,50:стабилен,70:остарял';
@@ -229,6 +230,7 @@ $s_new_account_signup_msg = 'Създаден е следният профил:'
 $s_reset_request_msg = 'Заявена е смяна на парола чрез email. Ако това не сте Вие, пропуснете това съобщение.
 
 Ако сте заявили смяната, посетете следният адрес за да промените паролата:';
+$s_reset_request_admin_msg = 'Вашата парола е нулирана. Моля, посетете следния URL адрес, за да зададете новa:';
 $s_reset_request_in_progress_msg = 'Ако са въведени потребителско име и email адрес, валидни за профила, ще бъде изпратено потвърждаващо писмо на този email адрес. Следвайте инструкциите в него, за да смените паролата на вашия профил.';
 $s_email_notification_title_for_status_bug_new = 'Следният проблем е с променен статус НОВ (отново)';
 $s_email_notification_title_for_status_bug_feedback = 'Следният проблем изисква ОБРАТНА ВРЪЗКА.';
@@ -479,7 +481,7 @@ $s_bugnote_updated_msg = 'Бележката е обновена успешно.
 $s_last_edited = 'Последна редакция:';
 $s_hide_content = 'Скриване на съдържанието';
 $s_show_content = 'Показване на съдържанието';
-$s_unknown_file_extension = 'неизвестно';
+$s_file_icon_description = '%1$s икона на файла';
 $s_webmaster_contact_information = 'За съдействие моля, свържете се с <a href="mailto:%1$s" title="Свържете се с разработчика посредством e-mail.">администратора</a>';
 $s_total_queries_executed = 'Общ брой изпълнени заявки: %1$d';
 $s_unique_queries_executed = 'Изпълнени уникални заявки: %1$d';
@@ -491,12 +493,10 @@ $s_log_page_time = 'Време за изпълнение';
 $s_log_page_caller = 'Потребител';
 $s_log_page_event = 'Събитие';
 $s_please_report = 'Моля, съобщете за това на %1$s.';
-$s_warning_plain_password_authentication = 'Използвана е много лесна парола за оторизация, която може да бъде видяна от администратор.';
 $s_warning_default_administrator_account_present = 'Трябва да дезактивирате настоящия "администратор" или да промените паролата му.';
 $s_warning_admin_directory_present = '<strong>Внимание:</strong> Директория „admin“ трябва да бъде премахната или достъпът до нея ограничен.';
 $s_warning_change_setting = '<strong>Внимание:</strong> „%1$s“ е с различна стойност от тази по подразбиране (%2$s).';
 $s_warning_security_hazard = 'Това е потенциален риск за сигурността тъй-като може да разкрие поверителна информация.';
-$s_warning_integrity_hazard = 'Това ще принуди MantisBT да продължи да работи, когато възникват грешки и може да доведе до проблеми с целостта на данните в системата.';
 $s_warning_debug_email = '<strong>Внимание:</strong> „<code>debug_email</code>“ не е <code>ИЗКЛЮЧЕН</code>, всички известия ще бъдат изпратени на „%1$s“.';
 $s_error_database_no_schema_version = '<strong>Грешка:</strong> Версията на схемата на базата от данни е 0. Това може да стане или при повредена база от данни или когато стойността на "database_version" не може да бъде заредена от конфигурационната таблица, или структурата на базата от данни е от стара версия на MantisBT (преди 1.0.0).';
 $s_error_database_version_out_of_date_2 = 'Структурата на базата данни може да е остаряла. Обновете <a href="admin/install.php">тук</a> , преди да влезете.';
@@ -535,6 +535,7 @@ $s_create_new_account_title = 'Създаване на нов профил';
 $s_verify_password = 'Проверка на паролата';
 $s_enabled = 'Активен';
 $s_enabled_label = 'Позволен';
+$s_disabled = 'Изключено';
 $s_protected = 'Защитен';
 $s_protected_label = 'Защитен';
 $s_create_user_button = 'Нов потребител';
@@ -569,6 +570,7 @@ $s_manage_accounts_title = 'Управление на Профили';
 $s_date_created = 'Дата на създаване';
 $s_last_visit = 'Последно посещение';
 $s_last_visit_label = 'Последно посещение:';
+$s_failed_login_count = 'Неуспешни влизания';
 $s_edit_user_link = 'Редакция на потребител';
 $s_search_user_hint = 'Потребителско име, истинско име или адрес на ел. поща';
 $s_separate_list_items_by = '(отдели всеки атрибут в списъка с „%1$s“)';
@@ -629,6 +631,7 @@ $s_resolved_status = 'Статус, при който проблемът се с
 $s_readonly_status = 'Статус, при който редакция на проблема не е позволена';
 $s_reopen_status = 'Статус, назначен на повторно отворен проблем';
 $s_reopen_resolution = 'Резолюция, задавана на повторно отворен проблем';
+$s_export_issues = 'Проблеми с износа';
 $s_config_delete_sure = 'Сигурни ли сте, че искате да изтриете настройките за %1$s в проект %2$s?';
 $s_delete_config_button = 'Изтриване на настройките';
 $s_configuration_report = 'Конфигурационен репорт';
@@ -648,6 +651,7 @@ $s_plugin = 'Приставка';
 $s_plugins_installed = 'Инсталирани приставки';
 $s_plugins_available = 'Налични приставки';
 $s_plugin_description = 'Описание';
+$s_plugin_problem_description = 'Описание на проблема';
 $s_plugin_author = 'Автор: %1$s';
 $s_plugin_url = 'Уебсайт:';
 $s_plugin_depends = 'Зависимости';
@@ -658,12 +662,15 @@ $s_plugin_actions = 'Действия';
 $s_plugin_install = 'Инсталиране';
 $s_plugin_upgrade = 'Обновяване';
 $s_plugin_uninstall = 'Деинсталиране';
+$s_plugin_manual_fix = 'Необходима е ръчна намеса';
 $s_plugin_uninstall_message = 'Наистина ли искате да деинсталирате плъгин „%1$s“?';
+$s_plugin_remove_message = 'Сигурни ли сте, че искате да премахнете невалидния или липсващ "%1$s" плъгин?';
 $s_plugin_key_label = 'Ключ:';
 $s_plugin_key_met = 'Готов плъгин';
 $s_plugin_key_unmet = 'неудовлетворени зависимости';
 $s_plugin_key_dated = 'остарели зависимости';
 $s_plugin_key_upgrade = 'Необходимо обновяване';
+$s_plugin_invalid_description = 'Невалиден плъгин';
 $s_project_added_msg = 'Проектът е добавен успешно...';
 $s_category_added_msg = 'Категорията е добавена успешно...';
 $s_category_deleted_msg = 'Категорията е изтрита успешно...';
@@ -739,9 +746,6 @@ $s_delete_user_button = 'Изтриване на потребител';
 $s_impersonate_user_button = 'Представяне за друг потребител';
 $s_reset_password_msg = '"Нова парола" изпраща потвърждаващо писмо.';
 $s_reset_password_msg2 = '"Нова парола" сменя паролата на празна парола.';
-$s_show_all_users = 'ВСИЧКИ';
-$s_users_unused = 'Неизползван';
-$s_users_new = 'Нов';
 $s_account_reset_msg = 'Изпратено е потвърждаващо писмо на избрания email адрес. Чрез това писмо потребителят може да смени паролата си';
 $s_account_reset_msg2 = 'Паролата е сменена на празна парола.';
 $s_account_unlock_msg = 'Профилът е отключен.';
@@ -1133,10 +1137,6 @@ $s_tags = 'Етикети';
 $s_tag_details = 'Подробности за таг: %1$s';
 $s_tag_id = 'Номер на етикет';
 $s_tag_name = 'Име';
-$s_tag_creator = 'Създател';
-$s_tag_created = 'Дата на създаване';
-$s_tag_updated = 'Последна промяна';
-$s_tag_description = 'Описание на етикета';
 $s_tag_statistics = 'Статистика за използването';
 $s_tag_update = 'Обновяване на таг: %1$s';
 $s_tag_update_return = 'Връщане към Етикет';
@@ -1159,9 +1159,8 @@ $s_tag_history_detached = 'Прикачени етикети';
 $s_tag_history_renamed = 'Преименувани етикети';
 $s_tag_related = 'Свързани етикети';
 $s_tag_related_issues = 'Споделени проблеми (%1$s)';
-$s_tag_stats_attached = 'Прикачен проблем: %1$s';
+$s_tag_stats_attached = 'Прикачен проблем';
 $s_tag_create = 'Създаване на етикет';
-$s_show_all_tags = 'ВСИЧКИ';
 $s_time_tracking_billing_link = 'Проследяване на времето';
 $s_time_tracking = 'Време за проследяване';
 $s_time_tracking_time_spent = 'Използвано време:';
@@ -1304,7 +1303,7 @@ $MANTIS_ERROR[ERROR_CATEGORY_DUPLICATE] = 'Категория с това име
 $MANTIS_ERROR[ERROR_NO_COPY_ACTION] = 'Липсва зададено действие при копиране на категорията.';
 $MANTIS_ERROR[ERROR_CATEGORY_NOT_FOUND] = 'Категорията не е открита.';
 $MANTIS_ERROR[ERROR_CATEGORY_NOT_FOUND_FOR_PROJECT] = 'В проекта „%2$s“ не е намерена категория „%1$s“.';
-$MANTIS_ERROR[ERROR_CATEGORY_CANNOT_DELETE_DEFAULT] = 'Тази категория не може да бъде изтрита, защото е определена като  "Категория по подразбиране за преместване".';
+$MANTIS_ERROR[ERROR_CATEGORY_CANNOT_UPDATE_DEFAULT] = 'Тази категория не може да бъде изтрита, защото е определена като  "Категория по подразбиране за преместване".';
 $MANTIS_ERROR[ERROR_CATEGORY_CANNOT_DELETE_HAS_ISSUES] = 'Категорията „%1$s“ не може да бъде изтрита, защото е свързана с една или повече задачи.';
 $MANTIS_ERROR[ERROR_VERSION_DUPLICATE] = 'Версия с това име вече съществува.';
 $MANTIS_ERROR[ERROR_VERSION_NOT_FOUND] = 'Версията \'%1$s\' не е открита.';
@@ -1400,3 +1399,8 @@ $s_move = 'Преместване';
 $s_close = 'Приключване';
 $s_add = 'Добавяне';
 $s_login = 'Влизане';
+$s_filter_all = 'ВСИЧКИ';
+$s_filter_new = 'Нов';
+$s_filter_unused_tags = 'Неизползван';
+$s_filter_unused = 'Неизползван';
+$s_unknown = 'неизвестно';

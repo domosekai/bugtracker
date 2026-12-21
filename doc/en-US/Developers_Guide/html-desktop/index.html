@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8" /><title xmlns:d="http://docbook.org/ns/docbook">Developers Guide</title><link rel="stylesheet" type="text/css" href="Common_Content/css/default.css" /><link rel="stylesheet" media="print" href="Common_Content/css/print.css" type="text/css" /><meta xmlns:d="http://docbook.org/ns/docbook" name="generator" content="publican v4.3.2" /><meta xmlns:d="http://docbook.org/ns/docbook" name="package" content="MantisBT-Developers_Guide-2.0-en-US-2.26-0" /><meta name="description" content="This book is targeted at MantisBT developers, contributors and plugin authors. It documents the development process and provides reference information regarding the MantisBT core, including the database schema as well as the plugin system including an events reference." /></head><body class="desktop "><p id="title"><a class="left" href="https://mantisbt.org"><img alt="Product Site" src="Common_Content/images//image_left.png" /></a><a class="right" href="https://mantisbt.org/documentation.php"><img alt="Documentation Site" src="Common_Content/images//image_right.png" /></a></p><div xml:lang="en-US" class="book" lang="en-US"><div class="titlepage"><div><div class="producttitle"><span xmlns:d="http://docbook.org/ns/docbook" class="productname">MantisBT</span> <span xmlns:d="http://docbook.org/ns/docbook" class="productnumber">2.0</span></div><div><h1 class="title"><a id="idm1"></a>Developers Guide</h1></div><div><h2 class="subtitle">Reference for developers and community members</h2></div><div><h3 class="corpauthor">
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8" /><title xmlns:d="http://docbook.org/ns/docbook">Developers Guide</title><link rel="stylesheet" type="text/css" href="Common_Content/css/default.css" /><link rel="stylesheet" media="print" href="Common_Content/css/print.css" type="text/css" /><meta xmlns:d="http://docbook.org/ns/docbook" name="generator" content="publican v4.3.2" /><meta xmlns:d="http://docbook.org/ns/docbook" name="package" content="MantisBT-Developers_Guide-2.x-en-US-2.29-0" /><meta name="description" content="This book is targeted at MantisBT developers, contributors and plugin authors. It documents the development process and provides reference information regarding the MantisBT core, including the database schema as well as the plugin system including an events reference." /></head><body class="desktop "><p id="title"><a class="left" href="https://mantisbt.org"><img alt="Product Site" src="Common_Content/images//image_left.png" /></a><a class="right" href="https://mantisbt.org/documentation.php"><img alt="Documentation Site" src="Common_Content/images//image_right.png" /></a></p><div xml:lang="en-US" class="book" lang="en-US"><div class="titlepage"><div><div class="producttitle"><span xmlns:d="http://docbook.org/ns/docbook" class="productname">MantisBT</span> <span xmlns:d="http://docbook.org/ns/docbook" class="productnumber">2.x</span></div><div><h1 class="title"><a id="id1337"></a>Developers Guide</h1></div><div><h2 class="subtitle">Reference for developers and community members</h2></div><div><h3 class="corpauthor">
 		<span class="inlinemediaobject"><img src="./images/mantis_logo.png" /></span>
 
-	</h3></div><div><div xml:lang="en-US" class="authorgroup" lang="en-US"><div class="author"><h3 class="author"><span class="surname">MantisBT Development Team</span></h3><code class="email"><a class="email" href="mailto:mantisbt-dev@lists.sourceforge.net">mantisbt-dev@lists.sourceforge.net</a></code></div></div></div><div><div class="legalnotice"><a id="idm13"></a><h1 class="legalnotice">Legal Notice</h1><div class="para">
+	</h3></div><div><div xml:lang="en-US" class="authorgroup" lang="en-US"><div class="author"><h3 class="author"><span class="surname">MantisBT Development Team</span></h3><code class="email"><a class="email" href="mailto:mantisbt-dev@lists.sourceforge.net">mantisbt-dev@lists.sourceforge.net</a></code></div></div></div><div><div class="legalnotice"><a id="id1338"></a><h1 class="legalnotice">Legal Notice</h1><div class="para">
 		Copyright <span class="trademark"></span>© 2016 MantisBT team.  This material may only be distributed subject to the terms and conditions set forth in the GNU Free Documentation License (GFDL), V1.2 or later (the latest version is presently available at <a href="http://www.gnu.org/licenses/fdl.txt">http://www.gnu.org/licenses/fdl.txt</a>).
 	</div></div></div><div><div class="abstract"><p class="title"><strong>Abstract</strong></p><div class="para">
 			This book is targeted at MantisBT developers, contributors and plugin authors. It documents the development process and provides reference information regarding the MantisBT core, including the database schema as well as the plugin system including an events reference.
-		</div></div></div></div></div><div class="toc"><dl class="toc"><dt><span class="chapter"><a href="#dev.contrib">1. Contributing to MantisBT</a></span></dt><dd><dl><dt><span class="section"><a href="#dev.contrib.setup">1.1. Initial Setup</a></span></dt><dt><span class="section"><a href="#dev.contrib.clone">1.2. Cloning the Repository</a></span></dt><dd><dl><dt><span class="section"><a href="#dev.contrib.clone.dev">1.2.1. Determining the Clone URL</a></span></dt><dt><span class="section"><a href="#dev.contrib.clone.clone">1.2.2. Initializing the Clone</a></span></dt><dt><span class="section"><a href="#dev.contrib.clone.remotes">1.2.3. Adding remotes</a></span></dt><dt><span class="section"><a href="#dev.contrib.clone.branches">1.2.4. Checking out branches</a></span></dt></dl></dd><dt><span class="section"><a href="#dev.contrib.branch">1.3. Maintaining Tracking Branches</a></span></dt><dt><span class="section"><a href="#dev.contrib.prepare">1.4. Preparing Feature Branches</a></span></dt><dd><dl><dt><span class="section"><a href="#dev.contrib.prepare.local">1.4.1. Private Branches</a></span></dt><dt><span class="section"><a href="#dev.contrib.prepare.public">1.4.2. Public Branches</a></span></dt></dl></dd><dt><span class="section"><a href="#dev.contrib.test">1.5. PHPUnit tests</a></span></dt><dd><dl><dt><span class="section"><a href="#dev.contrib.test.setup">1.5.1. Initial Setup</a></span></dt><dt><span class="section"><a href="#dev.contrib.test.run">1.5.2. Running the tests</a></span></dt></dl></dd><dt><span class="section"><a href="#dev.contrib.submit">1.6. Submitting Changes</a></span></dt><dd><dl><dt><span class="section"><a href="#dev.contrib.submit.before">1.6.1. Before you submit</a></span></dt><dt><span class="section"><a href="#dev.contrib.submit.github">1.6.2. Submission Via Github Pull Requests</a></span></dt><dt><span class="section"><a href="#dev.contrib.submit.patch">1.6.3. Submission Via Formatted Patches</a></span></dt><dt><span class="section"><a href="#dev.contrib.submit.repo">1.6.4. Submission Via Public Repository</a></span></dt></dl></dd></dl></dd><dt><span class="chapter"><a href="#dev.database">2. Database Schema Management</a></span></dt><dd><dl><dt><span class="section"><a href="#dev.database.erd">2.1. The MantisBT schema</a></span></dt><dt><span class="section"><a href="#dev.database.schema">2.2. Schema Definition</a></span></dt><dt><span class="section"><a href="#dev.database.install">2.3. Installation / Upgrade Process</a></span></dt></dl></dd><dt><span class="chapter"><a href="#dev.events">3. Event System</a></span></dt><dd><dl><dt><span class="section"><a href="#dev.events.concepts">3.1. General Concepts</a></span></dt><dt><span class="section"><a href="#dev.events.api">3.2. API Usage</a></span></dt><dt><span class="section"><a href="#dev.events.types">3.3. Event Types</a></span></dt></dl></dd><dt><span class="chapter"><a href="#dev.plugins">4. Plugin System</a></span></dt><dd><dl><dt><span class="section"><a href="#dev.plugins.concepts">4.1. General Concepts</a></span></dt><dt><span class="section"><a href="#dev.plugins.building">4.2. Building a Plugin</a></span></dt><dd><dl><dt><span class="section"><a href="#dev.plugins.building.structure">4.2.1. Plugin Structure</a></span></dt><dt><span class="section"><a href="#dev.plugins.building.properties">4.2.2. Properties</a></span></dt><dt><span class="section"><a href="#dev.plugins.building.pages">4.2.3. Pages and Files</a></span></dt><dt><span class="section"><a href="#dev.plugins.building.events">4.2.4. Events</a></span></dt><dt><span class="section"><a href="#dev.plugins.building.config">4.2.5. Configuration</a></span></dt><dt><span class="section"><a href="#dev.plugins.building.language">4.2.6. Language and Localization</a></span></dt><dt><span class="section"><a href="#dev.plugins.building.layout">4.2.7. Layout</a></span></dt><dt><span class="section"><a href="#dev.plugins.building.source">4.2.8. Example Plugin source code</a></span></dt></dl></dd><dt><span class="section"><a href="#dev.plugins.api">4.3. API Usage</a></span></dt></dl></dd><dt><span class="chapter"><a href="#dev.eventref">5. Events Reference</a></span></dt><dd><dl><dt><span class="section"><a href="#dev.eventref.intro">5.1. Introduction</a></span></dt><dt><span class="section"><a href="#dev.eventref.system">5.2. System Events</a></span></dt><dt><span class="section"><a href="#dev.eventref.output">5.3. Output Modifier Events</a></span></dt><dd><dl><dt><span class="section"><a href="#dev.eventref.output.display">5.3.1. String Display</a></span></dt><dt><span class="section"><a href="#dev.eventref.output.menu">5.3.2. Menu Items</a></span></dt><dt><span class="section"><a href="#dev.eventref.output.layout">5.3.3. Page Layout</a></span></dt></dl></dd><dt><span class="section"><a href="#dev.eventref.filter">5.4. Bug Filter Events</a></span></dt><dd><dl><dt><span class="section"><a href="#dev.eventref.filter.custom">5.4.1. Custom Filters and Columns</a></span></dt></dl></dd><dt><span class="section"><a href="#dev.eventref.bug">5.5. Bug and Bugnote Events</a></span></dt><dd><dl><dt><span class="section"><a href="#dev.eventref.bug.view">5.5.1. Bug View</a></span></dt><dt><span class="section"><a href="#dev.eventref.bug.action">5.5.2. Bug Actions</a></span></dt><dt><span class="section"><a href="#dev.eventref.bug.noteview">5.5.3. Bugnote View</a></span></dt><dt><span class="section"><a href="#dev.eventref.bug.noteaction">5.5.4. Bugnote Actions</a></span></dt></dl></dd><dt><span class="section"><a href="#dev.eventref.notify">5.6. Notification Events</a></span></dt><dd><dl><dt><span class="section"><a href="#dev.eventref.notify.user">5.6.1. Recipient Selection</a></span></dt></dl></dd><dt><span class="section"><a href="#dev.eventref.account">5.7. User Account Events</a></span></dt><dd><dl><dt><span class="section"><a href="#dev.eventref.account.pref">5.7.1. Account Preferences</a></span></dt></dl></dd><dt><span class="section"><a href="#dev.eventref.manage">5.8. Management Events</a></span></dt><dd><dl><dt><span class="section"><a href="#dev.eventref.manage.project">5.8.1. Projects and Versions</a></span></dt><dt><span class="section"><a href="#dev.eventref.manage.user">5.8.2. Users</a></span></dt></dl></dd></dl></dd><dt><span class="chapter"><a href="#restapi">6. MantisBT REST API</a></span></dt><dd><dl><dt><span class="section"><a href="#restapi.postman">6.1. Postman</a></span></dt><dt><span class="section"><a href="#restapi.export">6.2. Exporting Postman Collection</a></span></dt></dl></dd><dt><span class="chapter"><a href="#soapapi">7. MantisBT SOAP API</a></span></dt><dd><dl><dt><span class="section"><a href="#soapapi.java">7.1. Java integration</a></span></dt><dd><dl><dt><span class="section"><a href="#soapapi.java.soap">7.1.1. Prebuilt SOAP stubs using Axis</a></span></dt><dt><span class="section"><a href="#soapapi.java.osgi">7.1.2. Usage in OSGi environments</a></span></dt></dl></dd><dt><span class="section"><a href="#soapapi.compatibility">7.2. Compatibility between releases</a></span></dt><dt><span class="section"><a href="#soapapi.support">7.3. Support</a></span></dt></dl></dd><dt><span class="chapter"><a href="#dev.appendix">8. Appendix</a></span></dt><dd><dl><dt><span class="section"><a href="#dev.appendix.git">8.1. Git References</a></span></dt></dl></dd><dt><span class="appendix"><a href="#appe-Developers_Guide-Revision_History">A. Revision History</a></span></dt></dl></div><div xml:lang="en-US" class="chapter" lang="en-US"><div class="titlepage"><div><div><h1 class="title"><a id="dev.contrib">
+		</div></div></div></div></div><div class="toc"><dl class="toc"><dt><span class="chapter"><a href="#dev.contrib">1. Contributing to MantisBT</a></span></dt><dd><dl><dt><span class="section"><a href="#dev.contrib.setup">1.1. Initial Setup</a></span></dt><dt><span class="section"><a href="#dev.contrib.clone">1.2. Cloning the Repository</a></span></dt><dd><dl><dt><span class="section"><a href="#dev.contrib.clone.dev">1.2.1. Determining the Clone URL</a></span></dt><dt><span class="section"><a href="#dev.contrib.clone.clone">1.2.2. Initializing the Clone</a></span></dt><dt><span class="section"><a href="#dev.contrib.clone.remotes">1.2.3. Adding remotes</a></span></dt><dt><span class="section"><a href="#dev.contrib.clone.branches">1.2.4. Checking out branches</a></span></dt></dl></dd><dt><span class="section"><a href="#dev.contrib.branch">1.3. Maintaining Tracking Branches</a></span></dt><dt><span class="section"><a href="#dev.contrib.prepare">1.4. Preparing Feature Branches</a></span></dt><dd><dl><dt><span class="section"><a href="#dev.contrib.prepare.local">1.4.1. Private Branches</a></span></dt><dt><span class="section"><a href="#dev.contrib.prepare.public">1.4.2. Public Branches</a></span></dt></dl></dd><dt><span class="section"><a href="#dev.contrib.test">1.5. PHPUnit tests</a></span></dt><dd><dl><dt><span class="section"><a href="#dev.contrib.test.setup">1.5.1. Initial Setup</a></span></dt><dt><span class="section"><a href="#dev.contrib.test.run">1.5.2. Running the tests</a></span></dt></dl></dd><dt><span class="section"><a href="#dev.contrib.submit">1.6. Submitting Changes</a></span></dt><dd><dl><dt><span class="section"><a href="#dev.contrib.submit.before">1.6.1. Before you submit</a></span></dt><dt><span class="section"><a href="#dev.contrib.submit.github">1.6.2. Submission Via Github Pull Requests</a></span></dt><dt><span class="section"><a href="#dev.contrib.submit.patch">1.6.3. Submission Via Formatted Patches</a></span></dt><dt><span class="section"><a href="#dev.contrib.submit.repo">1.6.4. Submission Via Public Repository</a></span></dt></dl></dd></dl></dd><dt><span class="chapter"><a href="#dev.database">2. Database Schema Management</a></span></dt><dd><dl><dt><span class="section"><a href="#dev.database.erd">2.1. The MantisBT schema</a></span></dt><dt><span class="section"><a href="#dev.database.schema">2.2. Schema Definition</a></span></dt><dt><span class="section"><a href="#dev.database.install">2.3. Installation / Upgrade Process</a></span></dt></dl></dd><dt><span class="chapter"><a href="#dev.events">3. Event System</a></span></dt><dd><dl><dt><span class="section"><a href="#dev.events.concepts">3.1. General Concepts</a></span></dt><dt><span class="section"><a href="#dev.events.api">3.2. API Usage</a></span></dt><dt><span class="section"><a href="#dev.events.types">3.3. Event Types</a></span></dt></dl></dd><dt><span class="chapter"><a href="#dev.plugins">4. Plugin System</a></span></dt><dd><dl><dt><span class="section"><a href="#dev.plugins.concepts">4.1. General Concepts</a></span></dt><dt><span class="section"><a href="#dev.plugins.building">4.2. Building a Plugin</a></span></dt><dd><dl><dt><span class="section"><a href="#dev.plugins.building.structure">4.2.1. Plugin Structure</a></span></dt><dt><span class="section"><a href="#dev.plugins.building.properties">4.2.2. Properties</a></span></dt><dt><span class="section"><a href="#dev.plugins.building.pages">4.2.3. Pages and Files</a></span></dt><dt><span class="section"><a href="#dev.plugins.building.events">4.2.4. Events</a></span></dt><dt><span class="section"><a href="#dev.plugins.building.config">4.2.5. Configuration</a></span></dt><dt><span class="section"><a href="#dev.plugins.building.language">4.2.6. Language and Localization</a></span></dt><dt><span class="section"><a href="#dev.plugins.building.layout">4.2.7. Layout</a></span></dt><dt><span class="section"><a href="#dev.plugins.building.source">4.2.8. Example Plugin source code</a></span></dt></dl></dd><dt><span class="section"><a href="#dev.plugins.api">4.3. API Usage</a></span></dt></dl></dd><dt><span class="chapter"><a href="#dev.eventref">5. Events Reference</a></span></dt><dd><dl><dt><span class="section"><a href="#dev.eventref.intro">5.1. Introduction</a></span></dt><dt><span class="section"><a href="#dev.eventref.system">5.2. System Events</a></span></dt><dt><span class="section"><a href="#dev.eventref.output">5.3. Output Modifier Events</a></span></dt><dd><dl><dt><span class="section"><a href="#dev.eventref.output.display">5.3.1. String Display</a></span></dt><dt><span class="section"><a href="#dev.eventref.output.menu">5.3.2. Menu Items</a></span></dt><dt><span class="section"><a href="#dev.eventref.output.layout">5.3.3. Page Layout</a></span></dt></dl></dd><dt><span class="section"><a href="#dev.eventref.filter">5.4. Bug Filter Events</a></span></dt><dd><dl><dt><span class="section"><a href="#dev.eventref.filter.custom">5.4.1. Custom Filters and Columns</a></span></dt></dl></dd><dt><span class="section"><a href="#dev.eventref.bug">5.5. Bug and Bugnote Events</a></span></dt><dd><dl><dt><span class="section"><a href="#dev.eventref.bug.view">5.5.1. Bug View</a></span></dt><dt><span class="section"><a href="#dev.eventref.bug.action">5.5.2. Bug Actions</a></span></dt><dt><span class="section"><a href="#dev.eventref.bug.noteview">5.5.3. Bugnote View</a></span></dt><dt><span class="section"><a href="#dev.eventref.bug.noteaction">5.5.4. Bugnote Actions</a></span></dt></dl></dd><dt><span class="section"><a href="#dev.eventref.notify">5.6. Notification Events</a></span></dt><dd><dl><dt><span class="section"><a href="#dev.eventref.notify.provider">5.6.1. Email Send Provider</a></span></dt><dt><span class="section"><a href="#dev.eventref.notify.user">5.6.2. Recipient Selection</a></span></dt></dl></dd><dt><span class="section"><a href="#dev.eventref.account">5.7. User Account Events</a></span></dt><dd><dl><dt><span class="section"><a href="#dev.eventref.account.pref">5.7.1. Account Preferences</a></span></dt></dl></dd><dt><span class="section"><a href="#dev.eventref.manage">5.8. Management Events</a></span></dt><dd><dl><dt><span class="section"><a href="#dev.eventref.manage.project">5.8.1. Projects and Versions</a></span></dt><dt><span class="section"><a href="#dev.eventref.manage.user">5.8.2. Users</a></span></dt></dl></dd></dl></dd><dt><span class="chapter"><a href="#restapi">6. MantisBT REST API</a></span></dt><dd><dl><dt><span class="section"><a href="#restapi.auth">6.1. Authentication</a></span></dt><dt><span class="section"><a href="#restapi.impersonation">6.2. Impersonation</a></span></dt><dd><dl><dt><span class="section"><a href="#restapi.impersonation.response_headers">6.2.1. Response Headers</a></span></dt></dl></dd><dt><span class="section"><a href="#restapi.postman">6.3. Postman</a></span></dt><dt><span class="section"><a href="#restapi.bruno">6.4. Bruno</a></span></dt></dl></dd><dt><span class="chapter"><a href="#soapapi">7. MantisBT SOAP API</a></span></dt><dd><dl><dt><span class="section"><a href="#soapapi.java">7.1. Java integration</a></span></dt><dd><dl><dt><span class="section"><a href="#soapapi.java.soap">7.1.1. Prebuilt SOAP stubs using Axis</a></span></dt><dt><span class="section"><a href="#soapapi.java.osgi">7.1.2. Usage in OSGi environments</a></span></dt></dl></dd><dt><span class="section"><a href="#soapapi.compatibility">7.2. Compatibility between releases</a></span></dt><dt><span class="section"><a href="#soapapi.support">7.3. Support</a></span></dt></dl></dd><dt><span class="chapter"><a href="#dev.appendix">8. Appendix</a></span></dt><dd><dl><dt><span class="section"><a href="#dev.appendix.git">8.1. Git References</a></span></dt></dl></dd><dt><span class="appendix"><a href="#appe-Developers_Guide-Revision_History">A. Revision History</a></span></dt></dl></div><div xml:lang="en-US" class="chapter" lang="en-US"><div class="titlepage"><div><div><h1 class="title"><a id="dev.contrib">
       ⁠</a>Chapter 1. Contributing to MantisBT</h1></div></div></div><div class="toc"><dl class="toc"><dt><span class="section"><a href="#dev.contrib.setup">1.1. Initial Setup</a></span></dt><dt><span class="section"><a href="#dev.contrib.clone">1.2. Cloning the Repository</a></span></dt><dd><dl><dt><span class="section"><a href="#dev.contrib.clone.dev">1.2.1. Determining the Clone URL</a></span></dt><dt><span class="section"><a href="#dev.contrib.clone.clone">1.2.2. Initializing the Clone</a></span></dt><dt><span class="section"><a href="#dev.contrib.clone.remotes">1.2.3. Adding remotes</a></span></dt><dt><span class="section"><a href="#dev.contrib.clone.branches">1.2.4. Checking out branches</a></span></dt></dl></dd><dt><span class="section"><a href="#dev.contrib.branch">1.3. Maintaining Tracking Branches</a></span></dt><dt><span class="section"><a href="#dev.contrib.prepare">1.4. Preparing Feature Branches</a></span></dt><dd><dl><dt><span class="section"><a href="#dev.contrib.prepare.local">1.4.1. Private Branches</a></span></dt><dt><span class="section"><a href="#dev.contrib.prepare.public">1.4.2. Public Branches</a></span></dt></dl></dd><dt><span class="section"><a href="#dev.contrib.test">1.5. PHPUnit tests</a></span></dt><dd><dl><dt><span class="section"><a href="#dev.contrib.test.setup">1.5.1. Initial Setup</a></span></dt><dt><span class="section"><a href="#dev.contrib.test.run">1.5.2. Running the tests</a></span></dt></dl></dd><dt><span class="section"><a href="#dev.contrib.submit">1.6. Submitting Changes</a></span></dt><dd><dl><dt><span class="section"><a href="#dev.contrib.submit.before">1.6.1. Before you submit</a></span></dt><dt><span class="section"><a href="#dev.contrib.submit.github">1.6.2. Submission Via Github Pull Requests</a></span></dt><dt><span class="section"><a href="#dev.contrib.submit.patch">1.6.3. Submission Via Formatted Patches</a></span></dt><dt><span class="section"><a href="#dev.contrib.submit.repo">1.6.4. Submission Via Public Repository</a></span></dt></dl></dd></dl></div><div class="para">
 		MantisBT source code is managed with <a href="https://git-scm.com/">Git</a>. If you are new to this version control system, you can find some good resources for learning and installing it in <a class="xref" href="#dev.appendix.git">Section 8.1, “Git References”</a>.
 	</div><div class="section"><div class="titlepage"><div><div><h2 class="title"><a id="dev.contrib.setup">
@@ -187,14 +187,16 @@ git merge master
 			</div></div></div><div class="para">
 			You are encouraged to improve the test suite, by adding new tests for the patches you are submitting. Please remember that your changes must not break existing tests.
 		</div><div class="para">
-			New Tests should be stored in the subdirectory corresponding to the Test Suite they belong to; the file should be named <code class="literal">XxxxxTest.php</code>, where <span class="emphasis"><em>Xxxxx</em></span> is the Test's name. The <span class="emphasis"><em>Test.php</em></span> suffix allows the script to be automatically picked up by PHPUnit when running the Test Suite. Without this suffix, the new script will have to be <a href="https://docs.phpunit.de/en/8.5/configuration.html#the-testsuite-element"> declared manually</a> with a <code class="literal">&lt;file&gt;</code> tag in the <code class="literal">phpunit.xml</code> file's relevant <code class="literal">&lt;testsuite&gt;</code> section.
+			New Tests should be stored in the subdirectory corresponding to the Test Suite they belong to; the file should be named <code class="literal">XxxxxTest.php</code>, where <span class="emphasis"><em>Xxxxx</em></span> is the Test's name. The <span class="emphasis"><em>Test.php</em></span> suffix allows the script to be automatically picked up by PHPUnit when running the Test Suite. Without this suffix, the new script will have to be <a href="https://docs.phpunit.de/en/9.6/configuration.html#the-testsuite-element"> declared manually</a> with a <code class="literal">&lt;file&gt;</code> tag in the <code class="literal">phpunit.xml</code> file's relevant <code class="literal">&lt;testsuite&gt;</code> section.
+		</div><div class="para">
+			Since <a href="https://mantisbt.org/bugs/view.php?id=35259">MantisBT 2.28.0</a> the test suite is <a href="https://www.php.net/manual/en/language.namespaces.rationale.php">namespaced</a>. The main namespace is <code class="literal">Mantis\tests</code> with global helper classes in <code class="literal">Mantis\tests\core</code> and subnamespaces for each test suite (<code class="literal">Mantis</code>, <code class="literal">rest</code> and <code class="literal">soap</code>). It is possible to further break down the namespace hierarchy, to regroup related test cases e.g. <code class="literal">Mantis\tests\Mantis\Helper</code>.
 		</div><div class="section"><div class="titlepage"><div><div><h3 class="title"><a id="dev.contrib.test.setup">
       ⁠</a>1.5.1. Initial Setup</h3></div></div></div><div class="para">
 				This section describes the initial configuration required to run the unit tests.
 			</div><div class="variablelist"><dl class="variablelist"><dt><span class="term">PHPUnit</span></dt><dd><div class="para">
 							The software is normally installed via Composer when the MantisBT repository is initialized with <code class="literal">composer install</code>, which ensures that you have the appropriate version to run the unit tests.
 						</div><div class="para">
-							It is also possible to use another instance of PHPUnit, in which case you should refer to the <code class="literal">composer.json</code> file to find out which version to use.
+							It is also possible to use another instance of PHPUnit (PHAR file, global install), in which case you should refer to the <code class="literal">composer.json</code> file to find out which version to use.
 						</div></dd><dt><span class="term">MantisBT</span></dt><dd><div class="para">
 							MantisBT must be installed and operational on your computer, per the admin guide. Additionally, the following seed data must be created to ensure that all test cases can be executed
 						</div><div xmlns:d="http://docbook.org/ns/docbook" class="itemizedlist"><ul><li class="listitem"><div class="para">
@@ -207,8 +209,10 @@ git merge master
 									<span class="emphasis"><em>Anonymous user</em></span> account (protected, enabled and with VIEWER access level)
 								</div></li><li class="listitem"><div class="para">
 									1 REST API <span class="emphasis"><em>Token</em></span> for the Administrator account used to run the tests
-								</div></li></ul></div><div xmlns:d="http://docbook.org/ns/docbook" class="warning"><div class="admonition_header"><p><strong>Warning</strong></p></div><div class="admonition"><div class="para">
-								If the MantisBT instance is to be used for other purposes than unit testing, it is strongly recommended to create a dedicated project for the unit tests, to avoid any side-effects as the tests will generate a large number of various types of database records.
+								</div></li></ul></div><div class="para">
+							Refer to <code class="literal">build/ci_post_install.sh</code> script for SQL statements to create the necessary data.
+						</div><div xmlns:d="http://docbook.org/ns/docbook" class="warning"><div class="admonition_header"><p><strong>Warning</strong></p></div><div class="admonition"><div class="para">
+								If the MantisBT instance is to be used for other purposes than unit testing (e.g. local development), it is strongly recommended to create a dedicated project for the unit tests, to avoid any side-effects as the tests will generate a large number of various types of database records.
 							</div></div></div></dd><dt><span class="term">Configuration</span></dt><dd><div class="para">
 							The following variables must be set in your <code class="literal">config_inc.php</code> file to ensure all PHPUnit tests are executed. Without this, some tests will be skipped
 						</div><pre class="programlisting">
@@ -218,20 +222,23 @@ $g_due_date_view_threshold = DEVELOPER;
 $g_enable_product_build = ON;
 $g_enable_project_documentation = ON;
 $g_time_tracking_enabled = ON;
-$g_time_tracking_enabled = ON;
 $g_allow_anonymous_login = ON;
 $g_anonymous_account = 'username'; # of the anonymous account created above
 </pre></dd><dt><span class="term">PHPUnit Bootstrap file</span></dt><dd><div class="para">
 							The tests are configured using a <code class="literal">bootstrap.php</code> file, which must be adjusted to run the tests on your local installation. The <code class="literal">tests/boostrap.php.sample</code> file contains the settings you will need to adjust to run all the tests.
 						</div><div class="para">
-							At the minimum, you should set the following variables
+							At the minimum, it should include Composer's autoloader 
+<pre class="programlisting">
+require_once 'vendor/autoload.php';
+</pre>
+							 and set the following variables
 						</div><div xmlns:d="http://docbook.org/ns/docbook" class="itemizedlist"><ul><li class="listitem"><div class="para">
 									<code class="literal">MANTIS_TESTSUITE_USERNAME</code>, <code class="literal">MANTIS_TESTSUITE_PASSWORD</code> and <code class="literal">MANTIS_TESTSUITE_PROJECT_ID</code>
 								</div></li><li class="listitem"><div class="para">
 									For the SOAP Tests: <code class="literal">MANTIS_TESTSUITE_SOAP_ENABLED</code> and <code class="literal">MANTIS_TESTSUITE_SOAP_HOST</code>
 								</div></li><li class="listitem"><div class="para">
 									For the REST API Tests: <code class="literal">MANTIS_TESTSUITE_REST_ENABLED</code>, <code class="literal">MANTIS_TESTSUITE_REST_HOST</code> and <code class="literal">MANTIS_TESTSUITE_API_TOKEN</code>
-								</div></li></ul></div></dd><dt><span class="term">SOAP extension</span></dt><dd><div class="para">
+								</div></li></ul></div></dd><dt><span class="term">PHP extensions</span></dt><dd><div class="para">
 							The <a href="https://www.php.net/manual/en/book.soap.php"> PHP SOAP extension</a> is required to run the SOAP tests.
 						</div></dd></dl></div></div><div class="section"><div class="titlepage"><div><div><h3 class="title"><a id="dev.contrib.test.run">
       ⁠</a>1.5.2. Running the tests</h3></div></div></div><div class="para">
@@ -239,10 +246,11 @@ $g_anonymous_account = 'username'; # of the anonymous account created above
 			</div><pre class="programlisting">
 ./vendor/bin/phpunit
 </pre><div class="para">
-				Execution can be limited to a subset or individual test units
+				Execution can be limited to a single test suite, individual test units or filtered by test case name
 			</div><pre class="programlisting">
 ./vendor/bin/phpunit --testsuite rest
 ./vendor/bin/phpunit tests/Mantis/ConfigParserTest.php
+./vendor/bin/phpunit --filter Project
 </pre><div class="para">
 				For further details and options, refer to the <a href="https://docs.phpunit.de/en/9.6/textui.html#command-line-options"> PHPUnit manual</a>.
 			</div></div></div><div class="section"><div class="titlepage"><div><div><h2 class="title"><a id="dev.contrib.submit">
@@ -457,16 +465,16 @@ event_hook( $events, [$plugin] );
 		</div><div class="para">
 			The backbone of every plugin is what MantisBT calls the <span class="emphasis"><em>basename</em></span>, a succinct, and most importantly, unique name that identifies the plugin. It may not contain any spacing or special characters beyond the ASCII upper- and lowercase alphabet, numerals, and underscore. This is used to identify the plugin everywhere except for what the end-user sees. For our "Example" plugin, the basename we will use should be obvious enough: <code class="literal">Example</code>.
 		</div><div class="para">
-			Every plugin must be contained in a single directory, named to match the plugin's basename, as well as contain at least a single PHP file, also named to match the basename, as such:
-		</div><div class="para">
-			Note that for plugins that require a database schema to operate, the basename is also used to build the table names, using the MantisBT table prefixes and suffix (please refer to the Admin Guide's <span class="emphasis"><em>Configuration</em></span> section for further information). If our Example plugin were to create a table named 'foo', assuming default values for prefixes and suffix in MantisBT configuration, the physical table name would be <code class="literal">mantis_plugin_Example_foo_table</code>.
+			Every plugin must be contained in a single directory, named to match the plugin's basename. It must hold a PHP file with the plugin's code, also named after the basename, like so:
 		</div><pre class="programlisting">
 Example/
 	Example.php
-</pre><div xmlns:d="http://docbook.org/ns/docbook" class="warning"><div class="admonition_header"><p><strong>Warning</strong></p></div><div class="admonition"><div class="para">
-				Depending on case sensitivity of the underlying file system, these names must <span class="emphasis"><em>exactly match</em></span> the plugin's base name, i.e. <code class="literal">example</code> will not work.
+</pre><div class="para">
+			Note that for plugins that require a database schema to operate, the basename is also used to build the table names, using the MantisBT table prefixes and suffix (please refer to the Admin Guide's <span class="emphasis"><em>Configuration</em></span> section for further information). If our Example plugin were to create a table named 'foo', assuming default values for prefixes and suffix in MantisBT configuration, the physical table name would be <code class="literal">mantis_plugin_Example_foo_table</code>.
+		</div><div xmlns:d="http://docbook.org/ns/docbook" class="warning"><div class="admonition_header"><p><strong>Warning</strong></p></div><div class="admonition"><div class="para">
+				These names must <span class="emphasis"><em>exactly match</em></span> the plugin's base name. If the underlying file system is case-sensitive, <code class="literal">example</code> will not work.
 			</div></div></div><div class="para">
-			This top-level PHP file must then contain a concrete class deriving from the <code class="classname">MantisPlugin</code> class, which must be named in the form of <code class="classname">%Basename%Plugin</code>, which for our purpose becomes <code class="classname">ExamplePlugin</code>.
+			The PHP file (<code class="literal">Example.php</code> in our case) must contain a concrete class deriving from the <code class="classname">MantisPlugin</code> base class; its name must be the plugin's basename with the <code class="literal">Plugin</code> suffix appended to it. For our purposes, the class' name will therefore be <code class="classname">ExamplePlugin</code>.
 		</div><div class="para">
 			Because of how <code class="classname">MantisPlugin</code> declares the <code class="function">register()</code> method as <code class="literal">abstract</code>, our plugin must implement that method before PHP will find it semantically valid. This method is meant for one simple purpose, and should never be used for any other task: setting the plugin's information properties including the plugin's name, description, version, and more. Please refer to <a class="xref" href="#dev.plugins.building.properties">Section 4.2.2, “Properties”</a> below for details about available properties.
 		</div><div class="para">
@@ -591,7 +599,7 @@ layout_page_end();
 </pre><div xmlns:d="http://docbook.org/ns/docbook" class="note"><div class="admonition_header"><p><strong>Note</strong></p></div><div class="admonition"><div class="para">
 				The calls to <code class="function">layout_page_begin()</code> and <code class="function">layout_page_end()</code> trigger the standard MantisBT header and footer portions, respectively, which also displays things such as the menus and triggers other layout-related events. <code class="function">layout_page_header()</code> pulls in the CSS classes for alternating row colors in the table, amongst other things.
 			</div></div></div><div class="para">
-			Adding non-PHP files, such as images or CSS stylesheets, follows a very similar pattern as pages. Files should be placed in the plugin's <code class="filename">files/</code> directory, and can only contain a single period in the name. The file's URI is generated with the <code class="function">plugin_file()</code> function.
+			Adding non-PHP files, such as images or CSS stylesheets, follows a very similar pattern as pages. Files should be placed in the plugin's <code class="filename">files/</code> directory, the path to this directory can be retrieved by <code class="function">plugin_file_path()</code> function. The file's URI is generated with the <code class="function">plugin_file()</code> function.
 		</div><div class="para">
 			For our Example plugin, we'll create a basic CSS stylesheet, and modify the previously shown page to include the stylesheet:
 		</div><pre class="programlisting"><code class="filename">Example/files/foo.css</code>
@@ -602,7 +610,11 @@ p.foo {
 </pre><pre class="programlisting"><code class="filename">Example/pages/foo.php</code>
 ...
 
-&lt;link rel="stylesheet" type="text/css" href="&lt;?php echo plugin_file( 'foo.css' ) ?&gt;" /&gt;
+&lt;link
+	rel="stylesheet"
+	type="text/css"
+	href="&lt;?php echo plugin_file( 'foo.css' ) ?&gt;"
+/&gt;
 &lt;p class="foo"&gt;
     Our custom stylesheet paints this text red.
 &lt;/p&gt;
@@ -711,15 +723,18 @@ echo $t_new_string;
 			Similar to events, plugins have a simplified method for declaring configuration options, as well as API functions for retrieving or setting those values at runtime.
 		</div><div class="para">
 			Declaring a new configuration option is achieved just like declaring events. By overriding the <code class="function">config()</code> method on your plugin class, your plugin can return an associative array of configuration options, with the option name as the key, and the default option as the array value. Our Example plugin will declare an option "foo_or_bar", with a default value of "foo":
+		</div><div class="para">
+			It is recommended to declare configuration options as constants in the Plugin's class, and use them instead of hardcoded strings throughout the code.
 		</div><pre class="programlisting"><code class="filename">Example/Example.php</code>
 
 &lt;?php
 class ExamplePlugin extends MantisPlugin {
+    const CONFIG_FOO_OR_BAR = 'foo_or_bar';
     ...
 
     function config() {
         return array(
-            'foo_or_bar' =&gt; 'foo',
+            ExamplePlugin::CONFIG_FOO_OR_BAR =&gt; 'foo',
         );
     }
 }
@@ -732,7 +747,7 @@ class ExamplePlugin extends MantisPlugin {
 			</div></div></div><pre class="programlisting"><code class="filename">Example/pages/config.php</code>
 
 &lt;?php
-$t_foo_or_bar = plugin_config_get( 'foo_or_bar' );
+$t_foo_or_bar = plugin_config_get( ExamplePlugin::CONFIG_FOO_OR_BAR );
 ?&gt;
 
 &lt;form action="&lt;?php echo plugin_page( 'config_update' )?&gt;" method="post"&gt;
@@ -753,6 +768,9 @@ $t_foo_or_bar = plugin_config_get( 'foo_or_bar' );
 </pre><pre class="programlisting"><code class="filename">Example/pages/config_update.php</code>
 
 &lt;?php
+
+use Mantis\Exceptions\ClientException;
+
 form_security_validate( 'plugin_Example_config_update' );
 
 $f_foo_or_bar = gpc_get_string( 'foo_or_bar' );
@@ -761,12 +779,14 @@ $f_reset = gpc_get_bool( 'reset', false );
 form_security_purge( 'plugin_Example_config_update' );
 
 if( $f_reset ) {
-    plugin_config_delete( 'foo_or_bar' );
+    plugin_config_delete( ExamplePlugin::CONFIG_FOO_OR_BAR );
 } elseif( $f_foo_or_bar == 'foo' || $f_foo_or_bar == 'bar' ) {
-    plugin_config_set( 'foo_or_bar', $f_foo_or_bar );
+    plugin_config_set( ExamplePlugin::CONFIG_FOO_OR_BAR, $f_foo_or_bar );
 } else {
-    error_parameters( 'foo_or_bar', string_attribute( $f_foo_or_bar ) );
-    trigger_error( ERROR_CONFIG_OPT_INVALID, ERROR );
+    throw new ClientException( "Invalid config",
+        ERROR_CONFIG_OPT_INVALID,
+        [ string_attribute( $f_foo_or_bar ) ]
+    );
 }
 
 print_header_redirect( plugin_page( 'config', true ) );
@@ -782,7 +802,7 @@ print_header_redirect( plugin_page( 'config', true ) );
 		$this-&gt;page = 'config';     # Default plugin page
 </pre></div><div class="section"><div class="titlepage"><div><div><h3 class="title"><a id="dev.plugins.building.language">
       ⁠</a>4.2.6. Language and Localization</h3></div></div></div><div class="para">
-			MantisBT has a very advanced set of localization tools, which allow all parts of of the application to be localized to the user's preferred language. This feature has been extended for use by plugins as well, so that a plugin can be localized in much the same method as used for the core system. Localizing a plugin involves creating a language file for each localization available, and using a special API call to retrieve the appropriate string for the user's language.
+			MantisBT has a very advanced set of localization tools, which allow all parts of the application to be localized to the user's preferred language. This feature has been extended for use by plugins as well, so that a plugin can be localized in much the same method as used for the core system. Localizing a plugin involves creating a language file for each localization available, and using a special API call to retrieve the appropriate string for the user's language.
 		</div><div class="para">
 			All language files for plugins follow the same format used in the core of MantisBT, should be placed in the plugin's <code class="filename">lang/</code> directory, and named the same as the core language files. Strings specific to the plugin should be "namespaced" in a way that will minimize any risk of collision. Translating the plugin to other languages already supported by MantisBT is then as simple as creating a new strings file with the localized content; the MantisBT core will find and use the new language strings automatically.
 		</div><div class="para">
@@ -816,13 +836,13 @@ layout_page_begin();
 layout_page_header( plugin_lang_get( 'title' ) );
 layout_page_begin();
 
-$t_foo_or_bar = plugin_config_get( 'foo_or_bar' );
+$t_foo_or_bar = plugin_config_get( 'ExamplePlugin::CONFIG_FOO_OR_BAR );
 ?&gt;
 
 &lt;form action="&lt;?php echo plugin_page( 'config_update' )?&gt;" method="post"&gt;
     &lt;?php echo form_security_field( 'plugin_Example_config_update' ) ?&gt;
     &lt;label&gt;
-        &lt;?php echo plugin_lang_get( 'foo_or_bar' ) ?&gt;
+        &lt;?php echo plugin_lang_get( ExamplePlugin::CONFIG_FOO_OR_BAR ) ?&gt;
         &lt;input name="foo_or_bar" value="&lt;?php echo string_attribute( $t_foo_or_bar ) ?&gt;" /&gt;
     &lt;/label&gt;
     &lt;br&gt;
@@ -845,7 +865,7 @@ $t_foo_or_bar = plugin_config_get( 'foo_or_bar' );
 layout_page_header( plugin_lang_get( 'title' ) );
 layout_page_begin();
 
-$t_foo_or_bar = plugin_config_get( 'foo_or_bar' );
+$t_foo_or_bar = plugin_config_get( ExamplePlugin::CONFIG_FOO_OR_BAR );
 ?&gt;
 
 &lt;div class="col-md-12 col-xs-12"&gt;
@@ -872,7 +892,7 @@ $t_foo_or_bar = plugin_config_get( 'foo_or_bar' );
                         &lt;tr&gt;
                             &lt;th class="category"&gt;
                                 &lt;label for="foo_or_bar"&gt;
-                                    &lt;?php echo plugin_lang_get( 'foo_or_bar' ) ?&gt;
+                                    &lt;?php echo plugin_lang_get( ExamplePlugin::CONFIG_FOO_OR_BAR ) ?&gt;
                                 &lt;/label&gt;
                             &lt;/th&gt;
                             &lt;td&gt;
@@ -919,7 +939,7 @@ layout_page_end();
       ⁠</a>4.3. API Usage</h2></div></div></div><div class="para">
 			This is a general overview of the plugin API. For more detailed analysis, you may reference the file <code class="filename">core/plugin_api.php</code> in the codebase.
 		</div></div></div><div xml:lang="en-US" class="chapter" lang="en-US"><div class="titlepage"><div><div><h1 class="title"><a id="dev.eventref">
-      ⁠</a>Chapter 5. Events Reference</h1></div></div></div><div class="toc"><dl class="toc"><dt><span class="section"><a href="#dev.eventref.intro">5.1. Introduction</a></span></dt><dt><span class="section"><a href="#dev.eventref.system">5.2. System Events</a></span></dt><dt><span class="section"><a href="#dev.eventref.output">5.3. Output Modifier Events</a></span></dt><dd><dl><dt><span class="section"><a href="#dev.eventref.output.display">5.3.1. String Display</a></span></dt><dt><span class="section"><a href="#dev.eventref.output.menu">5.3.2. Menu Items</a></span></dt><dt><span class="section"><a href="#dev.eventref.output.layout">5.3.3. Page Layout</a></span></dt></dl></dd><dt><span class="section"><a href="#dev.eventref.filter">5.4. Bug Filter Events</a></span></dt><dd><dl><dt><span class="section"><a href="#dev.eventref.filter.custom">5.4.1. Custom Filters and Columns</a></span></dt></dl></dd><dt><span class="section"><a href="#dev.eventref.bug">5.5. Bug and Bugnote Events</a></span></dt><dd><dl><dt><span class="section"><a href="#dev.eventref.bug.view">5.5.1. Bug View</a></span></dt><dt><span class="section"><a href="#dev.eventref.bug.action">5.5.2. Bug Actions</a></span></dt><dt><span class="section"><a href="#dev.eventref.bug.noteview">5.5.3. Bugnote View</a></span></dt><dt><span class="section"><a href="#dev.eventref.bug.noteaction">5.5.4. Bugnote Actions</a></span></dt></dl></dd><dt><span class="section"><a href="#dev.eventref.notify">5.6. Notification Events</a></span></dt><dd><dl><dt><span class="section"><a href="#dev.eventref.notify.user">5.6.1. Recipient Selection</a></span></dt></dl></dd><dt><span class="section"><a href="#dev.eventref.account">5.7. User Account Events</a></span></dt><dd><dl><dt><span class="section"><a href="#dev.eventref.account.pref">5.7.1. Account Preferences</a></span></dt></dl></dd><dt><span class="section"><a href="#dev.eventref.manage">5.8. Management Events</a></span></dt><dd><dl><dt><span class="section"><a href="#dev.eventref.manage.project">5.8.1. Projects and Versions</a></span></dt><dt><span class="section"><a href="#dev.eventref.manage.user">5.8.2. Users</a></span></dt></dl></dd></dl></div><div class="section"><div class="titlepage"><div><div><h2 class="title"><a id="dev.eventref.intro">
+      ⁠</a>Chapter 5. Events Reference</h1></div></div></div><div class="toc"><dl class="toc"><dt><span class="section"><a href="#dev.eventref.intro">5.1. Introduction</a></span></dt><dt><span class="section"><a href="#dev.eventref.system">5.2. System Events</a></span></dt><dt><span class="section"><a href="#dev.eventref.output">5.3. Output Modifier Events</a></span></dt><dd><dl><dt><span class="section"><a href="#dev.eventref.output.display">5.3.1. String Display</a></span></dt><dt><span class="section"><a href="#dev.eventref.output.menu">5.3.2. Menu Items</a></span></dt><dt><span class="section"><a href="#dev.eventref.output.layout">5.3.3. Page Layout</a></span></dt></dl></dd><dt><span class="section"><a href="#dev.eventref.filter">5.4. Bug Filter Events</a></span></dt><dd><dl><dt><span class="section"><a href="#dev.eventref.filter.custom">5.4.1. Custom Filters and Columns</a></span></dt></dl></dd><dt><span class="section"><a href="#dev.eventref.bug">5.5. Bug and Bugnote Events</a></span></dt><dd><dl><dt><span class="section"><a href="#dev.eventref.bug.view">5.5.1. Bug View</a></span></dt><dt><span class="section"><a href="#dev.eventref.bug.action">5.5.2. Bug Actions</a></span></dt><dt><span class="section"><a href="#dev.eventref.bug.noteview">5.5.3. Bugnote View</a></span></dt><dt><span class="section"><a href="#dev.eventref.bug.noteaction">5.5.4. Bugnote Actions</a></span></dt></dl></dd><dt><span class="section"><a href="#dev.eventref.notify">5.6. Notification Events</a></span></dt><dd><dl><dt><span class="section"><a href="#dev.eventref.notify.provider">5.6.1. Email Send Provider</a></span></dt><dt><span class="section"><a href="#dev.eventref.notify.user">5.6.2. Recipient Selection</a></span></dt></dl></dd><dt><span class="section"><a href="#dev.eventref.account">5.7. User Account Events</a></span></dt><dd><dl><dt><span class="section"><a href="#dev.eventref.account.pref">5.7.1. Account Preferences</a></span></dt></dl></dd><dt><span class="section"><a href="#dev.eventref.manage">5.8. Management Events</a></span></dt><dd><dl><dt><span class="section"><a href="#dev.eventref.manage.project">5.8.1. Projects and Versions</a></span></dt><dt><span class="section"><a href="#dev.eventref.manage.user">5.8.2. Users</a></span></dt></dl></dd></dl></div><div class="section"><div class="titlepage"><div><div><h2 class="title"><a id="dev.eventref.intro">
       ⁠</a>5.1. Introduction</h2></div></div></div><div class="para">
 			In this chapter, an attempt will be made to list all events used (or planned for later use) in the MantisBT event system. Each listed event will include details for the event type, when the event is called, and the expected parameters and return values for event callbacks.
 		</div><div class="para">
@@ -972,10 +992,17 @@ layout_page_end();
 					An event that enables plugins to return a set of flags that control the authentication behaviors for the user who is logging in or logged in. In some cases, the user will be in the system, but there will be cases where the username provided by the user doesn't exist. In case the user doesn't exist, it is up to the authentication plugin whether to fail the login, validate credentials then fail, or validate credentials then auto-provision the user based on information the plugin is aware of (e.g. IDP or some db of accounts). If no plugin is registered for events, then defaults are used. If plugin sets a subset of the options, then the default will be used for the rest.
 				</div><div class="para">
 					Checkout <a href="https://github.com/mantisbt-plugins/SampleAuth">SampleAuth plugin</a> for more details.
-				</div></blockquote></div><div class="blockquote"><a id="dev.eventref.cronjob">
+				</div></blockquote></div></blockquote></div><div class="blockquote"><a id="dev.eventref.cronjob">
       ⁠</a><blockquote class="blockquote"><div class="blockquote-title"><p><strong>EVENT_CRONJOB (Execute)</strong></p></div><div class="blockquote"><blockquote class="blockquote"><div class="para">
-						This is an event that is triggered by the scripts/cronjob.php on some recurring schedule (once an hour is recommended). Plugins handle this event to execute recurring tasks.
-					</div></blockquote></div></blockquote></div></blockquote></div></div><div xml:lang="en-US" class="section" lang="en-US"><div class="titlepage"><div><div><h2 class="title"><a id="dev.eventref.output">
+					This is an event that is triggered by the scripts/cronjob.php on some recurring schedule (once an hour is recommended). Plugins handle this event to execute recurring tasks.
+				</div></blockquote></div></blockquote></div><div class="blockquote"><a id="dev.eventref.ldap.cache_attrs">
+      ⁠</a><blockquote class="blockquote"><div class="blockquote-title"><p><strong>EVENT_LDAP_CACHE_ATTRS (Default)</strong></p></div><div class="blockquote"><blockquote class="blockquote"><div class="para">
+					An event that enables plugins to return a set of additional LDAP attribute names to be cached on the very first read of the user attributes from the LDAP server. The attributes defined by the <code class="literal">$g_ldap_email_field</code> and <code class="literal">$g_ldap_realname_field</code> options are always read. Later cached attributes can be accessed using the <code class="function">ldap_get_field_from_username()</code> function.
+				</div><div xmlns:d="http://docbook.org/ns/docbook" class="itemizedlist"><p class="title"><strong>Parameters</strong></p><ul><li class="listitem"><div class="para">
+							&lt;Array&gt;: The user name
+						</div></li></ul></div><div xmlns:d="http://docbook.org/ns/docbook" class="itemizedlist"><p class="title"><strong>Return Value</strong></p><ul><li class="listitem"><div class="para">
+							&lt;Array&gt;: LDAP attribute names
+						</div></li></ul></div></blockquote></div></blockquote></div></div><div xml:lang="en-US" class="section" lang="en-US"><div class="titlepage"><div><div><h2 class="title"><a id="dev.eventref.output">
       ⁠</a>5.3. Output Modifier Events</h2></div></div></div><div class="section"><div class="titlepage"><div><div><h3 class="title"><a id="dev.eventref.output.display">
       ⁠</a>5.3.1. String Display</h3></div></div></div><div class="para">
 			These events make it possible to dynamically modify output strings to interpret or add semantic meaning or markup. Examples include the creation of links to other bugs or bugnotes, as well as handling urls to other sites in general.
@@ -1242,6 +1269,20 @@ return array(
 							&lt;Complex&gt;: Bug data structure (see <code class="filename">core/bug_api.php</code>)
 						</div></li></ul></div><div xmlns:d="http://docbook.org/ns/docbook" class="itemizedlist"><p class="title"><strong>Return Value</strong></p><ul><li class="listitem"><div class="para">
 							&lt;Complex&gt;: Bug data structure
+						</div></li></ul></div></blockquote></div></blockquote></div><div class="blockquote"><a id="dev.eventref.bug.action.reportbugmoderatecheck">
+      ⁠</a><blockquote class="blockquote"><div class="blockquote-title"><p><strong>EVENT_REPORT_BUG_MODERATE_CHECK (First)</strong></p></div><div class="blockquote"><blockquote class="blockquote"><div class="para">
+					This event checks whether a new issue will require moderation.
+				</div><div xmlns:d="http://docbook.org/ns/docbook" class="itemizedlist"><p class="title"><strong>Parameters</strong></p><ul><li class="listitem"><div class="para">
+							&lt;Array&gt;: Empty array (no parameters)
+						</div></li></ul></div><div xmlns:d="http://docbook.org/ns/docbook" class="itemizedlist"><p class="title"><strong>Return Value</strong></p><ul><li class="listitem"><div class="para">
+							&lt;Boolean&gt;: Return true if the issue will require moderation, false otherwise
+						</div></li></ul></div></blockquote></div></blockquote></div><div class="blockquote"><a id="dev.eventref.bug.action.reportbugmoderate">
+      ⁠</a><blockquote class="blockquote"><div class="blockquote-title"><p><strong>EVENT_REPORT_BUG_MODERATE (First)</strong></p></div><div class="blockquote"><blockquote class="blockquote"><div class="para">
+					This event allows plugins to intercept submitted issues for moderation. The plugin will queue the issue data for moderation approval. If moderation is required, the issue is not created in the database until it is approved.
+				</div><div xmlns:d="http://docbook.org/ns/docbook" class="itemizedlist"><p class="title"><strong>Parameters</strong></p><ul><li class="listitem"><div class="para">
+							&lt;Array&gt;: Issue data array from the request payload (command format)
+						</div></li></ul></div><div xmlns:d="http://docbook.org/ns/docbook" class="itemizedlist"><p class="title"><strong>Return Value</strong></p><ul><li class="listitem"><div class="para">
+							&lt;Boolean&gt;: Return true to indicate the issue was queued for moderation (prevents normal creation), false to allow normal processing
 						</div></li></ul></div></blockquote></div></blockquote></div><div class="blockquote"><a id="dev.eventref.bug.action.reportbug">
       ⁠</a><blockquote class="blockquote"><div class="blockquote-title"><p><strong>EVENT_REPORT_BUG (Execute)</strong></p></div><div class="blockquote"><blockquote class="blockquote"><div class="para">
 					This event allows plugins to perform post-processing of the bug data structure after being reported from the user and being saved to the database. At this point, the issue ID is actually known, and is passed as a second parameter.
@@ -1291,6 +1332,17 @@ return array(
 							&lt;Complex&gt;: Original bug data structure (see <code class="filename">core/bug_api.php</code>)
 						</div></li><li class="listitem"><div class="para">
 							&lt;Complex&gt;: Updated bug data structure (see <code class="filename">core/bug_api.php</code>)
+						</div></li></ul></div></blockquote></div></blockquote></div><div class="blockquote"><a id="dev.eventref.bug.action.movebug">
+      ⁠</a><blockquote class="blockquote"><div class="blockquote-title"><p><strong>EVENT_MOVE_BUG (Execute)</strong></p></div><div class="blockquote"><blockquote class="blockquote"><div class="para">
+					This event allows plugins to perform post-processing after an issue has been moved to another project. It is triggered after the issue and its attachments have been moved and after the optional move note is added.
+				</div><div xmlns:d="http://docbook.org/ns/docbook" class="itemizedlist"><p class="title"><strong>Parameters</strong></p><ul><li class="listitem"><div class="para">
+							&lt;Integer&gt;: Issue ID
+						</div></li><li class="listitem"><div class="para">
+							&lt;Integer&gt;: Source project ID
+						</div></li><li class="listitem"><div class="para">
+							&lt;Integer&gt;: Target project ID
+						</div></li><li class="listitem"><div class="para">
+							&lt;Integer&gt;: Move note ID, or 0 when no note was added
 						</div></li></ul></div></blockquote></div></blockquote></div><div class="blockquote"><a id="dev.eventref.bug.action.bugactiongroupform">
       ⁠</a><blockquote class="blockquote"><div class="blockquote-title"><p><strong>EVENT_BUG_ACTIONGROUP_FORM (Execute)</strong></p></div><div class="blockquote"><blockquote class="blockquote"><div class="para">
 					This event allows plugins to do processing or display form elements in the bug group action page form. It is triggered immediately after the standard fields, and before bugnote fields (if applicable).
@@ -1360,6 +1412,22 @@ return array(
 					Any output here should be defining appropriate rows and columns for the surrounding <code class="filename">&lt;table&gt;</code> elements.
 				</div><div xmlns:d="http://docbook.org/ns/docbook" class="itemizedlist"><p class="title"><strong>Parameters</strong></p><ul><li class="listitem"><div class="para">
 							&lt;Integer&gt;: Bug ID
+						</div></li></ul></div></blockquote></div></blockquote></div><div class="blockquote"><a id="dev.eventref.bug.noteaction.addmoderatecheck">
+      ⁠</a><blockquote class="blockquote"><div class="blockquote-title"><p><strong>EVENT_BUGNOTE_ADD_MODERATE_CHECK (First)</strong></p></div><div class="blockquote"><blockquote class="blockquote"><div class="para">
+					This event checks whether a new issue note will require moderation.
+				</div><div xmlns:d="http://docbook.org/ns/docbook" class="itemizedlist"><p class="title"><strong>Parameters</strong></p><ul><li class="listitem"><div class="para">
+							&lt;Integer&gt;: Bug ID
+						</div></li></ul></div><div xmlns:d="http://docbook.org/ns/docbook" class="itemizedlist"><p class="title"><strong>Return Value</strong></p><ul><li class="listitem"><div class="para">
+							&lt;Boolean&gt;: Return true if the issue note will require moderation, false otherwise
+						</div></li></ul></div></blockquote></div></blockquote></div><div class="blockquote"><a id="dev.eventref.bug.noteaction.addmoderate">
+      ⁠</a><blockquote class="blockquote"><div class="blockquote-title"><p><strong>EVENT_BUGNOTE_ADD_MODERATE (First)</strong></p></div><div class="blockquote"><blockquote class="blockquote"><div class="para">
+					This event allows plugins to intercept submitted issue notes for moderation. It is triggered before the issue note is saved to the database, allowing the plugin to queue the note data for moderation. If moderation is required, the note is not created in the database until it is approved. The queued data is stored in a separate moderation queue table.
+				</div><div xmlns:d="http://docbook.org/ns/docbook" class="itemizedlist"><p class="title"><strong>Parameters</strong></p><ul><li class="listitem"><div class="para">
+							&lt;Integer&gt;: Issue ID to add the note to
+						</div></li><li class="listitem"><div class="para">
+							&lt;Array&gt;: Note data array from the request payload (command format)
+						</div></li></ul></div><div xmlns:d="http://docbook.org/ns/docbook" class="itemizedlist"><p class="title"><strong>Return Value</strong></p><ul><li class="listitem"><div class="para">
+							&lt;Boolean&gt;: Return true to indicate the bugnote was queued for moderation (prevents normal creation), false to allow normal processing
 						</div></li></ul></div></blockquote></div></blockquote></div><div class="blockquote"><a id="dev.eventref.bug.noteaction.data">
       ⁠</a><blockquote class="blockquote"><div class="blockquote-title"><p><strong>EVENT_BUGNOTE_DATA (Chained)</strong></p></div><div class="blockquote"><blockquote class="blockquote"><div class="para">
 					This event allows plugins to preprocess bugnote contents.
@@ -1416,8 +1484,14 @@ return array(
 						</div></li><li class="listitem"><div class="para">
 							&lt;Array of Integers&gt;: Tag IDs
 						</div></li></ul></div></blockquote></div></blockquote></div></div></div><div xml:lang="en-US" class="section" lang="en-US"><div class="titlepage"><div><div><h2 class="title"><a id="dev.eventref.notify">
-      ⁠</a>5.6. Notification Events</h2></div></div></div><div class="section"><div class="titlepage"><div><div><h3 class="title"><a id="dev.eventref.notify.user">
-      ⁠</a>5.6.1. Recipient Selection</h3></div></div></div><div class="blockquote"><a id="dev.eventref.notify.user.include">
+      ⁠</a>5.6. Notification Events</h2></div></div></div><div class="section"><div class="titlepage"><div><div><h3 class="title"><a id="dev.eventref.notify.provider">
+      ⁠</a>5.6.1. Email Send Provider</h3></div></div></div><div class="blockquote"><a id="dev.eventref.notify.provider.create">
+      ⁠</a><blockquote class="blockquote"><div class="blockquote-title"><p><strong>EVENT_EMAIL_CREATE_SEND_PROVIDER (First)</strong></p></div><div class="blockquote"><blockquote class="blockquote"><div class="para">
+					This event allows a plugin to provide an instance of an email send provider which overrides the default implementation packaged with MantisBT. The first plugin response is used. If null, then the default provider will be used.
+				</div><div xmlns:d="http://docbook.org/ns/docbook" class="itemizedlist"><p class="title"><strong>Return Value</strong></p><ul><li class="listitem"><div class="para">
+							&lt;EmailSender&gt;: The email provider to use or null to use the standard provider.
+						</div></li></ul></div></blockquote></div></blockquote></div></div><div class="section"><div class="titlepage"><div><div><h3 class="title"><a id="dev.eventref.notify.user">
+      ⁠</a>5.6.2. Recipient Selection</h3></div></div></div><div class="blockquote"><a id="dev.eventref.notify.user.include">
       ⁠</a><blockquote class="blockquote"><div class="blockquote-title"><p><strong>EVENT_NOTIFY_USER_INCLUDE (Default)</strong></p></div><div class="blockquote"><blockquote class="blockquote"><div class="para">
 					This event allows a plugin to specify a set of users to be included as recipients for a notification. The set of users returned is added to the list of recipients already generated from the existing notification flags and selection process.
 				</div><div xmlns:d="http://docbook.org/ns/docbook" class="itemizedlist"><p class="title"><strong>Parameters</strong></p><ul><li class="listitem"><div class="para">
@@ -1580,21 +1654,76 @@ return array(
 						</div></li><li class="listitem"><div class="para">
 							&lt;Integer&gt;: Project ID
 						</div></li></ul></div></blockquote></div></blockquote></div></div></div></div><div xml:lang="en-US" class="chapter" lang="en-US"><div class="titlepage"><div><div><h1 class="title"><a id="restapi">
-      ⁠</a>Chapter 6. MantisBT REST API</h1></div></div></div><div class="toc"><dl class="toc"><dt><span class="section"><a href="#restapi.postman">6.1. Postman</a></span></dt><dt><span class="section"><a href="#restapi.export">6.2. Exporting Postman Collection</a></span></dt></dl></div><div class="para">
+      ⁠</a>Chapter 6. MantisBT REST API</h1></div></div></div><div class="toc"><dl class="toc"><dt><span class="section"><a href="#restapi.auth">6.1. Authentication</a></span></dt><dt><span class="section"><a href="#restapi.impersonation">6.2. Impersonation</a></span></dt><dd><dl><dt><span class="section"><a href="#restapi.impersonation.response_headers">6.2.1. Response Headers</a></span></dt></dl></dd><dt><span class="section"><a href="#restapi.postman">6.3. Postman</a></span></dt><dt><span class="section"><a href="#restapi.bruno">6.4. Bruno</a></span></dt></dl></div><div class="para">
 		The primary means of integrating with MantisBT with web services is with the bundled REST API, which is accessible at <code class="literal">https://server.com/mantis/api/rest/</code>.
-	</div><div class="section"><div class="titlepage"><div><div><h2 class="title"><a id="restapi.postman">
-      ⁠</a>6.1. Postman</h2></div></div></div><div class="para">
+	</div><div class="section"><div class="titlepage"><div><div><h2 class="title"><a id="restapi.auth">
+      ⁠</a>6.1. Authentication</h2></div></div></div><div class="para">
+			REST API calls can be authenticated using one of the following methods:
+		</div><div class="variablelist"><dl class="variablelist"><dt><span class="term">API Token</span></dt><dd><div class="para">
+						This is the primary authentication method.
+					</div><div class="para">
+						Create an API token for your user account and pass it in the <code class="literal">Authorization</code> HTTP request header using the RFC 6750 bearer scheme (<code class="literal">Authorization: Bearer &lt;token&gt;</code>).
+					</div><div xmlns:d="http://docbook.org/ns/docbook" class="warning"><div class="admonition_header"><p><strong>Warning</strong></p></div><div class="admonition"><div class="para">
+							The legacy, bare token form (<code class="literal">Authorization: &lt;token&gt;</code>) has been deprecated in 2.29.0. It is still accepted for backwards compatibility, but will be removed in a future release. The API will issue an HTTP <span class="emphasis"><em>Deprecation</em></span> header in responses to requests using it.
+						</div></div></div><div class="para">
+						API token authentication is required when using impersonation.
+					</div><div class="para">
+						When a request requires authentication but none is provided (and anonymous access is not available), the API responds with <code class="literal">401 Unauthorized</code> and a <code class="literal">WWW-Authenticate: Bearer</code> header advertising the expected scheme.
+					</div></dd><dt><span class="term">Anonymous</span></dt><dd><div class="para">
+						When anonymous access is enabled and an anonymous account is configured, the API can be accessed without authentication for read-only operations.
+					</div></dd><dt><span class="term">Cookie (Web UI)</span></dt><dd><div class="para">
+						Used internally by the MantisBT Web UI when JavaScript calls the API on behalf of an already authenticated user session.
+					</div></dd></dl></div></div><div class="section"><div class="titlepage"><div><div><h2 class="title"><a id="restapi.impersonation">
+      ⁠</a>6.2. Impersonation</h2></div></div></div><div class="para">
+			Users with sufficient access (controlled by the <code class="literal">$g_impersonate_user_threshold</code> configuration option, default: ADMINISTRATOR) can make REST API calls on behalf of another user. Typical use cases include:
+		</div><div xmlns:d="http://docbook.org/ns/docbook" class="itemizedlist"><ul><li class="listitem"><div class="para">
+					Reproducing an issue as reported by a specific user
+				</div></li><li class="listitem"><div class="para">
+					Testing a user's access to projects, issues, and fields
+				</div></li><li class="listitem"><div class="para">
+					Performing operations on behalf of a service account
+				</div></li></ul></div><div class="para">
+			To impersonate a user, include the <code class="literal">X-Mantis-Username</code> HTTP request header with the username of the target user. The following constraints apply:
+		</div><div xmlns:d="http://docbook.org/ns/docbook" class="itemizedlist"><ul><li class="listitem"><div class="para">
+					The caller must authenticate with an API token (the <code class="literal">Authorization</code> header). Impersonation is not available with cookie or anonymous authentication.
+				</div></li><li class="listitem"><div class="para">
+					The caller must have the access level defined by <code class="literal">$g_impersonate_user_threshold</code>.
+				</div></li><li class="listitem"><div class="para">
+					A user cannot impersonate themselves.
+				</div></li><li class="listitem"><div class="para">
+					A user cannot impersonate another user whose access level is higher than their own.
+				</div></li><li class="listitem"><div class="para">
+					The target user must be a valid, enabled user.
+				</div></li></ul></div><div class="section"><div class="titlepage"><div><div><h3 class="title"><a id="restapi.impersonation.response_headers">
+      ⁠</a>6.2.1. Response Headers</h3></div></div></div><div class="para">
+				Every REST API response includes the following informational headers:
+			</div><div class="variablelist"><dl class="variablelist"><dt><span class="term"><code class="literal">X-Mantis-Username</code></span></dt><dd><div class="para">
+							The username under which the request was executed. When impersonation is active, this reflects the impersonated user's username rather than the caller's.
+						</div></dd><dt><span class="term"><code class="literal">X-Mantis-LoginMethod</code></span></dt><dd><div class="para">
+							The authentication method used for the request. Possible values are <code class="literal">api-token</code>, <code class="literal">cookie</code>, and <code class="literal">anonymous</code>.
+						</div></dd></dl></div></div></div><div class="section"><div class="titlepage"><div><div><h2 class="title"><a id="restapi.postman">
+      ⁠</a>6.3. Postman</h2></div></div></div><div class="para">
 			Postman is a tool to enable REST API development and collaboration. It is used by MantisBT team to share the API definitions and enables the community to experiment with the API. <a href="https://www.postman.com/">Download Postman</a>.
 		</div><div class="para">
-			Once Postman is installed, you should be able to bootstrap it with the MantisBT API collection via the MantisBT API documentation posted on Postman. <a href="https://documenter.getpostman.com/view/29959/7Lt6zkP">Download Collection</a>.
+			The OpenAPI definition at <code class="literal">api/rest/mantisbt_openapi.yaml</code> is the only REST API contract. Contributors edit this file when adding or changing REST endpoints; the Postman collection and static documentation are generated from it.
 		</div><div class="para">
-			The MantisBT API Postman collection is also distributed with MantisBT in the `api/rest/api.postman_collection.json`. The Postman environment template is also available at `api/rest/env.postman_environment.json`.
-		</div></div><div class="section"><div class="titlepage"><div><div><h2 class="title"><a id="restapi.export">
-      ⁠</a>6.2. Exporting Postman Collection</h2></div></div></div><div class="para">
-			The bundled Postman collection can be updated by clicking on the "..." next to "Mantis Bug Tracker REST API" and choosing "Export...". Then select "Collection v2.1" and click "Export" and select `api/rest/api.postman_collection.json`. Then follow the standard pull request and checkin process.
+			Install the pinned generation tools with <code class="literal">npm ci</code>, then run <code class="literal">npm run api:generate</code>. This creates the collection at <code class="literal">api/rest/generated/mantisbt.postman_collection.json</code> and a static Scalar documentation site at <code class="literal">api/rest/generated/docs/index.html</code>, as well as a Bruno collection at <code class="literal">api/rest/generated/bruno/</code>.
+		</div><div class="para">
+			Release builds created with <code class="literal">build/buildrelease.py --docbook</code> generate the same static site and include it at <code class="literal">doc/en-US/rest-api/index.html</code>. They also publish the Postman collection at <code class="literal">doc/en-US/rest-api/mantisbt.postman_collection.json</code>, alongside the Bruno collection at <code class="literal">doc/en-US/rest-api/bruno/</code>, the Administrator's Guide, and the Developer's Guide.
+		</div><div class="para">
+			Import the generated collection together with the retained environment template at <code class="literal">api/rest/env.postman_environment.json</code>. The collection uses its <code class="literal">{{url}}</code> and <code class="literal">{{token}}</code> variables, which the environment supplies for a local MantisBT installation and user API token.
+		</div></div><div class="section"><div class="titlepage"><div><div><h2 class="title"><a id="restapi.bruno">
+      ⁠</a>6.4. Bruno</h2></div></div></div><div class="para">
+			<a href="https://www.usebruno.com/">Bruno</a> is an open-source API client that stores collections as files. The generated collection uses Bruno's native classic <code class="literal">.bru</code> format and is created from the OpenAPI definition with <code class="literal">npm run api:bruno</code> at <code class="literal">api/rest/generated/bruno/</code>. The command installs Bruno's separately pinned toolchain from <code class="literal">tools/bruno/</code> when needed.
+		</div><div class="para">
+			To use it, open the <code class="literal">bruno</code> directory from a release archive in Bruno as a collection. Select its <code class="literal">Your MantisBT instance</code> environment and set the <code class="literal">protocol</code>, <code class="literal">hostname</code>, <code class="literal">port</code>, <code class="literal">basePath</code>, and <code class="literal">token</code> variables for the target installation and user API token.
 		</div></div></div><div xml:lang="en-US" class="chapter" lang="en-US"><div class="titlepage"><div><div><h1 class="title"><a id="soapapi">
       ⁠</a>Chapter 7. MantisBT SOAP API</h1></div></div></div><div class="toc"><dl class="toc"><dt><span class="section"><a href="#soapapi.java">7.1. Java integration</a></span></dt><dd><dl><dt><span class="section"><a href="#soapapi.java.soap">7.1.1. Prebuilt SOAP stubs using Axis</a></span></dt><dt><span class="section"><a href="#soapapi.java.osgi">7.1.2. Usage in OSGi environments</a></span></dt></dl></dd><dt><span class="section"><a href="#soapapi.compatibility">7.2. Compatibility between releases</a></span></dt><dt><span class="section"><a href="#soapapi.support">7.3. Support</a></span></dt></dl></div><div class="para">
 		The now deprecated MantisBT SOAP API is accessible at: <code class="literal">https://server.com/mantis/api/soap/mantisconnect.php</code>.
+	</div><div class="para">
+		The WSDL for a running MantisBT instance is available at <code class="literal">https://server.com/mantis/api/soap/mantisconnect.php?wsdl</code>. Use this instance-specific WSDL when generating client stubs, as MantisBT adjusts the service address to match its configured installation URL.
+	</div><div class="para">
+		Release archives include a static reference at <code class="literal">doc/en-US/soap-api/index.html</code> and the corresponding WSDL at <code class="literal">doc/en-US/soap-api/mantisconnect.wsdl</code>. The reference is generated from the same WSDL that defines the SOAP service.
 	</div><div class="section"><div class="titlepage"><div><div><h2 class="title"><a id="soapapi.java">
       ⁠</a>7.1. Java integration</h2></div></div></div><div class="section"><div class="titlepage"><div><div><h3 class="title"><a id="soapapi.java.soap">
       ⁠</a>7.1.1. Prebuilt SOAP stubs using Axis</h3></div></div></div><div class="para">
@@ -1637,7 +1766,16 @@ return array(
 					<a href="http://ftp.newartisans.com/pub/git.from.bottom.up.pdf">Git From the Bottom Up</a> (PDF)
 				</div></li></ul></div></div></div><div xml:lang="en-US" class="appendix" lang="en-US"><div class="titlepage"><div><div><h1 class="title"><a id="appe-Developers_Guide-Revision_History">
       ⁠</a>Appendix A. Revision History</h1></div></div></div><div xmlns:d="http://docbook.org/ns/docbook" class="para"><p></p>
-		<div class="revhistory"><table summary="Revision History"><tr><th align="left" valign="top" colspan="3"><strong>Revision History</strong></th></tr><tr><td align="left">Revision 2.26-0</td><td align="left">Sun Oct 15 2023</td><td align="left"><span class="author"><span class="firstname">Damien</span> <span class="surname">Regad</span></span></td></tr><tr><td align="left" colspan="3">
+		<div class="revhistory"><table summary="Revision History"><tr><th align="left" valign="top" colspan="3"><strong>Revision History</strong></th></tr><tr><td align="left">Revision 2.29-0</td><td align="left">Sun Nov 22 2026</td><td align="left"><span class="author"><span class="firstname">Damien</span> <span class="surname">Regad</span></span></td></tr><tr><td align="left" colspan="3">
+					<table border="0" summary="Simple list" class="simplelist"><tr><td>Release 2.29.0</td></tr></table>
+
+				</td></tr><tr><td align="left">Revision 2.28-0</td><td align="left">Tue Dec 30 2025</td><td align="left"><span class="author"><span class="firstname">Damien</span> <span class="surname">Regad</span></span></td></tr><tr><td align="left" colspan="3">
+					<table border="0" summary="Simple list" class="simplelist"><tr><td>Release 2.28.0</td></tr></table>
+
+				</td></tr><tr><td align="left">Revision 2.27-0</td><td align="left">Sun Sep 29 2024</td><td align="left"><span class="author"><span class="firstname">Damien</span> <span class="surname">Regad</span></span></td></tr><tr><td align="left" colspan="3">
+					<table border="0" summary="Simple list" class="simplelist"><tr><td>Release 2.27.0</td></tr></table>
+
+				</td></tr><tr><td align="left">Revision 2.26-0</td><td align="left">Sun Oct 15 2023</td><td align="left"><span class="author"><span class="firstname">Damien</span> <span class="surname">Regad</span></span></td></tr><tr><td align="left" colspan="3">
 					<table border="0" summary="Simple list" class="simplelist"><tr><td>Release 2.26.0</td></tr></table>
 
 				</td></tr><tr><td align="left">Revision 2.25-0</td><td align="left">Mon Mar 8 2021</td><td align="left"><span class="author"><span class="firstname">Damien</span> <span class="surname">Regad</span></span></td></tr><tr><td align="left" colspan="3">

@@ -2,7 +2,7 @@
 /** MantisBT - a php based bugtracking system
  *
  * Copyright (C) 2000 - 2002  Kenzaburo Ito - kenito@300baud.org
- * Copyright (C) 2002 - 2016  MantisBT Team - mantisbt-dev@lists.sourceforge.net
+ * Copyright (C) 2002 - 2026  MantisBT Team - mantisbt-dev@lists.sourceforge.net
  *
  * MantisBT is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -61,6 +61,7 @@
  * @author SkyDaisy9
  * @author Sujiniku
  * @author Takeru0430
+ * @author Tensama0415
  * @author ネイ
  * @author 赤城。
  */
@@ -201,8 +202,6 @@ $s_update_severity_title = '深刻度を更新';
 $s_update_severity_msg = '課題の深刻度を選んでください';
 $s_update_severity_button = '深刻度を更新';
 $s_hide_button = '選択項目のみを表示';
-$s_printing_preferences_title = '印刷する項目を選択してください';
-$s_printing_options_link = '印刷オプション';
 $s_bugnote_title = 'コメント登録者';
 $s_bugnote_date = 'コメント登録日';
 $s_bugnote_description = 'コメント内容';
@@ -214,7 +213,6 @@ $s_prefix_for_deleted_users = 'ユーザー';
 $s_administrator = '管理者';
 $s_myself = '自身';
 $s_default_access_level = '既定のアクセスレベル';
-$s_issue_status_percentage = '課題ごとのステータスの割合';
 $s_access_levels_enum_string = '10:参照,25:報告者,40:編集者,55:開発者,70:マネージャー,90:管理者';
 $s_no_access = 'アクセスなし';
 $s_project_status_enum_string = '10:開発,30:リリース,50:安定,70:廃止';
@@ -492,7 +490,6 @@ $s_last_edited = '最終編集:';
 $s_hide_content = '非表示';
 $s_show_content = '表示';
 $s_file_icon_description = '%1$s ファイルアイコン';
-$s_unknown_file_extension = '不明';
 $s_webmaster_contact_information = '分からない場合は、<a href="mailto:%1$s" title="メールでウェブマスターに連絡します。">管理者</a>に問い合わせてください';
 $s_total_queries_executed = '実行されたクエリ数の合計: %1$d';
 $s_unique_queries_executed = '固有クエリの実行数: %1$d';
@@ -504,12 +501,10 @@ $s_log_page_time = '実行時間';
 $s_log_page_caller = '訪問者';
 $s_log_page_event = 'イベント';
 $s_please_report = 'これを%1$sに報告してください。';
-$s_warning_plain_password_authentication = '<strong>警告:</strong> 平文のパスワードが使用されていますので、あなたのパスワードが管理者に見えてしまいます。';
 $s_warning_default_administrator_account_present = '<strong>警告:</strong> 既定の \'administrator\' アカウントを無効にするかパスワードを変更してください。';
 $s_warning_admin_directory_present = '<strong>警告:</strong> "admin" ディレクトリを削除するか、アクセスを制限する必要があります。';
 $s_warning_change_setting = '<strong>警告:</strong>「%1$s」は標準の値ではありません(%2$s)。';
 $s_warning_security_hazard = 'これは機密情報を公開することができますが、セキュリティ上の危険です。';
-$s_warning_integrity_hazard = 'MantisBT が続行するため、エラーが発生したときにシステムやデータの整合性の課題を引き起こす可能性があります。';
 $s_warning_debug_email = '<strong>警告:</strong> "<code>debug_email</code>" が <code>無効</code> に設定されていないため、すべての通知メールは「%1$s」に送信されます。';
 $s_error_database_no_schema_version = '<strong>エラー:</strong> データベーススキーマバージョンが0になっています。これは、データベースが壊れているか、または"database_version"の値をconfigテーブルから取得できなかったか、またはデータベース構造が古いバージョンのMantisBT(1.0.0未満)のものである場合に起こりえます。';
 $s_error_database_version_out_of_date_2 = '<strong>警告:</strong> データベースの構造が古いようです。ログインする前に、<a href="admin/install.php">アップグレード</a>してください。';
@@ -665,7 +660,7 @@ $s_plugin = 'プラグイン';
 $s_plugins_installed = 'インストール済みプラグイン';
 $s_plugins_available = '利用できるプラグイン';
 $s_plugins_missing = 'プラグインが不明か無効です';
-$s_plugins_missing_description = '以下の一覧にあるプラグインは登録済みですが、それぞれのソースコードは「%s」で探しても見当たらず、読み込むこともできません。<br>再インストールもしくはいったん削除することを検討してください。';
+$s_plugins_missing_description = '以下の一覧にあるプラグインは<ul><li>登録済みですが、それぞれのソースコードは「%s」で探しても見当たらず、読み込むこともできない、または</li><li>インストール済みですが、初期化することができませんません。</li></ul>再インストールもしくはいったん削除することを検討してください。';
 $s_plugin_description = '説明';
 $s_plugin_problem_description = '問題の説明';
 $s_plugin_author = '作者: %1$s';
@@ -691,7 +686,7 @@ $s_plugin_invalid_status_message = '以下にあげた必須のプロパティ�
 $s_plugin_missing_description = '見当たらないプラグイン';
 $s_plugin_missing_status_message = 'プラグインのインストール先は Mantis データベースですが、読み込むことができません。';
 $s_plugin_missing_class_description = '見当たらないプラグインの基本クラス';
-$s_plugin_missing_class_status_message = 'このプラグインに対するディレクトリを検出しましたが、その中に対応するはずのプラグインコードは存在しません。プラグインの名称がプラグインの基本名称と一致するかどうか確認してください (大文字小文字を識別。)';
+$s_plugin_missing_class_status_message = 'このプラグインに対するディレクトリを検出しましたが、その中に対応するはずのプラグインコードは存在しません。プラグインの名称がプラグインの基本名称「 %1$s 」(大文字小文字を識別。)と一致し、同じ名前のPHPファイルがディレクトリ内に存在し、そのファイルがMantisPluginを継承する「 %2$s 」という名前のクラスを定義しているかどうか確認してください。';
 $s_project_added_msg = 'プロジェクトを追加しました...';
 $s_category_added_msg = 'カテゴリを追加しました...';
 $s_category_deleted_msg = 'カテゴリを削除しました...';
@@ -767,9 +762,6 @@ $s_delete_user_button = 'ユーザーを削除';
 $s_impersonate_user_button = 'ユーザーに成り代わる';
 $s_reset_password_msg = 'パスワードをリセットすると、メールで確認 URL を送ります。';
 $s_reset_password_msg2 = 'パスワードのリセットを行うと、パスワードは未設定になります。';
-$s_show_all_users = 'すべて';
-$s_users_unused = '未使用';
-$s_users_new = '新規';
 $s_email_not_unique = '電子メール アドレスは少なくとも 1 つの他のユーザー アカウントに関連付けられています';
 $s_account_reset_msg = '選択したユーザーのメールアドレスに、確認のメールを送付しました。メールの指示に従うとパスワードを変更できます。';
 $s_account_reset_msg2 = 'アカウントのパスワードを空にしました...';
@@ -1174,16 +1166,12 @@ $s_tags = 'タグ';
 $s_tag_details = 'タグの詳細: %1$s';
 $s_tag_id = 'タグ ID';
 $s_tag_name = '名前';
-$s_tag_creator = '作成者';
-$s_tag_created = '作成日';
-$s_tag_updated = '最終更新';
-$s_tag_description = 'タグの説明';
 $s_tag_statistics = '使用統計';
 $s_tag_update = 'タグの更新: %1$s';
 $s_tag_update_return = 'タグ一覧に戻る';
 $s_tag_update_button = 'タグを更新';
 $s_tag_delete_button = 'タグを削除';
-$s_tag_delete_message = 'このタグを本当に削除しますか?';
+$s_tag_delete_message = 'タグ"%1$s"を本当に削除しますか?';
 $s_tag_existing = '既存のタグ';
 $s_tag_none_attached = '設定されていません。';
 $s_tag_attach = '登録';
@@ -1200,9 +1188,8 @@ $s_tag_history_detached = 'タグ削除';
 $s_tag_history_renamed = 'タグ名称変更';
 $s_tag_related = '関連タグ';
 $s_tag_related_issues = 'このタグを共有する課題 (%1$s)';
-$s_tag_stats_attached = '設定された課題: %1$s';
+$s_tag_stats_attached = '連動する課題';
 $s_tag_create = 'タグ作成';
-$s_show_all_tags = 'すべて';
 $s_time_tracking_billing_link = '作業時間集計';
 $s_time_tracking = '作業時間';
 $s_time_tracking_time_spent = '作業時間:';
@@ -1273,7 +1260,7 @@ $s_timeline_no_activity = 'この時間の間には活動していません。';
 $s_timeline_title = 'タイムライン';
 $s_timeline_more = '追加のイベント...';
 $s_missing_error_string = 'エラー文字列の欠損: %1$s';
-$MANTIS_ERROR[ERROR_GENERIC] = 'エラーが発生しました。システム管理者までお知らせください。';
+$MANTIS_ERROR[ERROR_GENERIC] = 'エラーが発生しました。ローカル管理者までお知らせください。';
 $MANTIS_ERROR[ERROR_SQL] = 'SQL のエラーを検出しました。';
 $MANTIS_ERROR[ERROR_REPORT] = '報告内に誤りがあります。';
 $MANTIS_ERROR[ERROR_NO_FILE_SPECIFIED] = 'ファイルを指定していません。';
@@ -1281,7 +1268,7 @@ $MANTIS_ERROR[ERROR_FILE_DISALLOWED] = '許可されていないファイル形�
 $MANTIS_ERROR[ERROR_NO_DIRECTORY] = 'ディレクトリが存在しません。プロジェクトの設定を確認してください。';
 $MANTIS_ERROR[ERROR_DUPLICATE_PROJECT] = 'その名前のプロジェクトが既に存在します。';
 $MANTIS_ERROR[ERROR_EMPTY_FIELD] = '必須欄「%1$s」が入力されていません。入力を確認してください。';
-$MANTIS_ERROR[ERROR_INVALID_FIELD_VALUE] = '\'%1$s\' への無効な値';
+$MANTIS_ERROR[ERROR_INVALID_FIELD_VALUE] = '"%1$s" への無効な値';
 $MANTIS_ERROR[ERROR_PROTECTED_ACCOUNT] = 'このアカウントは保護されています。アカウント保護が解除されるまで、ご希望の操作をすることは許可されません。';
 $MANTIS_ERROR[ERROR_ACCESS_DENIED] = 'アクセスが拒否されました。';
 $MANTIS_ERROR[ERROR_UPLOAD_FAILURE] = 'ファイルのアップロードに失敗しました。MantisBT がファイルを読めません。プロジェクト管理を確認してください。';
@@ -1291,7 +1278,7 @@ $MANTIS_ERROR[ERROR_GPC_VAR_NOT_FOUND] = 'このページで必須のパラメ�
 $MANTIS_ERROR[ERROR_USER_NAME_NOT_UNIQUE] = 'そのユーザー名は既に使用されています。戻って別のユーザー名を選択してください。';
 $MANTIS_ERROR[ERROR_USER_EMAIL_NOT_UNIQUE] = 'そのメールアドレスは既に使用されています。戻って別のメールアドレスを選択してください。';
 $MANTIS_ERROR[ERROR_CONFIG_OPT_NOT_FOUND] = '設定オプション「%1$s」が見つかりません。';
-$MANTIS_ERROR[ERROR_CONFIG_OPT_CANT_BE_SET_IN_DB] = '設定オプション「%1$s」はデータベース内には設定できません。config_inc.php 内で設定してください。';
+$MANTIS_ERROR[ERROR_CONFIG_OPT_CANT_BE_SET_IN_DB] = '設定オプション「%1$s」はデータベース内には設定できません。config_inc.php 内で定義してください。';
 $MANTIS_ERROR[ERROR_CONFIG_OPT_BAD_SYNTAX] = '設定オプションを保存できません 「%1$s」: %2$s';
 $MANTIS_ERROR[ERROR_LANG_STRING_NOT_FOUND] = '文字列「%1$s」が見つかりません。';
 $MANTIS_ERROR[ERROR_BUGNOTE_NOT_FOUND] = 'コメントが見つかりません。';
@@ -1351,7 +1338,7 @@ $MANTIS_ERROR[ERROR_CATEGORY_DUPLICATE] = 'この名前のカテゴリは既に�
 $MANTIS_ERROR[ERROR_NO_COPY_ACTION] = 'コピー元、コピー先が指定されていません。';
 $MANTIS_ERROR[ERROR_CATEGORY_NOT_FOUND] = 'カテゴリが見つかりません。';
 $MANTIS_ERROR[ERROR_CATEGORY_NOT_FOUND_FOR_PROJECT] = 'プロジェクト「%1$s」にカテゴリ「%2$s」がありません。';
-$MANTIS_ERROR[ERROR_CATEGORY_CANNOT_DELETE_DEFAULT] = '「移動時の既定のカテゴリ」に設定されているため、このカテゴリを削除できません。';
+$MANTIS_ERROR[ERROR_CATEGORY_CANNOT_UPDATE_DEFAULT] = 'カテゴリ"%1$s"が、少なくとも1つのプロジェクトまたはグローバルで移動時の既定として定義されているため、操作を完了できません。';
 $MANTIS_ERROR[ERROR_CATEGORY_CANNOT_DELETE_HAS_ISSUES] = '1件以上の課題に付与されているためカテゴリー「%1$s"」は削除できません。';
 $MANTIS_ERROR[ERROR_VERSION_DUPLICATE] = '同じ名前のバージョンが既に存在します。';
 $MANTIS_ERROR[ERROR_VERSION_NOT_FOUND] = 'バージョン「%1$s」が見つかりません。';
@@ -1374,7 +1361,7 @@ $MANTIS_ERROR[ERROR_SIGNUP_NOT_MATCHING_CAPTCHA] = 'コードが一致しませ�
 $MANTIS_ERROR[ERROR_LOST_PASSWORD_NOT_ENABLED] = '「パスワード紛失」機能を利用できません。';
 $MANTIS_ERROR[ERROR_LOST_PASSWORD_NO_EMAIL_SPECIFIED] = 'パスワードをリセットするために，メールアドレスを入力しなければなりません。';
 $MANTIS_ERROR[ERROR_LOST_PASSWORD_NOT_MATCHING_DATA] = '入力された情報と一致する登録済みアカウントはありません!';
-$MANTIS_ERROR[ERROR_LOST_PASSWORD_CONFIRM_HASH_INVALID] = '確認 URL は無効か既に使用されました。もう一度登録してください。';
+$MANTIS_ERROR[ERROR_LOST_PASSWORD_CONFIRM_HASH_INVALID] = '確認 URL は無効か既に使用されました。';
 $MANTIS_ERROR[ERROR_LOST_PASSWORD_MAX_IN_PROGRESS_ATTEMPTS_REACHED] = 'リクエストの最大回数に達しました。システム管理者に連絡してください。';
 $MANTIS_ERROR[ERROR_USER_CHANGE_LAST_ADMIN] = '最後の一人の管理者アカウントの削除または管理者権限除去はできません。要求した操作を行うためには、まず他の管理者アカウントを作成する必要があります。';
 $MANTIS_ERROR[ERROR_PAGE_REDIRECTION] = '画面遷移に失敗しました。config_inc.php や custom_*.php ファイルの PHP ブロック (&lt;?php ?&gt;) の外側にスペースがないことを確認してください。';
@@ -1412,8 +1399,8 @@ $MANTIS_ERROR[ERROR_DEPRECATED_SUPERSEDED] = '推奨されない機能: 「%1$s�
 $MANTIS_ERROR[ERROR_DISPLAY_USER_ERROR_INLINE] = '警告：システムは、MantisBTエラー（E_USER_ERROR）をインラインで表示するように設定されています。 プログラムの実行は続行されます。 システム/データの整合性の問題が発生する可能性があります。';
 $MANTIS_ERROR[ERROR_TYPE_MISMATCH] = 'データの種類が一致しません。詳細についてはエラーメッセージの状況を有効にしてください。';
 $MANTIS_ERROR[ERROR_BUG_CONFLICTING_EDIT] = 'この課題は別のユーザーにより更新されています。課題に戻って変更を再度送信してください。';
-$MANTIS_ERROR[ERROR_SPAM_SUSPECTED] = '過去 %d 秒の間にイベントの上限 %d に達しました。スパムを防止するため操作がブロックされました。あとでやり直してください。';
-$MANTIS_ERROR[ERROR_FIELD_TOO_LONG] = '項目「%1$s」は%2$d文字以下である必要があります。';
+$MANTIS_ERROR[ERROR_SPAM_SUSPECTED] = '過去 %2$d 秒の間にイベントの上限 %1$d に達しました。スパムを防止するため操作がブロックされました。あとでやり直してください。';
+$MANTIS_ERROR[ERROR_FIELD_TOO_LONG] = '項目「%1$s」の最大長は%2$d文字です。';
 $MANTIS_ERROR[ERROR_API_TOKEN_NAME_NOT_UNIQUE] = 'その API トークン「%s」は既に使用されています。戻って別の API トークンを選択してください。';
 $MANTIS_ERROR[ERROR_LOGFILE_NOT_WRITABLE] = '$g_log_destination "%s" に指定したファイルは読み取り専用です。';
 $MANTIS_ERROR[ERROR_MONITOR_ACCESS_TOO_LOW] = '追加した利用者はこの課題を監視するのに十分なアクセス権限がありません。';
@@ -1451,3 +1438,8 @@ $s_move = '移動';
 $s_close = '完了';
 $s_add = '追加';
 $s_login = 'ログイン';
+$s_filter_all = 'すべて';
+$s_filter_new = '新規';
+$s_filter_unused_tags = '未使用';
+$s_filter_unused = '未使用';
+$s_unknown = '不明';

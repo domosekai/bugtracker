@@ -16,6 +16,8 @@
 
 namespace Mantis\Exceptions;
 
+use Throwable;
+
 /**
  * An exception that is triggered due to an error in the state of Mantis.
  * For example, the data in the database is inconsistent or invalid
@@ -23,16 +25,16 @@ namespace Mantis\Exceptions;
  * bad requests or code errors.
  */
 class StateException extends MantisException {
-    /**
-     * Constructor
-     *
-     * @param string $p_message The internal non-localized error message.
-     * @param integer $p_code The Mantis error code.
-     * @param array $p_params Localized error message parameters.
-     * @param Throwable $p_previous The inner exception.
-     * @return void
-     */
-	function __construct( $p_message, $p_code, $p_params = array(), Throwable $p_previous = null ) {
+	/**
+	 * Constructor
+	 *
+	 * @param string         $p_message  The internal non-localized error message.
+	 * @param int            $p_code     The Mantis error code.
+	 * @param array          $p_params   Localized error message parameters.
+	 *                                   {@see error_parameters()}.
+	 * @param Throwable|null $p_previous The inner exception.
+	 */
+	function __construct( $p_message, $p_code, $p_params = array(), ?Throwable $p_previous = null ) {
 		parent::__construct( $p_message, $p_code, $p_params, $p_previous );
 	}
 }

@@ -2,7 +2,7 @@
 /** MantisBT - a php based bugtracking system
  *
  * Copyright (C) 2000 - 2002  Kenzaburo Ito - kenito@300baud.org
- * Copyright (C) 2002 - 2016  MantisBT Team - mantisbt-dev@lists.sourceforge.net
+ * Copyright (C) 2002 - 2026  MantisBT Team - mantisbt-dev@lists.sourceforge.net
  *
  * MantisBT is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -114,7 +114,8 @@ $s_bug_relationships = 'Ryšiai';
 $s_empty_password_sure_msg = 'Naudotojas neturės slaptažodžio. Ar Jūs tikrai to norite?';
 $s_empty_password_button = 'Nenaudoti slaptažodžio';
 $s_reauthenticate_title = 'Autentifikuokitės';
-$s_reauthenticate_message = 'Jūs lankotės saugiame puslapyje ir Jūsų saugi sesija pasibaigė. Prašome autentifikuotis iš naujo.';
+$s_reauthenticate_session_expired = 'Jūs lankotės saugiame puslapyje ir Jūsų saugi sesija pasibaigė.';
+$s_reauthenticate_message = 'Prašome autentifikuotis iš naujo.';
 $s_no_category = '(Jokios kategorijos)';
 $s_global_categories = 'Globalios kategorijos';
 $s_inherit = 'Paveldėti kategorijas';
@@ -184,8 +185,6 @@ $s_update_severity_title = 'Atnaujinti svarbą';
 $s_update_severity_msg = 'Pasirinkite klaidos svarbą';
 $s_update_severity_button = 'Atnaujinti svarbą';
 $s_hide_button = 'Rodyti tik pasirinktas';
-$s_printing_preferences_title = 'Pasirinkti laukus spausdinimui';
-$s_printing_options_link = 'Spausdinimo nustatymai';
 $s_bugnote_title = 'Komentaro antraštė';
 $s_bugnote_date = 'Komentaro data';
 $s_bugnote_description = 'Komentaro aprašymas';
@@ -197,7 +196,6 @@ $s_prefix_for_deleted_users = 'naudotojas';
 $s_administrator = 'administratorius';
 $s_myself = 'Aš pats';
 $s_default_access_level = 'Numatytasis prieigos lygis';
-$s_issue_status_percentage = 'Klaidos pagal būseną procentais';
 $s_access_levels_enum_string = '10:stebėtojas,25:pranešėjas,40:atnaujintojas,55:sprendėjas,70:vadovas,90:administratorius';
 $s_no_access = 'Neturite prieigos';
 $s_project_status_enum_string = '10:kuriamas,30:išleistas,50:stabilus,70:pasenęs';
@@ -473,7 +471,6 @@ $s_last_edited = 'Paskutinį kartą redaguota:';
 $s_hide_content = 'Slėpti turinį';
 $s_show_content = 'Rodyti turinį';
 $s_file_icon_description = '%1$s failo piktograma';
-$s_unknown_file_extension = 'nežinomas';
 $s_total_queries_executed = 'Iš viso įvykdytų užklausų: %1$d';
 $s_unique_queries_executed = 'Įvykdytų unikalių užklausų: %1$d';
 $s_total_query_execution_time = 'Visas užklausos vykdymo laikas: %1$s sekundės';
@@ -483,12 +480,10 @@ $s_log_page_number = 'Numeris';
 $s_log_page_time = 'Vykdymo laikas';
 $s_log_page_event = 'Įvykis';
 $s_please_report = 'Prašome pranešti apie tai %1$s .';
-$s_warning_plain_password_authentication = '<strong>Įspėjimas:</strong> naudojamas paprastų slaptažodžių autentifikavimo metodas, todėl slaptažodžiai bus matomi administratoriui.';
 $s_warning_default_administrator_account_present = '<strong>Dėmesio:</strong> Jums reikia išjungti "administratorius" paskyrą ar pakeisti jo slaptažodį.';
 $s_warning_admin_directory_present = '<strong>Įspėjimas:</strong> „admin“ katalogas turėtų būti pašalintas arba apribota prieiga prie jo.';
 $s_warning_change_setting = '<strong>Įspėjimas:</strong> „%1$s“ nenustatyta pagal numatytąją reikšmę (%2$s).';
 $s_warning_security_hazard = 'Tai gali kelti pavojų saugumui, nes gali atskleisti neskelbtiną informaciją.';
-$s_warning_integrity_hazard = 'Dėl to MantisBT veiks toliau, kai atsiras klaidų, ir gali kilti sistemos / duomenų vientisumo problemų.';
 $s_warning_debug_email = '<strong>Įspėjimas:</strong> „<code>debug_email</code>“ nėra nustatytas kaip <code>OFF</code>, visi pranešimų el. laiškai bus siunčiami „%1$s“.';
 $s_error_database_no_schema_version = '<strong>Klaida:</strong> jūsų duomenų bazės schemos versija yra 0. Taip gali nutikti dėl to, kad duomenų bazė sugadinta, „database_version“ vertės nepavyko gauti iš konfigūracijos lentelės arba duomenų bazės struktūra yra iš pasenusios MantisBT versijos (iki 1.0.0).';
 $s_error_database_version_out_of_date_2 = '<strong>Įspėjimas:</strong> duomenų bazės struktūra gali būti pasenusi. Atnaujinkite <a href="admin/install.php">čia</a> prieš prisijungdami.';
@@ -744,9 +739,6 @@ $s_delete_user_button = 'Ištrinti naudotoją';
 $s_impersonate_user_button = 'Apsimesti naudotoju';
 $s_reset_password_msg = 'Ši galimybė el. laišku nusiunčia patvirtinimo kodą.';
 $s_reset_password_msg2 = 'Ši galimybė pakeičia slaptažodį tuščiu.';
-$s_show_all_users = 'VISI';
-$s_users_unused = 'Nenaudotas';
-$s_users_new = 'Naujas';
 $s_email_not_unique = 'El. pašto adresas susijęs su dar bent viena naudotojo paskyra';
 $s_account_reset_msg = 'Patvirtinimo kodas nusiųstas į jūsų el. pašto dėžutę...';
 $s_account_reset_msg2 = 'Slaptažodis pakeistas į tuščią...';
@@ -1139,10 +1131,6 @@ $s_tags = 'Gairės';
 $s_tag_details = 'Gairės informacija: %1$s';
 $s_tag_id = 'Gairės ID';
 $s_tag_name = 'Pavadinimas';
-$s_tag_creator = 'Autorius';
-$s_tag_created = 'Sukūrimo data';
-$s_tag_updated = 'Paskutinis atnaujinimas';
-$s_tag_description = 'Gairės apibūdinimas';
 $s_tag_statistics = 'Naudojimo statistika';
 $s_tag_update = 'Atnaujinti gairę: %1$s';
 $s_tag_update_return = 'Grįžti į Gaires';
@@ -1165,9 +1153,8 @@ $s_tag_history_detached = 'Gairė atkabinta';
 $s_tag_history_renamed = 'Gairė pervardinta';
 $s_tag_related = 'Susijusios gairės';
 $s_tag_related_issues = 'Bendrinamos klaidos (%1$s)';
-$s_tag_stats_attached = 'Problema pridėta: %1$s';
+$s_tag_stats_attached = 'Problema pridėta';
 $s_tag_create = 'Sukurti žymę';
-$s_show_all_tags = 'Visi';
 $s_time_tracking_billing_link = 'Laiko sekimas';
 $s_time_tracking = 'Laiko sekimas';
 $s_time_tracking_time_spent = 'Laiko praleista:';
@@ -1302,7 +1289,7 @@ $MANTIS_ERROR[ERROR_CATEGORY_DUPLICATE] = 'Kategorija tokiu pavadinimu jau egzis
 $MANTIS_ERROR[ERROR_NO_COPY_ACTION] = 'Nepasirinktas kopijavimo veiksmas.';
 $MANTIS_ERROR[ERROR_CATEGORY_NOT_FOUND] = 'Kategorija nerasta.';
 $MANTIS_ERROR[ERROR_CATEGORY_NOT_FOUND_FOR_PROJECT] = 'Kategorija "%1$s" nerasta projektui "%2$s".';
-$MANTIS_ERROR[ERROR_CATEGORY_CANNOT_DELETE_DEFAULT] = 'Ši kategorija negali būti ištrinta, nes ji yra numatytoji kategorija.';
+$MANTIS_ERROR[ERROR_CATEGORY_CANNOT_UPDATE_DEFAULT] = 'Ši kategorija negali būti ištrinta, nes ji yra numatytoji kategorija.';
 $MANTIS_ERROR[ERROR_CATEGORY_CANNOT_DELETE_HAS_ISSUES] = 'Kategorijos „%1$s“ ištrinti negalima, nes ji susieta su viena ar daugiau problemų.';
 $MANTIS_ERROR[ERROR_VERSION_DUPLICATE] = 'Versija tokiu pavadinimu jau egzistuoja.';
 $MANTIS_ERROR[ERROR_VERSION_NOT_FOUND] = 'Versija " %1$s "nerastas.';
@@ -1395,3 +1382,8 @@ $s_move = 'Perkelti';
 $s_close = 'Uždaryti';
 $s_add = 'Pridėti';
 $s_login = 'Prisijungti';
+$s_filter_all = 'VISI';
+$s_filter_new = 'Naujas';
+$s_filter_unused_tags = 'Nenaudotas';
+$s_filter_unused = 'Nenaudotas';
+$s_unknown = 'nežinomas';
