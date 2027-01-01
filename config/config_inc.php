@@ -6,6 +6,7 @@ require( 'config_secret.php' );
 $g_allow_signup                 = ON;
 $g_allow_anonymous_login        = ON;
 $g_anonymous_account            = 'guest';
+$g_export_issues_threshold      = REPORTER;
 
 # debug
 $g_display_errors = array(
