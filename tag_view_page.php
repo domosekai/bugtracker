@@ -89,10 +89,14 @@ if( $t_manage_tags ) {
 <div class="widget-body">
 <div class="widget-main no-padding">
 	<div class="widget-toolbox padding-8 clearfix">
-		<?php print_link_button( helper_url_combine( 'search.php', [
-			'tag_string' => $t_tag_row['name'] ] ),
-			sprintf( lang_get( 'tag_filter_default' ), tag_stats_attached( $f_tag_id ) ),
-			'btn-sm pull-right'); ?>
+		<?php
+		if( !user_is_anonymous( auth_get_current_user_id() ) ) {
+			print_link_button( helper_url_combine( 'search.php', [
+				'tag_string' => $t_tag_row['name'] ] ),
+				sprintf( lang_get( 'tag_filter_default' ), tag_stats_attached( $f_tag_id ) ),
+				'btn-sm pull-right');
+		}
+		?>
 	</div>
 	<div class="table-responsive">
 		<table class="table table-bordered table-condensed table-striped">
@@ -160,7 +164,9 @@ if( $t_manage_tags ) {
 					</a>
 				</div>
 				<div class="col-md-9 col-xs-6 no-padding"><?php
-					print_link_button( $t_link, $t_label, 'btn-xs' );
+					if( !user_is_anonymous( auth_get_current_user_id() ) ) {
+						print_link_button( $t_link, $t_label, 'btn-xs' );
+					}
 					?>
 				</div>
 				<div class="clearfix"></div>

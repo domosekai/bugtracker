@@ -81,9 +81,10 @@ $g_columns = helper_get_columns_to_view( COLUMNS_TARGET_VIEW_PAGE );
 bug_cache_columns_data( $t_rows, $g_columns );
 
 $t_filter_position = config_get( 'filter_position' );
+$t_is_anonymous = user_is_anonymous( auth_get_current_user_id() );
 
 # -- ====================== FILTER FORM ========================= --
-if( ( $t_filter_position & FILTER_POSITION_TOP ) == FILTER_POSITION_TOP ) {
+if( !$t_is_anonymous && ( $t_filter_position & FILTER_POSITION_TOP ) == FILTER_POSITION_TOP ) {
 	filter_draw_selection_area();
 }
 # -- ====================== end of FILTER FORM ================== --
@@ -275,7 +276,7 @@ if( ( $t_filter_position & FILTER_POSITION_TOP ) == FILTER_POSITION_TOP ) {
 <?php
 
 # -- ====================== FILTER FORM ========================= --
-if( ( $t_filter_position & FILTER_POSITION_BOTTOM ) == FILTER_POSITION_BOTTOM ) {
+if( !$t_is_anonymous && ( $t_filter_position & FILTER_POSITION_BOTTOM ) == FILTER_POSITION_BOTTOM ) {
 	filter_draw_selection_area();
 }
 # -- ====================== end of FILTER FORM ================== --

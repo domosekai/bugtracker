@@ -61,6 +61,10 @@ require_api( 'version_api.php' );
 
 auth_ensure_user_authenticated();
 
+if( user_is_anonymous( auth_get_current_user_id() ) ) {
+	access_denied();
+}
+
 compress_enable();
 
 $f_filter_id = gpc_get( 'filter_id', null );

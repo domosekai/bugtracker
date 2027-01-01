@@ -63,6 +63,10 @@ if( !auth_is_user_authenticated() ) {
 	throw new ClientException( "User is not authenticated", ERROR_ACCESS_DENIED );
 }
 
+if( user_is_anonymous( auth_get_current_user_id() ) ) {
+	throw new ClientException( "Anonymous users cannot use filters", ERROR_ACCESS_DENIED );
+}
+
 compress_enable();
 
 $f_filter_id = gpc_get( 'filter_id', null );

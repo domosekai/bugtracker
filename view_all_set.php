@@ -61,6 +61,10 @@ require_api( 'utility_api.php' );
 auth_ensure_user_authenticated();
 
 $f_type					= gpc_get_int( 'type', -1 );
+if( user_is_anonymous( auth_get_current_user_id() ) && $f_type != FILTER_ACTION_RESET ) {
+	access_denied();
+}
+
 $f_source_query_id		= gpc_get_int( 'source_query_id', -1 );
 $f_isset_temporary		= gpc_isset( 'temporary' );
 $f_make_temporary		= gpc_get_bool( 'temporary' );

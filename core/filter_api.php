@@ -2794,6 +2794,14 @@ function filter_temporary_get( $p_filter_key, $p_default = null ) {
 	# if no default was provided, we will trigger an error if not found
 	$t_trigger_error = func_num_args() == 1;
 
+	if( auth_is_user_authenticated() && user_is_anonymous( auth_get_current_user_id() ) ) {
+		if( $t_trigger_error ) {
+			throw new ClientException( "Anonymous users cannot use filters", ERROR_ACCESS_DENIED );
+		}
+
+		return $p_default;
+	}
+
 	$t_session_filters = session_get( 'temporary_filters', array() );
 	if( isset( $t_session_filters[$p_filter_key] ) ) {
 		# setting here the key in the filter array only if the key exists

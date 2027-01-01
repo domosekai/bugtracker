@@ -45,6 +45,10 @@ require_api( 'print_api.php' );
 
 auth_ensure_user_authenticated();
 
+if( user_is_anonymous( auth_get_current_user_id() ) ) {
+	access_denied();
+}
+
 $f_print = gpc_get_bool( 'print' );
 
 gpc_make_array( FILTER_PROPERTY_CATEGORY_ID );
